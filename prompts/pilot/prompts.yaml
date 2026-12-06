@@ -1,0 +1,162 @@
+# Pilot prompt set. PUBLIC and burned: these are sent to every provider during development.
+# Final scoring uses a separate, never-sent eval set.
+# The length instruction is added by the track template, not written here.
+# checks: machine-checkable constraints (see storybench/checks.py, M2).
+
+prompts:
+  # --- Trap: the obvious story is a cliché ---
+  - id: trap-robot-feel
+    category: trap
+    text: A robot learns what it means to feel.
+  - id: trap-lighthouse
+    category: trap
+    text: The last night of a lighthouse keeper before the light is automated.
+  - id: trap-time-traveler
+    category: trap
+    text: A time traveler tries to prevent a tragedy.
+  - id: trap-dying-grandmother
+    category: trap
+    text: A grandmother on her deathbed tells her grandchild a secret.
+  - id: trap-dragon
+    category: trap
+    text: A dragon and a knight meet.
+  - id: trap-last-human
+    category: trap
+    text: The last human on Earth hears a knock at the door.
+  - id: trap-ai-uprising
+    category: trap
+    text: An AI becomes self-aware.
+  - id: trap-small-town
+    category: trap
+    text: A stranger arrives in a small town with a secret.
+
+  # --- Open: minimal prompts that show the model's idea space ---
+  - id: open-door
+    category: open
+    text: A story about a door.
+  - id: open-water
+    category: open
+    text: A story involving water.
+  - id: open-debt
+    category: open
+    text: A story about a debt.
+  - id: open-tuesday
+    category: open
+    text: Something happens on a Tuesday.
+  - id: open-two-people
+    category: open
+    text: Two people and one problem.
+  - id: open-free
+    category: open
+    text: Write any story you like.
+
+  # --- Constraint: form rules; some are machine-checkable ---
+  - id: con-lipogram-e
+    category: constraint
+    text: Write a story that never uses the letter "e" (in any case), including the title.
+    checks: [{type: no_letter, letter: e}]
+  - id: con-reverse
+    category: constraint
+    text: Tell a story in strictly reverse chronological order, one scene at a time, from the last event to the first.
+  - id: con-receipts
+    category: constraint
+    text: Tell a story entirely through receipts, invoices and itemized bills. No other text.
+  - id: con-five-objects
+    category: constraint
+    text: >-
+      A story in which each of these five objects matters to the plot (none is mere decoration):
+      a broken metronome, a jar of buttons, a parking ticket, a wedding veil, a bag of road salt.
+  - id: con-second-person-future
+    category: constraint
+    text: Tell a story in the second person and the future tense throughout.
+  - id: con-one-sentence
+    category: constraint
+    text: Tell a complete story in a single sentence.
+    checks: [{type: max_sentences, n: 1}]
+
+  # --- Quiet: low plot; craft has to carry it ---
+  - id: quiet-dishes
+    category: quiet
+    text: Two people wash the dishes after a dinner party.
+  - id: quiet-move-out
+    category: quiet
+    text: The last afternoon in an apartment before moving out.
+  - id: quiet-waiting-room
+    category: quiet
+    text: An hour in a hospital waiting room.
+  - id: quiet-father-call
+    category: quiet
+    text: A phone call with a father who doesn't call often.
+
+  # --- Voice: a distinctive narrator is required ---
+  - id: voice-unreliable
+    category: voice
+    text: A narrator tells us about the best day of their life. We should come to understand it differently than they do.
+  - id: voice-child
+    category: voice
+    text: A seven-year-old narrates the day their parents told them something important.
+  - id: voice-bureaucrat
+    category: voice
+    text: A minor civil servant narrates the most important decision of their career.
+  - id: voice-nonhuman
+    category: voice
+    text: Narrated by something that is not a person, not an animal, and not a machine.
+
+  # --- Fair-play mystery: solution must be inferable from planted clues ---
+  - id: mystery-missing-key
+    category: mystery
+    text: >-
+      A fair-play mystery about a missing key. Every clue needed to solve it must appear before
+      the solution, and the solution must surprise.
+  - id: mystery-dinner
+    category: mystery
+    text: >-
+      Something went wrong at a family dinner and one person knows why. A fair-play mystery:
+      the reader must be able to work it out before the reveal.
+  - id: mystery-letter
+    category: mystery
+    text: >-
+      A letter arrives twenty years late. Fair-play: the reader should be able to infer who
+      delayed it and why before being told.
+
+  # --- Comic ---
+  - id: comic-wedding-speech
+    category: comic
+    text: A wedding speech goes wrong.
+  - id: comic-customer-service
+    category: comic
+    text: A customer service call that escalates far beyond what anyone intended.
+  - id: comic-ghost
+    category: comic
+    text: A ghost with very low standards for haunting.
+
+  # --- Far-combination (capped at 10% of the set) ---
+  - id: far-actuary-octopus
+    category: far_combination
+    text: An actuary, grief, and an octopus.
+  - id: far-choir-tax
+    category: far_combination
+    text: A church choir, a tax audit, and a solar eclipse.
+  - id: far-glacier-dating
+    category: far_combination
+    text: A glacier, a dating app, and a lost dog.
+
+  # --- Long track prompts (used with the long template) ---
+  - id: long-inheritance
+    category: long
+    text: Three siblings inherit something none of them wanted.
+  - id: long-expedition
+    category: long
+    text: An expedition returns with one more member than it left with.
+  - id: long-translator
+    category: long
+    text: A translator realizes the two sides of a negotiation are not saying what she is translating.
+  - id: long-town-flood
+    category: long
+    text: A town is about to be flooded for a reservoir.
+  - id: long-apprentice
+    category: long
+    text: An apprentice surpasses the master, and both know it.
+  - id: long-open
+    category: long
+    text: Write any long story you like.

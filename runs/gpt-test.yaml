@@ -1,0 +1,13 @@
+# First frontier test: GPT models (via Codex, ChatGPT plan) write; Claude models (via
+# Claude CLI, Claude plan) judge and read, so no model judges its own family.
+run_id: gpt-test
+prompt_set: pilot
+writers: [gpt-6.2-astra-codex, gpt-6.2-sol-codex, gpt-6-luna-codex]
+judges: [claude-opus-5.5-cli, claude-sonnet-5.5-cli]
+readers: [claude-sonnet-5.5-cli]
+controls_per_prompt: 2
+concurrency: 4
+plans:
+  - track: flash
+    prompts: [trap-lighthouse, open-door, quiet-dishes, voice-unreliable, mystery-missing-key, comic-ghost]
+    samples: 2

@@ -1,0 +1,75 @@
+# Model registry. Slugs are OpenRouter snapshot ids (never "-latest" aliases).
+# provider: OpenRouter provider name to pin. null = not pinned yet; the provider that
+# actually served each call is recorded in the run lock either way.
+# roles: writer | judge | reader | summarizer. Judge/reader panels are chosen per run.
+
+models:
+  # Frontier, closed
+  - id: claude-fable-5.2
+    slug: anthropic/claude-fable-5.2
+    family: anthropic
+    open_weight: false
+    provider: null
+    roles: [writer, judge, reader]
+  - id: gpt-6.2-astra
+    slug: openai/gpt-6.2-astra
+    family: openai
+    open_weight: false
+    provider: null
+    roles: [writer, judge, reader]
+  - id: gemini-4-argon
+    slug: google/gemini-4-argon
+    family: google
+    open_weight: false
+    provider: null
+    roles: [writer, judge, reader]
+  - id: grok-4.7
+    slug: x-ai/grok-4.7
+    family: xai
+    open_weight: false
+    provider: null
+    roles: [writer]
+  - id: muse-wonder
+    slug: meta/muse-wonder
+    family: meta
+    open_weight: false
+    provider: null
+    roles: [writer]
+
+  # Open-weight
+  - id: deepseek-v4-pro
+    slug: deepseek/deepseek-v4-pro-0813
+    family: deepseek
+    open_weight: true
+    provider: null
+    roles: [writer, reader]
+  - id: kimi-k3.1-pro
+    slug: moonshotai/kimi-k3.1-pro
+    family: moonshot
+    open_weight: true
+    provider: null
+    roles: [writer]
+  - id: glm-5.4
+    slug: z-ai/glm-5.4
+    family: zhipu
+    open_weight: true
+    provider: null
+    roles: [writer]
+  - id: mistral-large-4
+    slug: mistralai/mistral-large-4-0
+    family: mistral
+    open_weight: true
+    provider: null
+    roles: [writer]
+  - id: qwen4-35b-a3b
+    slug: qwen/qwen4-35b-a3b
+    family: qwen
+    open_weight: true
+    provider: null
+    roles: [writer]
+  - id: llama-3.3-70b
+    slug: meta-llama/llama-3.3-70b-instruct
+    family: meta
+    open_weight: true
+    provider: null
+    roles: [writer]   # weaker baseline, to check the metrics spread models out

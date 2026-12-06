@@ -1,0 +1,14 @@
+# Local test run on a laptop (Ollama). Small writers, ~4B and 8B judges/readers.
+# Purpose: test the pipeline end to end and see whether the metrics behave sensibly
+# (spread writers apart, judges agree, negative controls score low). Not a real ranking.
+run_id: local-test
+prompt_set: pilot
+writers: [llama3.2-1b, qwen2.5-1.5b, gemma2-2b]
+judges: [phi3.5-3.8b, llama3-8b]     # llama3-8b skips llama3.2-1b pairs (same family)
+readers: [phi3.5-3.8b]
+controls_per_prompt: 2
+concurrency: 1
+plans:
+  - track: local-500
+    prompts: [trap-lighthouse, open-door, quiet-dishes, voice-unreliable, mystery-missing-key, comic-ghost]
+    samples: 2

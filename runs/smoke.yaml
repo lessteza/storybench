@@ -1,0 +1,12 @@
+# Tiny end-to-end check: 3 writers x 2 prompts x 2 samples (flash), 1 long story.
+run_id: smoke
+prompt_set: pilot
+writers: [claude-fable-5.2, deepseek-v4-pro, llama-3.3-70b]
+concurrency: 6
+plans:
+  - track: flash
+    prompts: [trap-lighthouse, quiet-dishes]
+    samples: 2
+  - track: long
+    prompts: [long-translator]
+    samples: 1

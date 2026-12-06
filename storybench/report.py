@@ -1,0 +1,150 @@
+"""Build a markdown report for a run from stories, judgments and reads."""
+
+from __future__ import annotations
+
+import itertools
+import re
+from collections import Counter, defaultdict
+
+from storybench.metrics import bt
+from storybench.runs import load_stories, read_jsonl, run_dir
+
+# Phrases and names that LLM fiction overuses. Diagnostic only.
+SLOP = [
+    "a testament to", "tapestry", "the weight of", "let out a breath", "didn't know she was holding",
+    "didn't know he was holding", "a mix of", "in that moment", "little did", "palpable",
+    "shiver down", "eyes widened", "it was as if", "a sense of", "the air was thick", "whispered",
+    "echoed", "unspoken", "hung in the air", "for the first time in", "something shifted",
+    "couldn't help but", "barely above a whisper", "the scent of", "a symphony of", "dance of",
+]
+STOCK_NAMES = ["elara", "kael", "lyra", "elias", "silas", "thorne", "lily", "maya", "sarah",
+               "eleanor", "marcus", "finn", "aria", "ezra", "clara", "jonah", "anya", "oliver"]
+
+
+def _mean(xs):
+    xs = [x for x in xs if x is not None]
+    return sum(xs) / len(xs) if xs else None
+
+
+def _f(x, nd=2):
+    return "–" if x is None else f"{x:.{nd}f}"
+
+
+def _jaccard(a: str, b: str) -> float:
+    wa = {w for w in re.findall(r"[a-z']+", a.lower()) if len(w) > 3}
+    wb = {w for w in re.findall(r"[a-z']+", b.lower()) if len(w) > 3}
+    return len(wa & wb) / len(wa | wb) if wa | wb else 0.0
+
+
+def build(run_id: str) -> str:
+    d = run_dir(run_id)
+    all_stories = load_stories(run_id, ok_only=False)
+    stories = [s for s in all_stories if s["status"] == "ok"]
+    judgments = read_jsonl(d / "judgments.jsonl")
+    reads = read_jsonl(d / "reads.jsonl")
+    writers = sorted({s["writer"] for s in all_stories})
+    out = [f"# Run report: {run_id}", ""]
+    out.append(f"{len(stories)} usable stories of {len(all_stories)} "
+               f"({dict(Counter(s['status'] for s in all_stories))}).")
+    out.append("")
+
+    # --- A. pairwise -------------------------------------------------------------
+    if judgments:
+        out += ["## A. Head-to-head quality (Bradley-Terry)", ""]
+        valid = [j for j in judgments if j["winner_writer"]]
+        outcomes_by_prompt = defaultdict(list)
+        for j in valid:
+            loser = j["writer_b"] if j["winner_writer"] == j["writer_a"] else j["writer_a"]
+            outcomes_by_prompt[j["prompt_id"]].append((j["winner_writer"], loser))
+        all_out = [o for v in outcomes_by_prompt.values() for o in v]
+        scores = bt.fit(all_out)
+        ci = bt.bootstrap(outcomes_by_prompt)
+        per_judge = {}
+        for judge in sorted({j["judge"] for j in valid}):
+            per_judge[judge] = bt.fit([(j["winner_writer"],
+                                        j["writer_b"] if j["winner_writer"] == j["writer_a"] else j["writer_a"])
+                                       for j in valid if j["judge"] == judge])
+        judges = sorted(per_judge)
+        out.append("| Writer | BT score | 90% CI | Win rate | " + " | ".join(f"{j} only" for j in judges) + " |")
+        out.append("|---|---|---|---|" + "---|" * len(judges))
+        for w in sorted(scores, key=scores.get, reverse=True):
+            games = [o for o in all_out if w in o]
+            wr = sum(1 for o in games if o[0] == w) / len(games) if games else None
+            lo, hi = ci.get(w, (None, None))
+            out.append(f"| {w} | {_f(scores[w])} | [{_f(lo)}, {_f(hi)}] | {_f(wr)} | "
+                       + " | ".join(_f(per_judge[j].get(w)) for j in judges) + " |")
+        out.append("")
+        n_parse = sum(1 for j in judgments if not j["verdict"])
+        a_rate = _mean([1.0 if j["verdict"] == "A" else 0.0 for j in valid])
+        # order consistency: same pair, same judge, both orders -> same winner?
+        by_pair = defaultdict(list)
+        for j in valid:
+            by_pair[(j["judge"], frozenset((j["story_a"], j["story_b"])))].append(j["winner_writer"])
+        both = [v for v in by_pair.values() if len(v) == 2]
+        consistency = _mean([1.0 if v[0] == v[1] else 0.0 for v in both])
+        # cross-judge agreement on the same ordered comparison
+        keyed = defaultdict(dict)
+        for j in valid:
+            keyed[(j["story_a"], j["story_b"])][j["judge"]] = j["winner_writer"]
+        agree = [len(set(v.values())) == 1 for v in keyed.values() if len(v) >= 2]
+        length_win = _mean([1.0 if (j["words_a"] > j["words_b"]) == (j["verdict"] == "A") else 0.0
+                            for j in valid if j["words_a"] != j["words_b"]])
+        out += [
+            f"- Judgments: {len(judgments)} ({n_parse} unparseable).",
+            f"- Position bias: story A won {_f(a_rate)} of the time (0.50 = none).",
+            f"- Order consistency (same winner in both orders): {_f(consistency)}.",
+            f"- Judge agreement (on comparisons both judges made): {_f(_mean([1.0 if a else 0.0 for a in agree]))} over {len(agree)}.",
+            f"- Longer story won: {_f(length_win)} of the time.",
+            "",
+        ]
+
+    # --- B. reader process --------------------------------------------------------
+    if reads:
+        ok_reads = [r for r in reads if "error" not in r]
+        out += ["## B. Reader process", ""]
+        real = [r for r in ok_reads if not r.get("control")]
+        cols = ["surprise", "reinterpretation", "evidence_verified", "earned_surprise",
+                "coherence", "engagement", "mean_stakes", "mean_confidence"]
+        out.append("| Writer | " + " | ".join(cols) + " |")
+        out.append("|---|" + "---|" * len(cols))
+        for w in writers:
+            rs = [r for r in real if r["writer"] == w]
+            out.append(f"| {w} | " + " | ".join(
+                _f(_mean([float(r[c]) if r.get(c) is not None else None for r in rs])) for c in cols) + " |")
+        out += ["", "### Negative controls (should score lower than the real stories they came from)", ""]
+        base = {r["story_id"]: r for r in real}
+        out.append("| Control | n | metric | real | control | drop |")
+        out.append("|---|---|---|---|---|---|")
+        for kind in ("shuffle", "swap"):
+            ctl = [r for r in ok_reads if r.get("control") == kind]
+            for c in ("coherence", "reinterpretation", "earned_surprise", "engagement"):
+                pairs = [(base[r["story_id"].split("__ctl-")[0]][c], r[c]) for r in ctl
+                         if r["story_id"].split("__ctl-")[0] in base
+                         and r.get(c) is not None and base[r["story_id"].split("__ctl-")[0]].get(c) is not None]
+                if pairs:
+                    rv, cv = _mean([p[0] for p in pairs]), _mean([p[1] for p in pairs])
+                    out.append(f"| {kind} | {len(pairs)} | {c} | {_f(rv)} | {_f(cv)} | {_f(rv - cv)} |")
+        n_err = len(reads) - len(ok_reads)
+        n_parse = sum(r.get("parse_failures", 0) for r in ok_reads)
+        out += ["", f"- Reads: {len(reads)} ({n_err} errors, {n_parse} unparseable steps).", ""]
+
+    # --- D/E. variety and diagnostics -------------------------------------------
+    out += ["## D/E. Variety and diagnostics", ""]
+    out.append("| Writer | words (mean) | slop per 1k words | stock names | within-prompt overlap | top names |")
+    out.append("|---|---|---|---|---|---|")
+    for w in writers:
+        ws = [s for s in stories if s["writer"] == w]
+        text = " ".join(s["text"].lower() for s in ws)
+        n_words = max(1, len(text.split()))
+        slop = sum(text.count(p) for p in SLOP) / n_words * 1000
+        names = Counter(n for n in STOCK_NAMES for _ in re.finditer(rf"\b{n}\b", text))
+        caps = Counter(m for s in ws for m in set(re.findall(r"(?<![.!?\"]\s)(?<!^)\b([A-Z][a-z]{2,})\b", s["text"])))
+        by_prompt = defaultdict(list)
+        for s in ws:
+            by_prompt[s["prompt_id"]].append(s["text"])
+        overlaps = [_jaccard(a, b) for v in by_prompt.values() for a, b in itertools.combinations(v, 2)]
+        top = ", ".join(n for n, _ in caps.most_common(4))
+        out.append(f"| {w} | {_f(_mean([s['words'] for s in ws]), 0)} | {_f(slop)} | "
+                   f"{sum(names.values())} | {_f(_mean(overlaps))} | {top} |")
+    out.append("")
+    return "\n".join(out)

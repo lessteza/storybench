@@ -1,0 +1,32 @@
+# Local models served by Ollama (http://localhost:11434). For small test runs on a laptop.
+models:
+  - id: llama3.2-1b
+    slug: llama3.2:1b
+    family: meta
+    open_weight: true
+    backend: ollama
+    roles: [writer]
+  - id: qwen2.5-1.5b
+    slug: qwen2.5:1.5b
+    family: qwen
+    open_weight: true
+    backend: ollama
+    roles: [writer]
+  - id: gemma2-2b
+    slug: gemma2:2b
+    family: google
+    open_weight: true
+    backend: ollama
+    roles: [writer]
+  - id: phi3.5-3.8b
+    slug: phi3.5
+    family: microsoft
+    open_weight: true
+    backend: ollama
+    roles: [judge, reader]
+  - id: llama3-8b
+    slug: llama3
+    family: meta
+    open_weight: true
+    backend: ollama
+    roles: [judge, reader]

@@ -1,0 +1,139 @@
+"""Command line: storybench plan | generate | models."""
+
+from __future__ import annotations
+
+import asyncio
+from collections import Counter
+from pathlib import Path
+
+import httpx
+import typer
+
+from storybench.config import DATA, api_key, load_manifest, load_registry
+from storybench.llm.cache import Cache
+from storybench.llm.client import LLMClient
+from storybench.stages.generate import plan_jobs, run_generation
+from storybench.stages.judge import run_judging
+from storybench.stages.read import run_reading
+from storybench import report as report_mod
+from storybench.runs import run_dir
+
+app = typer.Typer(no_args_is_help=True, add_completion=False)
+
+
+@app.command()
+def plan(manifest: Path) -> None:
+    """Show what a manifest would generate, without calling any model."""
+    m = load_manifest(manifest)
+    jobs = plan_jobs(m)
+    by_track = Counter(j.track.name for j in jobs)
+    typer.echo(f"{m.run_id}: {len(jobs)} stories, {len(m.writers)} writers")
+    for track, n in by_track.items():
+        typer.echo(f"  {track}: {n}")
+
+
+@app.command()
+def generate(manifest: Path) -> None:
+    """Generate stories. Safe to re-run: cached calls are replayed, failures retried."""
+    m = load_manifest(manifest)
+
+    async def main() -> Path:
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key(), concurrency=m.concurrency)
+        try:
+            return await run_generation(m, client)
+        finally:
+            await client.aclose()
+
+    out = asyncio.run(main())
+    typer.echo(f"wrote {out}")
+
+
+def _run_stage(manifest: Path, stage) -> None:
+    m = load_manifest(manifest)
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key(), concurrency=m.concurrency)
+        try:
+            return await stage(m, client)
+        finally:
+            await client.aclose()
+
+    asyncio.run(main())
+
+
+@app.command()
+def judge(manifest: Path) -> None:
+    """Pairwise judging with the manifest's judge panel."""
+    _run_stage(manifest, run_judging)
+
+
+@app.command()
+def read(manifest: Path) -> None:
+    """Chunked reading of every story plus negative controls."""
+    _run_stage(manifest, run_reading)
+
+
+@app.command()
+def report(manifest: Path) -> None:
+    """Write data/runs/<run_id>/report.md from whatever stages have run."""
+    m = load_manifest(manifest)
+    text = report_mod.build(m.run_id)
+    path = run_dir(m.run_id) / "report.md"
+    path.write_text(text)
+    typer.echo(text)
+
+
+@app.command("all")
+def run_all(manifest: Path) -> None:
+    """generate -> judge -> read -> report."""
+    generate(manifest)
+    judge(manifest)
+    read(manifest)
+    report(manifest)
+
+
+@app.command("validate-hanna")
+def validate_hanna(reader: str = typer.Option("claude-sonnet-5.5-cli"),
+                   per_system: int = typer.Option(12), human: int = typer.Option(36),
+                   tag: str = typer.Option("")) -> None:
+    """Correlate reader metrics with HANNA human ratings on a stratified sample."""
+    from storybench.validate import hanna
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await hanna.run(reader, client, per_system=per_system, human=human,
+                                   out_dir=DATA / "validation", tag=tag)
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
+@app.command("validate-litbench")
+def validate_litbench(judge: str = typer.Option("claude-sonnet-5.5-cli"),
+                      n: int = typer.Option(100)) -> None:
+    """Pairwise-judge accuracy on LitBench human preference pairs (both orders)."""
+    from storybench.validate import litbench
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await litbench.run(judge, client, n=n, out_dir=DATA / "validation")
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
+@app.command()
+def models() -> None:
+    """Check every registry slug against OpenRouter's public model list."""
+    listed = {m["id"] for m in httpx.get("https://openrouter.ai/api/v1/models", timeout=60).json()["data"]}
+    for spec in load_registry().values():
+        mark = "ok     " if spec.slug in listed else "MISSING"
+        typer.echo(f"{mark} {spec.id:18} {spec.slug}")
+
+
+if __name__ == "__main__":
+    app()

@@ -1,0 +1,30 @@
+# Pilot generation (M1). Flash = main track; long track; length curve on a subset
+# (the 1,000-word point of the curve comes from the flash track).
+run_id: pilot-v1
+prompt_set: pilot
+writers:
+  - claude-fable-5.2
+  - gpt-6.2-astra
+  - gemini-4-argon
+  - grok-4.7
+  - muse-wonder
+  - deepseek-v4-pro
+  - kimi-k3.1-pro
+  - glm-5.4
+  - mistral-large-4
+  - qwen4-35b-a3b
+  - llama-3.3-70b
+concurrency: 16
+plans:
+  - track: flash
+    exclude_categories: [long]
+    samples: 10
+  - track: long
+    categories: [long]
+    samples: 3
+  - track: curve-300
+    prompts: [trap-lighthouse, open-door, quiet-dishes, voice-unreliable, mystery-missing-key, comic-ghost]
+    samples: 5
+  - track: curve-3000
+    prompts: [trap-lighthouse, open-door, quiet-dishes, voice-unreliable, mystery-missing-key, comic-ghost]
+    samples: 5

@@ -1,0 +1,31 @@
+# Anthropic models via the Claude Code CLI, signed in with a Claude plan (`claude auth login`).
+# The agent system prompt is replaced with a neutral one and all tools are disabled.
+models:
+  - id: claude-fable-5.2-cli
+    slug: claude-fable-5-2
+    family: anthropic
+    open_weight: false
+    backend: claude
+    options: {effort: medium}
+    roles: []   # not on this plan without paid usage credits (checked 2026-12-05)
+  - id: claude-opus-5.5-cli
+    slug: claude-opus-5-5
+    family: anthropic
+    open_weight: false
+    backend: claude
+    options: {effort: medium}
+    roles: [judge, reader, writer]
+  - id: claude-sonnet-5.5-cli
+    slug: claude-sonnet-5-5
+    family: anthropic
+    open_weight: false
+    backend: claude
+    options: {effort: medium}
+    roles: [judge, reader, writer]
+  - id: claude-haiku-5.5-cli
+    slug: claude-haiku-5-5
+    family: anthropic
+    open_weight: false
+    backend: claude
+    options: {effort: low}
+    roles: [judge, reader, writer]

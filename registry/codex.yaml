@@ -1,0 +1,25 @@
+# OpenAI models via the Codex CLI, signed in with a ChatGPT plan (`codex login`).
+# Caveats: Codex adds its own agent instructions (~8k tokens per call), and there is no
+# temperature/seed control. Stories written through Codex are labelled "-codex".
+models:
+  - id: gpt-6.2-astra-codex
+    slug: gpt-6.2-astra
+    family: openai
+    open_weight: false
+    backend: codex
+    options: {reasoning_effort: medium}
+    roles: [judge, reader, writer]
+  - id: gpt-6.2-sol-codex
+    slug: gpt-6.2-sol
+    family: openai
+    open_weight: false
+    backend: codex
+    options: {reasoning_effort: medium}
+    roles: [judge, reader, writer]
+  - id: gpt-6-luna-codex
+    slug: gpt-6-luna
+    family: openai
+    open_weight: false
+    backend: codex
+    options: {reasoning_effort: low}
+    roles: [judge, reader, writer]

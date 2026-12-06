@@ -1,0 +1,100 @@
+"""Validate the pairwise judge against LitBench human preferences (Fein et al., EACL 2026).
+
+LitBench-Test-Release: 2,381 length-debiased pairs of human-written r/WritingPrompts
+stories with the human-preferred story marked. Each sampled pair is judged in both orders.
+Reference: best zero-shot judge in the paper 73%, trained judges 78%.
+Internal validation only: the stories are not redistributed.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import random
+from pathlib import Path
+
+from storybench.config import DATA, load_registry
+from storybench.llm.client import LLMClient, build_request
+from storybench.runs import write_jsonl
+from storybench.stages.judge import JUDGE_TEMPLATE, parse_winner
+
+LITBENCH = DATA / "external" / "litbench" / "test-release.parquet"
+
+
+def load_pairs(n: int, seed: int = 0) -> list[dict]:
+    import pyarrow.parquet as pq
+    rows = pq.read_table(LITBENCH).to_pylist()
+    return random.Random(seed).sample(rows, min(n, len(rows)))
+
+
+async def run(judge_id: str, client: LLMClient, *, n: int, out_dir: Path, progress=print) -> str:
+    judge = load_registry()[judge_id]
+    pairs = load_pairs(n)
+    progress(f"LitBench: {len(pairs)} pairs x 2 orders with {judge_id}")
+    rows, done = [], 0
+
+    async def one(i: int, p: dict, chosen_first: bool) -> None:
+        nonlocal done
+        a, b = (p["chosen_story"], p["rejected_story"]) if chosen_first else (p["rejected_story"], p["chosen_story"])
+        prompt = p["prompt"].replace("[WP]", "").strip()
+        req = build_request(judge, [{"role": "user", "content": JUDGE_TEMPLATE.format(prompt=prompt, a=a, b=b)}],
+                            max_tokens=400, temperature=0, seed=0)
+        try:
+            text = (await client.complete(req)).text
+            verdict = parse_winner(text)
+        except Exception as e:
+            text, verdict = f"ERROR {type(e).__name__}: {e}", None
+        correct = None if verdict is None else (verdict == ("A" if chosen_first else "B"))
+        rows.append({"pair": i, "chosen_id": p["chosen_comment_id"], "chosen_first": chosen_first,
+                     "verdict": verdict, "correct": correct,
+                     "words_chosen": len(p["chosen_story"].split()),
+                     "words_rejected": len(p["rejected_story"].split()), "rationale": text})
+        done += 1
+        if done % 20 == 0 or done == 2 * len(pairs):
+            progress(f"  {done}/{2 * len(pairs)}")
+
+    await asyncio.gather(*(one(i, p, cf) for i, p in enumerate(pairs) for cf in (True, False)))
+    rows.sort(key=lambda r: (r["pair"], not r["chosen_first"]))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    write_jsonl(out_dir / f"litbench_{judge_id}.jsonl", rows)
+    report = build_report(rows, judge_id)
+    (out_dir / f"litbench_report_{judge_id}.md").write_text(report)
+    return report
+
+
+def _wilson(k: int, n: int) -> tuple[float, float]:
+    if n == 0:
+        return (0.0, 0.0)
+    z, p = 1.645, k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / (1 + z * z / n)
+    return centre - half, centre + half
+
+
+def build_report(rows: list[dict], judge_id: str) -> str:
+    valid = [r for r in rows if r["correct"] is not None]
+    k = sum(r["correct"] for r in valid)
+    by_pair: dict[int, list[dict]] = {}
+    for r in valid:
+        by_pair.setdefault(r["pair"], []).append(r)
+    both = [v for v in by_pair.values() if len(v) == 2]
+    consistent = [v for v in both if v[0]["correct"] == v[1]["correct"]]
+    # pair-level accuracy: count a pair only when both orders agree
+    pair_correct = sum(1 for v in consistent if v[0]["correct"])
+    a_rate = sum(1 for r in valid if r["verdict"] == "A") / len(valid) if valid else 0
+    longer = [r for r in valid if r["words_chosen"] != r["words_rejected"]]
+    picked_longer = sum(1 for r in longer
+                        if (r["correct"] and r["words_chosen"] > r["words_rejected"])
+                        or (not r["correct"] and r["words_rejected"] > r["words_chosen"]))
+    lo, hi = _wilson(k, len(valid))
+    return "\n".join([
+        f"# LitBench validation: judge {judge_id}", "",
+        f"- Judgments: {len(rows)} ({len(rows) - len(valid)} unparseable or failed).",
+        f"- **Accuracy (each order counted): {k / len(valid):.3f}** (90% CI {lo:.3f}–{hi:.3f}); paper reference: 0.73 best zero-shot, 0.78 trained.",
+        f"- Order consistency: {len(consistent) / len(both):.3f} of {len(both)} pairs.",
+        f"- Accuracy on order-consistent pairs: {pair_correct / len(consistent):.3f} ({len(consistent)} pairs)." if consistent else "",
+        f"- Position bias: picked A {a_rate:.3f} of the time.",
+        f"- Picked the longer story: {picked_longer / len(longer):.3f}." if longer else "",
+        "",
+        "Note: our judge prompt asks for interest and originality; LitBench labels are Reddit upvotes",
+        "(popularity), so some disagreement is expected by design.",
+    ])
