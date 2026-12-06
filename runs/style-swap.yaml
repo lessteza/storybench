@@ -1,0 +1,12 @@
+# Style-swap test: every cross-test story rewritten in plain, neutral prose by one rewriter
+# (content kept, style removed), then judged again by the same two judges. If the same stories
+# still win, the judges reward ideas and structure rather than prose style.
+run_id: style-swap
+prompt_set: pilot
+source_run: cross-test
+transform: plain
+rewriter: gpt-6.2-sol-codex
+checker: claude-sonnet-5.5-cli
+judges: [gpt-6.2-sol-codex, claude-sonnet-5.5-cli]
+family_rule: exclude_within
+concurrency: 4

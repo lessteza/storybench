@@ -87,8 +87,8 @@ class TrackPlan(BaseModel):
 class Manifest(BaseModel):
     run_id: str
     prompt_set: str
-    writers: list[str]
-    plans: list[TrackPlan]
+    writers: list[str] = Field(default_factory=list)
+    plans: list[TrackPlan] = Field(default_factory=list)
     concurrency: int = 8
     judges: list[str] = Field(default_factory=list)
     readers: list[str] = Field(default_factory=list)
@@ -99,6 +99,11 @@ class Manifest(BaseModel):
     # exclude_within: a judge skips only pairs where BOTH writers are its family, so
     #   cross-family pairs are judged by both families and self-preference can be measured.
     family_rule: Literal["exclude_any", "exclude_within"] = "exclude_any"
+    # transform runs: stories are rewrites of another run's stories (see stages/transform.py)
+    source_run: str | None = None
+    transform: Literal["plain"] | None = None
+    rewriter: str | None = None
+    checker: str | None = None  # checks each rewrite kept the content; use another family
 
 
 def load_registry(directory: Path | None = None) -> dict[str, ModelSpec]:

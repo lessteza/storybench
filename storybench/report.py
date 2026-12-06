@@ -165,6 +165,9 @@ def build(run_id: str) -> str:
         n_err = len(reads) - len(ok_reads)
         out += [f"- Reads: {len(reads)} ({n_err} errors).", ""]
 
+    from storybench.stages.transform import compare_report
+    out += compare_report(run_id)
+
     from storybench.stages.novelty import report as novelty_report
     out += novelty_report(run_id).splitlines()
 

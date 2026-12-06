@@ -66,7 +66,7 @@ async def run_judging(manifest: Manifest, client: LLMClient, *, progress=print) 
     rows: list[dict] = []
     skipped: dict[str, int] = defaultdict(int)
 
-    for judge_id in manifest.judges:  # one judge at a time: keeps a single model loaded locally
+    async def run_judge(judge_id: str) -> None:
         judge = registry[judge_id]
         if manifest.family_rule == "exclude_within":
             todo = [(a, b) for a, b in pairs if not (a["family"] == b["family"] == judge.family)]
@@ -101,6 +101,12 @@ async def run_judging(manifest: Manifest, client: LLMClient, *, progress=print) 
                 progress(f"  {done}/{len(todo)}")
 
         await asyncio.gather(*(one(a, b) for a, b in todo))
+
+    if any(registry[j].backend == "ollama" for j in manifest.judges):
+        for judge_id in manifest.judges:  # one at a time: keeps a single local model loaded
+            await run_judge(judge_id)
+    else:
+        await asyncio.gather(*(run_judge(j) for j in manifest.judges))
 
     rows.sort(key=lambda r: (r["judge"], r["story_a"], r["story_b"]))
     write_jsonl(run_dir(manifest.run_id) / "judgments.jsonl", rows)

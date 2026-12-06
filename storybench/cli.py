@@ -74,6 +74,13 @@ def read(manifest: Path) -> None:
 
 
 @app.command()
+def transform(manifest: Path) -> None:
+    """Build a run of rewrites of another run's stories (style-swap test)."""
+    from storybench.stages.transform import run_transform
+    _run_stage(manifest, run_transform)
+
+
+@app.command()
 def novelty(manifest: Path) -> None:
     """Novelty v0: abstracts, fidelity check, idea clusters, hit rate."""
     from storybench.stages.novelty import run_novelty
@@ -146,6 +153,45 @@ def check_reinterp(verifier: str = typer.Option("gpt-6.2-sol-codex"),
         try:
             return await reinterp_check.run(verifier, client, run_id=run_id,
                                               hanna_reads=Path(hanna_reads) if hanna_reads else None)
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
+@app.command("faceoff")
+def faceoff_cmd(judge: str = typer.Option("gpt-6.2-sol-codex"), n: int = typer.Option(150),
+                start: int = typer.Option(0, help="0 = test split; 150+ = dev split for tuning"),
+                methods: str = typer.Option("ours,generic,rubric")) -> None:
+    """LitBench: our judge vs generic pairwise vs rubric, same model, same pairs."""
+    from storybench.validate import faceoff
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await faceoff.run(judge, client, n=n, out_dir=DATA / "validation", start=start,
+                                     methods=tuple(methods.split(",")))
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
+@app.command("polish-trap")
+def polish_trap_cmd(writers: str = typer.Option("claude-opus-5.5-cli,gpt-6.2-astra-codex"),
+                    judges: str = typer.Option("gpt-6.2-sol-codex,claude-sonnet-5.5-cli"),
+                    plain_run: str = typer.Option("style-swap"),
+                    methods: str = typer.Option("ours,generic,rubric"),
+                    both_orders: bool = typer.Option(True)) -> None:
+    """Fresh idea in plain prose vs polished cliché, judged three ways."""
+    from storybench.validate import polish_trap
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await polish_trap.run(client, cliche_writers=writers.split(","),
+                                         judges=judges.split(","), plain_run=plain_run,
+                                         methods=tuple(methods.split(",")), both_orders=both_orders)
         finally:
             await client.aclose()
 

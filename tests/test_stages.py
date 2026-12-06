@@ -57,3 +57,19 @@ def test_novelty_report_helpers():
     rows = [{"prompt_id": "p", "story_id": str(i), "cluster": {"m": g}} for i, g in enumerate([0, 0, 1])]
     assert _same(rows[0], rows[1], "m") and not _same(rows[0], rows[2], "m")
     assert _n_clusters(rows, "m") == 2
+
+
+def test_rubric_overall_and_faceoff_report():
+    import json
+    from storybench.validate.baselines import RUBRIC_NEGATIVE, RUBRIC_POSITIVE, rubric_overall
+    from storybench.validate.faceoff import build_report
+    d = {k: 8 for k in RUBRIC_POSITIVE} | {k: 2 for k in RUBRIC_NEGATIVE}
+    assert rubric_overall(json.dumps(d)) == 8.0
+    assert rubric_overall('{"Coherence": 5}') is None
+    rows = [{"pair": 0, "method": "ours", "chosen_first": True, "correct": True},
+            {"pair": 0, "method": "ours", "chosen_first": False, "correct": True},
+            {"pair": 0, "method": "generic", "chosen_first": True, "correct": False},
+            {"pair": 0, "method": "generic", "chosen_first": False, "correct": True},
+            {"pair": 0, "method": "rubric", "correct": 0.5}]
+    text = build_report(rows, "j", 1)
+    assert "| ours | **1.000**" in text and "ours − generic: +0.500" in text
