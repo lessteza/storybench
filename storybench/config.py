@@ -104,6 +104,8 @@ class Manifest(BaseModel):
     transform: Literal["plain"] | None = None
     rewriter: str | None = None
     checker: str | None = None  # checks each rewrite kept the content; use another family
+    mind_reader: str | None = None  # belief-tracking reader (stages/mind.py)
+    mind_grader: str | None = None  # grades its predictions against what happened
 
 
 def load_registry(directory: Path | None = None) -> dict[str, ModelSpec]:

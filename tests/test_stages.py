@@ -73,3 +73,34 @@ def test_rubric_overall_and_faceoff_report():
             {"pair": 0, "method": "rubric", "correct": 0.5}]
     text = build_report(rows, "j", 1)
     assert "| ours | **1.000**" in text and "ours − generic: +0.500" in text
+
+
+async def test_mind_reader_metrics():
+    import json
+    from types import SimpleNamespace
+    from storybench.config import ModelSpec
+    from storybench.stages.mind import read_mind
+
+    class Fake:
+        async def complete(self, req):
+            prompt = req["body"]["prompt"]
+            if "Predictions at each break" in prompt:
+                return SimpleNamespace(text=json.dumps({"matches": [{"break": b, "option": 1 if b % 2 else 3}
+                                                                    for b in range(1, 5)]}))
+            if prompt.rstrip().endswith("(how much you enjoyed reading it)}") or "The story has ended" in prompt.split("Here is the final part")[-1]:
+                return SimpleNamespace(text=json.dumps({"answered": ["q"], "revised": "",
+                    "surprises": [{"what": "x", "setup": "the old keeper climbed the stairs again"},
+                                  {"what": "y", "setup": "never written anywhere"}], "engagement": 4}))
+            return SimpleNamespace(text=json.dumps({"predictions": [{"what": "a", "p": 50}, {"what": "b", "p": 25},
+                                                                    {"what": "something else", "p": 25}],
+                                                    "concern": 5, "characters": [{"name": "K", "unaware_of": "z"}],
+                                                    "new_questions": ["q"], "answered": [], "revised": "yes"}))
+
+    m = ModelSpec(id="c", slug="c", family="anthropic", open_weight=False, backend="claude")
+    text = "\n\n".join(f"Paragraph {i}: the old keeper climbed the stairs again and looked out." for i in range(10))
+    r = await read_mind(Fake(), m, m, {"story_id": "s", "text": text})
+    assert r["parts"] == 5
+    # breaks 1,3 matched option 1 (p .5 -> 1 bit); breaks 2,4 matched "something else" (.25 -> 2 bits)
+    assert abs(r["surprise_bits"] - 1.5) < 1e-9
+    assert r["n_surprises"] == 2 and r["n_earned"] == 1 and r["earned_share"] == 0.5
+    assert abs(r["interest"] - 0.75) < 1e-9 and r["tom_revisions"] == 4 and r["dramatic_irony"] == 1

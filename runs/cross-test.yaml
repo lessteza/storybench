@@ -17,3 +17,5 @@ plans:
     prompts: [trap-lighthouse, open-door, quiet-dishes, voice-unreliable, mystery-missing-key, comic-ghost]
     samples: 2
 summarizers: [claude-sonnet-5.5-cli, gpt-6.2-sol-codex]
+mind_reader: claude-sonnet-5.5-cli
+mind_grader: claude-haiku-5.5-cli

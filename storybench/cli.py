@@ -81,6 +81,38 @@ def transform(manifest: Path) -> None:
 
 
 @app.command()
+def mind(manifest: Path) -> None:
+    """Belief-tracking reader on a run's stories plus negative controls."""
+    from storybench.stages.mind import run_mind
+    _run_stage(manifest, run_mind)
+
+
+@app.command("mind-hanna")
+def mind_hanna(reader: str = typer.Option("claude-sonnet-5.5-cli"), grader: str = typer.Option("claude-haiku-5.5-cli"),
+               human: int = typer.Option(96)) -> None:
+    """Belief-tracking reader on HANNA human-written stories (for correlation with human ratings)."""
+    from storybench.stages.mind import run_hanna
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            await run_hanna(reader, grader, client, human=human)
+        finally:
+            await client.aclose()
+
+    asyncio.run(main())
+
+
+@app.command("mind-report")
+def mind_report(run_id: str = typer.Option("cross-test"), reader: str = typer.Option("claude-sonnet-5.5-cli")) -> None:
+    """Report for the belief-tracking reader: run metrics, controls, HANNA correlations."""
+    from storybench.stages.mind import report as mreport
+    text = mreport(run_id, DATA / "validation" / f"hanna_mind_{reader}.jsonl")
+    (DATA / "validation" / f"mind_report_{run_id}_{reader}.md").write_text(text)
+    typer.echo(text)
+
+
+@app.command()
 def novelty(manifest: Path) -> None:
     """Novelty v0: abstracts, fidelity check, idea clusters, hit rate."""
     from storybench.stages.novelty import run_novelty
