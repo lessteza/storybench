@@ -92,6 +92,8 @@ class Manifest(BaseModel):
     concurrency: int = 8
     judges: list[str] = Field(default_factory=list)
     readers: list[str] = Field(default_factory=list)
+    verifier: str | None = None  # checks reinterpretation claims; None = skip
+    summarizers: list[str] = Field(default_factory=list)  # novelty: one per family
     controls_per_prompt: int = 2  # stories per prompt turned into negative controls
     # exclude_any: a judge never sees a pair involving its own family.
     # exclude_within: a judge skips only pairs where BOTH writers are its family, so

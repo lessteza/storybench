@@ -74,6 +74,13 @@ def read(manifest: Path) -> None:
 
 
 @app.command()
+def novelty(manifest: Path) -> None:
+    """Novelty v0: abstracts, fidelity check, idea clusters, hit rate."""
+    from storybench.stages.novelty import run_novelty
+    _run_stage(manifest, run_novelty)
+
+
+@app.command()
 def report(manifest: Path) -> None:
     """Write data/runs/<run_id>/report.md from whatever stages have run."""
     m = load_manifest(manifest)

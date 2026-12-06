@@ -50,3 +50,10 @@ def test_controls_and_pairs():
         assert c["text"] != base["text"]
     pairs = plan_pairs(stories)
     assert len(pairs) == 2 * 3 * 2 * 2  # prompts x writer pairs x samples x orders
+
+
+def test_novelty_report_helpers():
+    from storybench.stages.novelty import _same, _n_clusters
+    rows = [{"prompt_id": "p", "story_id": str(i), "cluster": {"m": g}} for i, g in enumerate([0, 0, 1])]
+    assert _same(rows[0], rows[1], "m") and not _same(rows[0], rows[2], "m")
+    assert _n_clusters(rows, "m") == 2

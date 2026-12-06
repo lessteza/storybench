@@ -69,6 +69,8 @@ def build_request(
         rest = [m for m in messages if m["role"] != "system"]
         body = {"model": model.slug, "system": system, "prompt": flatten(rest), "json": json_mode,
                 "effort": model.options.get("effort", "medium")}
+        if model.options.get("agent_prompt"):  # keep Claude Code's own agent instructions
+            body["system"] = None
         return {"backend": "claude", "body": body, "sample_idx": sample_idx, "attempt": attempt}
     if model.backend == "ollama":
         options = {"num_ctx": OLLAMA_DEFAULT_CTX, "num_predict": max_tokens, **model.options}
@@ -210,8 +212,10 @@ async def _codex(body: dict) -> dict:
 async def _claude(body: dict) -> dict:
     import json as _json
     with tempfile.TemporaryDirectory(prefix="storybench-claude-") as tmp:
-        cmd = ["claude", "-p", "--model", body["model"], "--system-prompt", body["system"],
-               "--tools", "", "--strict-mcp-config", "--setting-sources", "",
+        cmd = ["claude", "-p", "--model", body["model"]]
+        if body["system"] is not None:
+            cmd += ["--system-prompt", body["system"]]
+        cmd += ["--tools", "", "--strict-mcp-config", "--setting-sources", "",
                "--no-session-persistence", "--output-format", "json", "--effort", body["effort"]]
         proc = await asyncio.create_subprocess_exec(
             *cmd, cwd=tmp, stdin=asyncio.subprocess.PIPE,

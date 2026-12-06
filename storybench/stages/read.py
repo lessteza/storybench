@@ -127,7 +127,9 @@ def _mean(xs: list) -> float | None:
 
 
 async def run_reading(manifest: Manifest, client: LLMClient, *, progress=print) -> list[dict]:
+    from storybench.validate.reinterp_check import verify
     registry = load_registry()
+    verifier = registry[manifest.verifier] if manifest.verifier else None
     stories = [s for s in load_stories(manifest.run_id) if s["track"] != "long"]
     items = stories + make_controls(stories, manifest.controls_per_prompt)
     rows: list[dict] = []
@@ -140,6 +142,11 @@ async def run_reading(manifest: Manifest, client: LLMClient, *, progress=print) 
             nonlocal done
             try:
                 row = await read_story(client, reader, s)
+                if verifier is not None:
+                    v = await verify(client, verifier, s["text"], str(row.get("evidence") or ""))
+                    ok = bool(v.get("valid") and v.get("order_ok"))
+                    row["verify"] = {k: v.get(k) for k in ("turn", "before", "after", "valid", "order_ok", "reason")}
+                    row["verified_reinterpretation"] = float(row["reinterpretation"]) if ok and row.get("reinterpretation") is not None else 0.0
             except Exception as e:
                 row = {"story_id": s["story_id"], "writer": s["writer"], "prompt_id": s["prompt_id"],
                        "control": s.get("control"), "error": f"{type(e).__name__}: {e}"}

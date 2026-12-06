@@ -104,7 +104,8 @@ def build(run_id: str) -> str:
             out.append(f"| {w} | {_f(scores[w])} | [{_f(lo)}, {_f(hi)}] | {_f(wr)} | "
                        + " | ".join(_f(per_judge[j].get(w)) for j in judges) + " |")
         out.append("")
-        n_parse = sum(1 for j in judgments if not j["verdict"])
+        n_err = sum(1 for j in judgments if not j["verdict"] and str(j.get("rationale") or "").startswith("ERROR"))
+        n_parse = sum(1 for j in judgments if not j["verdict"]) - n_err
         a_rate = _mean([1.0 if j["verdict"] == "A" else 0.0 for j in valid])
         # order consistency: same pair, same judge, both orders -> same winner?
         by_pair = defaultdict(list)
@@ -120,7 +121,7 @@ def build(run_id: str) -> str:
         length_win = _mean([1.0 if (j["words_a"] > j["words_b"]) == (j["verdict"] == "A") else 0.0
                             for j in valid if j["words_a"] != j["words_b"]])
         out += [
-            f"- Judgments: {len(judgments)} ({n_parse} unparseable).",
+            f"- Judgments: {len(judgments)} ({n_parse} unparseable, {n_err} call errors).",
             f"- Position bias: story A won {_f(a_rate)} of the time (0.50 = none).",
             f"- Order consistency (same winner in both orders): {_f(consistency)}.",
             f"- Judge agreement (on comparisons both judges made): {_f(_mean([1.0 if a else 0.0 for a in agree]))} over {len(agree)}.",
@@ -133,31 +134,39 @@ def build(run_id: str) -> str:
     if reads:
         ok_reads = [r for r in reads if "error" not in r]
         out += ["## B. Reader process", ""]
-        real = [r for r in ok_reads if not r.get("control")]
-        cols = ["surprise", "reinterpretation", "evidence_verified", "earned_surprise",
-                "coherence", "engagement", "mean_stakes", "mean_confidence"]
-        out.append("| Writer | " + " | ".join(cols) + " |")
-        out.append("|---|" + "---|" * len(cols))
-        for w in writers:
-            rs = [r for r in real if r["writer"] == w]
-            out.append(f"| {w} | " + " | ".join(
-                _f(_mean([float(r[c]) if r.get(c) is not None else None for r in rs])) for c in cols) + " |")
-        out += ["", "### Negative controls (should score lower than the real stories they came from)", ""]
-        base = {r["story_id"]: r for r in real}
-        out.append("| Control | n | metric | real | control | drop |")
-        out.append("|---|---|---|---|---|---|")
-        for kind in ("shuffle", "swap"):
-            ctl = [r for r in ok_reads if r.get("control") == kind]
-            for c in ("coherence", "reinterpretation", "earned_surprise", "engagement"):
-                pairs = [(base[r["story_id"].split("__ctl-")[0]][c], r[c]) for r in ctl
-                         if r["story_id"].split("__ctl-")[0] in base
-                         and r.get(c) is not None and base[r["story_id"].split("__ctl-")[0]].get(c) is not None]
-                if pairs:
-                    rv, cv = _mean([p[0] for p in pairs]), _mean([p[1] for p in pairs])
-                    out.append(f"| {kind} | {len(pairs)} | {c} | {_f(rv)} | {_f(cv)} | {_f(rv - cv)} |")
+        cols = ["verified_reinterpretation", "surprise", "reinterpretation", "earned_surprise",
+                "coherence", "engagement", "mean_stakes"]
+        cols = [c for c in cols if any(r.get(c) is not None for r in ok_reads)]
+        for reader in sorted({r["reader"] for r in ok_reads}):
+            rr = [r for r in ok_reads if r["reader"] == reader]
+            real = [r for r in rr if not r.get("control")]
+            out += [f"### Reader: {reader}", "", "| Writer | " + " | ".join(cols) + " |",
+                    "|---|" + "---|" * len(cols)]
+            for w in writers:
+                rs = [r for r in real if r["writer"] == w]
+                if rs:
+                    out.append(f"| {w} | " + " | ".join(
+                        _f(_mean([float(r[c]) if r.get(c) is not None else None for r in rs])) for c in cols) + " |")
+            out += ["", "Negative controls (should score lower than the real stories they came from):", "",
+                    "| Control | n | metric | real | control | drop |", "|---|---|---|---|---|---|"]
+            base = {r["story_id"]: r for r in real}
+            for kind in ("shuffle", "swap"):
+                ctl = [r for r in rr if r.get("control") == kind]
+                for c in [x for x in ("verified_reinterpretation", "coherence", "reinterpretation", "engagement") if x in cols]:
+                    pairs = []
+                    for r in ctl:
+                        b = base.get(r["story_id"].split("__ctl-")[0])
+                        if b and b.get(c) is not None and r.get(c) is not None:
+                            pairs.append((float(b[c]), float(r[c])))
+                    if pairs:
+                        rv, cv = _mean([p[0] for p in pairs]), _mean([p[1] for p in pairs])
+                        out.append(f"| {kind} | {len(pairs)} | {c} | {_f(rv)} | {_f(cv)} | {_f(rv - cv)} |")
+            out.append("")
         n_err = len(reads) - len(ok_reads)
-        n_parse = sum(r.get("parse_failures", 0) for r in ok_reads)
-        out += ["", f"- Reads: {len(reads)} ({n_err} errors, {n_parse} unparseable steps).", ""]
+        out += [f"- Reads: {len(reads)} ({n_err} errors).", ""]
+
+    from storybench.stages.novelty import report as novelty_report
+    out += novelty_report(run_id).splitlines()
 
     # --- D/E. variety and diagnostics -------------------------------------------
     out += ["## D/E. Variety and diagnostics", ""]

@@ -1,0 +1,14 @@
+# Setup-effect check: does running inside an agent harness change story quality?
+# Opus with the neutral instruction vs Opus with Claude Code's agent instructions,
+# both against the GPT-6.2 models (which always run inside Codex's agent setup).
+run_id: setup-test
+prompt_set: pilot
+writers: [gpt-6.2-astra-codex, gpt-6.2-sol-codex, claude-opus-5.5-cli, claude-opus-5.5-cli-agent]
+judges: [gpt-6.2-sol-codex, claude-sonnet-5.5-cli]
+readers: []
+family_rule: exclude_within
+concurrency: 4
+plans:
+  - track: flash
+    prompts: [trap-lighthouse, open-door, quiet-dishes, voice-unreliable, mystery-missing-key, comic-ghost]
+    samples: 2

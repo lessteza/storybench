@@ -7,10 +7,13 @@ prompt_set: pilot
 writers: [gpt-6.2-astra-codex, gpt-6.2-sol-codex, gpt-6-luna-codex,
           claude-opus-5.5-cli, claude-sonnet-5.5-cli, claude-haiku-5.5-cli]
 judges: [gpt-6.2-sol-codex, claude-sonnet-5.5-cli]
-readers: []
+readers: [claude-sonnet-5.5-cli, gpt-6.2-sol-codex]
+verifier: gpt-6.2-sol-codex
+controls_per_prompt: 2
 family_rule: exclude_within
 concurrency: 4
 plans:
   - track: flash
     prompts: [trap-lighthouse, open-door, quiet-dishes, voice-unreliable, mystery-missing-key, comic-ghost]
     samples: 2
+summarizers: [claude-sonnet-5.5-cli, gpt-6.2-sol-codex]

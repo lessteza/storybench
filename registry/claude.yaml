@@ -29,3 +29,12 @@ models:
     backend: claude
     options: {effort: low}
     roles: [judge, reader, writer]
+  # Same model with Claude Code's default agent instructions kept (tools still off):
+  # matches the situation of GPT models inside Codex, to measure setup effects.
+  - id: claude-opus-5.5-cli-agent
+    slug: claude-opus-5-5
+    family: anthropic
+    open_weight: false
+    backend: claude
+    options: {effort: medium, agent_prompt: true}
+    roles: [writer]
