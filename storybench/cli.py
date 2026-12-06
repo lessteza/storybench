@@ -126,6 +126,25 @@ def validate_litbench(judge: str = typer.Option("claude-sonnet-5.5-cli"),
     typer.echo(asyncio.run(main()))
 
 
+@app.command("check-reinterp")
+def check_reinterp(verifier: str = typer.Option("gpt-6.2-sol-codex"),
+                   run_id: str = typer.Option("gpt-test"),
+                   hanna_reads: str = typer.Option(str(DATA / "validation" / "hanna_reads_gpt-6.2-sol-codex_human96.jsonl"),
+                                                   help='"" to skip HANNA')) -> None:
+    """Experiment: order-dependent verification of reinterpretation claims."""
+    from storybench.validate import reinterp_check
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await reinterp_check.run(verifier, client, run_id=run_id,
+                                              hanna_reads=Path(hanna_reads) if hanna_reads else None)
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
 @app.command()
 def models() -> None:
     """Check every registry slug against OpenRouter's public model list."""

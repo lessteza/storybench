@@ -1,0 +1,12 @@
+# Mirror of gpt-test: Claude models (Claude CLI) write; GPT models (Codex) judge and read.
+run_id: claude-test
+prompt_set: pilot
+writers: [claude-opus-5.5-cli, claude-sonnet-5.5-cli, claude-haiku-5.5-cli]
+judges: [gpt-6.2-sol-codex, gpt-6.2-astra-codex]
+readers: [gpt-6.2-sol-codex]
+controls_per_prompt: 2
+concurrency: 4
+plans:
+  - track: flash
+    prompts: [trap-lighthouse, open-door, quiet-dishes, voice-unreliable, mystery-missing-key, comic-ghost]
+    samples: 2

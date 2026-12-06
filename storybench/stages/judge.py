@@ -68,7 +68,10 @@ async def run_judging(manifest: Manifest, client: LLMClient, *, progress=print) 
 
     for judge_id in manifest.judges:  # one judge at a time: keeps a single model loaded locally
         judge = registry[judge_id]
-        todo = [(a, b) for a, b in pairs if judge.family not in (a["family"], b["family"])]
+        if manifest.family_rule == "exclude_within":
+            todo = [(a, b) for a, b in pairs if not (a["family"] == b["family"] == judge.family)]
+        else:
+            todo = [(a, b) for a, b in pairs if judge.family not in (a["family"], b["family"])]
         skipped[judge_id] = len(pairs) - len(todo)
         progress(f"judge {judge_id}: {len(todo)} comparisons ({skipped[judge_id]} skipped, same family)")
         done = 0
@@ -89,6 +92,7 @@ async def run_judging(manifest: Manifest, client: LLMClient, *, progress=print) 
                 "judge": judge_id, "judge_family": judge.family, "prompt_id": a["prompt_id"],
                 "story_a": a["story_id"], "story_b": b["story_id"],
                 "writer_a": a["writer"], "writer_b": b["writer"],
+                "family_a": a["family"], "family_b": b["family"],
                 "verdict": verdict, "winner_writer": winner["writer"] if winner else None,
                 "words_a": a["words"], "words_b": b["words"], "rationale": out,
             })

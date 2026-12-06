@@ -93,6 +93,10 @@ class Manifest(BaseModel):
     judges: list[str] = Field(default_factory=list)
     readers: list[str] = Field(default_factory=list)
     controls_per_prompt: int = 2  # stories per prompt turned into negative controls
+    # exclude_any: a judge never sees a pair involving its own family.
+    # exclude_within: a judge skips only pairs where BOTH writers are its family, so
+    #   cross-family pairs are judged by both families and self-preference can be measured.
+    family_rule: Literal["exclude_any", "exclude_within"] = "exclude_any"
 
 
 def load_registry(directory: Path | None = None) -> dict[str, ModelSpec]:

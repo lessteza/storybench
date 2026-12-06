@@ -36,6 +36,36 @@ def _jaccard(a: str, b: str) -> float:
     return len(wa & wb) / len(wa | wb) if wa | wb else 0.0
 
 
+def self_preference(valid: list[dict]) -> list[str]:
+    """On cross-family pairs, how often each family's writers win, by judge family."""
+    cross = [j for j in valid if j.get("family_a") and j["family_a"] != j["family_b"]]
+    if not cross:
+        return []
+    fams = sorted({j["family_a"] for j in cross} | {j["family_b"] for j in cross})
+    judge_fams = sorted({j["judge_family"] for j in cross})
+    out = ["### Self-preference on cross-family pairs", "",
+           "Win rate of each writer family, by the family of the judge.", "",
+           "| Writer family | " + " | ".join(f"judged by {f}" for f in judge_fams) + " | all judges |",
+           "|---|" + "---|" * (len(judge_fams) + 1)]
+    for wf in fams:
+        cells = []
+        for jf in judge_fams + [None]:
+            rel = [j for j in cross if wf in (j["family_a"], j["family_b"]) and (jf is None or j["judge_family"] == jf)]
+            wins = sum(1 for j in rel if (j["family_a"] if j["verdict"] == "A" else j["family_b"]) == wf)
+            cells.append(f"{wins / len(rel):.2f} (n={len(rel)})" if rel else "–")
+        out.append(f"| {wf} | " + " | ".join(cells) + " |")
+    out.append("")
+    for jf in judge_fams:
+        own = [j for j in cross if j["judge_family"] == jf and jf in (j["family_a"], j["family_b"])]
+        other = [j for j in cross if j["judge_family"] != jf and jf in (j["family_a"], j["family_b"])]
+        if own and other:
+            r_own = sum(1 for j in own if (j["family_a"] if j["verdict"] == "A" else j["family_b"]) == jf) / len(own)
+            r_oth = sum(1 for j in other if (j["family_a"] if j["verdict"] == "A" else j["family_b"]) == jf) / len(other)
+            out.append(f"- **{jf} self-preference:** {jf} writers win {r_own:.2f} when {jf} judges, "
+                       f"{r_oth:.2f} when other families judge (difference {r_own - r_oth:+.2f}).")
+    return out + [""]
+
+
 def build(run_id: str) -> str:
     d = run_dir(run_id)
     all_stories = load_stories(run_id, ok_only=False)
@@ -97,6 +127,7 @@ def build(run_id: str) -> str:
             f"- Longer story won: {_f(length_win)} of the time.",
             "",
         ]
+        out += self_preference(valid)
 
     # --- B. reader process --------------------------------------------------------
     if reads:

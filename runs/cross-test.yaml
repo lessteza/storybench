@@ -1,0 +1,16 @@
+# GPT (Codex) and Claude (Claude CLI) writers together. Stories come from the cache of
+# gpt-test and claude-test (no new writing calls). Both families judge cross-family pairs;
+# each family only skips pairs where both writers are its own. Within-family pairs reuse
+# the judgments already made by the other family.
+run_id: cross-test
+prompt_set: pilot
+writers: [gpt-6.2-astra-codex, gpt-6.2-sol-codex, gpt-6-luna-codex,
+          claude-opus-5.5-cli, claude-sonnet-5.5-cli, claude-haiku-5.5-cli]
+judges: [gpt-6.2-sol-codex, claude-sonnet-5.5-cli]
+readers: []
+family_rule: exclude_within
+concurrency: 4
+plans:
+  - track: flash
+    prompts: [trap-lighthouse, open-door, quiet-dishes, voice-unreliable, mystery-missing-key, comic-ghost]
+    samples: 2
