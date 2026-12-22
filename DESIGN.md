@@ -62,7 +62,8 @@ A fixed judge panel spanning families. Bradley-Terry with judge as a random effe
 Self-family judgments are dropped and their bias is estimated and reported.
 Both orders are judged, and the judge answers structured questions before choosing.
 Pairs are matched within prompt; the schedule is adaptive, targeting ~800+ comparisons for each close model pair.
-Validated on LitBench (target above the 73% off-the-shelf judge).
+Validated on LitBench (target above the 73% off-the-shelf judge) and on broken copies of stories (`sabotage`).
+Judge prompt v2 since 2026-12-22; see `research/results-2026-12-22.md`.
 
 ### B. Reader process
 Reader models from 2-3 families, plus a secret family held out each release.

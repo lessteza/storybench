@@ -1,0 +1,49 @@
+# Every number the paper prints from data. Intervals are 90%: [mean, low, high].
+# Sources: research/results-*.md for 2026-12-05/06 runs; fresh_litbench and sabotage are from 2026-12-22.
+version: version 1, 22 December 2026
+
+style_swap:
+  same_winner: 0.95
+  writers:  # name, original win rate, win rate after the plain rewrite
+    - [GPT-6.2 Astra, 0.95, 0.94]
+    - [GPT-6.2 Sol, 0.89, 0.89]
+    - [Claude Opus 5.5, 0.48, 0.48]
+    - [Claude Sonnet 5.5, 0.35, 0.34]
+    - [Claude Haiku 5.5, 0.17, 0.18]
+    - [GPT-6 Luna, 0.16, 0.17]
+
+polish_trap:  # share won by the plain, real story; Claude Sonnet 5.5 judge
+  - [Our prompt v1, 0.69]
+  - [Our prompt v2, 0.67]
+  - ["Generic: “which is better?”", 0.52]
+  - ["Rubric with 13 criteria, one story at a time", 0.45]
+
+reader_controls:
+  rows:
+    - {name: Real stories, raw: 3.19, verified: 2.17}
+    - {name: Paragraphs shuffled, raw: 3.17, verified: 0.33}
+    - {name: Ending replaced, raw: 1.42, verified: 0.00}
+
+cross_test:
+  prompts: 6
+  writers:  # name, win rate, rare idea, hit rate
+    - [GPT-6.2 Astra, 0.95, 0.42, 0.42]
+    - [GPT-6.2 Sol, 0.89, 0.67, 0.67]
+    - [Claude Opus 5.5, 0.48, 0.33, 0.17]
+    - [Claude Sonnet 5.5, 0.35, 0.33, 0.00]
+    - [Claude Haiku 5.5, 0.17, 0.42, 0.00]
+    - [GPT-6 Luna, 0.16, 0.25, 0.00]
+
+fresh_litbench:  # pairs 250-350, both orders, Claude Sonnet 5.5; intervals resample pairs
+  methods:
+    v1: [0.655, 0.580, 0.730]
+    v2: [0.755, 0.685, 0.820]
+    generic: [0.770, 0.705, 0.835]
+  consistency: {v1: 0.89, v2: 0.95, generic: 0.92}
+  v2_minus_v1: [0.100, 0.040, 0.160]
+  v2_minus_generic: [-0.015, -0.070, 0.035]
+
+sabotage:  # 20 stories, both orders, Claude Sonnet 5.5; intervals resample stories
+  methods:
+    v1: {shuffle: [1.000, 1.00, 1.00], swap: [0.900, 0.80, 0.97], cut: [1.000, 1.00, 1.00]}
+    v2: {shuffle: [0.975, 0.93, 1.00], swap: [0.925, 0.85, 0.97], cut: [1.000, 1.00, 1.00]}

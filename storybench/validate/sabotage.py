@@ -4,8 +4,8 @@ Human-written LitBench stories are broken without using any model, so the right 
   shuffle: paragraphs in random order
   swap:    last third replaced by the last third of a story written for another prompt
   cut:     last third removed
-The judge compares each story with its own broken copy, in both orders. The sentences are the
-same in both, so only structure can decide it. A judge that rates storytelling must pick the
+The judge compares each story with its own broken copy, in both orders. In shuffled and cut copies
+every sentence is the author's own, so only structure can decide it. A judge that rates storytelling must pick the
 intact story nearly every time.
 """
 

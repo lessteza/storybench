@@ -28,10 +28,15 @@ Output: `data/runs/<run_id>/stories.jsonl` and `manifest.lock.json`.
 
 `data/` is not in git. To move work between machines, copy `data/cache.sqlite` (every paid call)
 and `data/runs/`; `data/external/` can be downloaded again.
+To add calls made on another machine to an existing cache:
+
+```bash
+sqlite3 data/cache.sqlite "ATTACH 'other/cache.sqlite' AS o; INSERT OR IGNORE INTO responses SELECT * FROM o.responses;"
+```
 
 ## Judge prompts
 
-Set `judge_prompt: v1 | v2 | v3` in a run manifest (default `v1`). Judging a run again with another
+Set `judge_prompt: v1 | v2 | v3` in a run manifest (default `v2`; the December 5-6 runs are pinned to `v1`). Judging a run again with another
 prompt rewrites its `judgments.jsonl`; the earlier answers stay in the cache.
 
 LitBench pairs are a fixed random order, and some are already used:
@@ -40,8 +45,28 @@ LitBench pairs are a fixed random order, and some are already used:
 |---|---|
 | 0-150 | test split; also where v1's weaknesses were diagnosed, so not a clean test of v2 |
 | 150-250 | dev split; v2 was chosen here |
-| 250+ | fresh |
+| 250-350 | v1, v2 and generic compared on 2026-12-22 |
+| 350-400 | unused |
+| 400+ | stories for the sabotage test |
 
 ```bash
 .venv/bin/storybench faceoff --judge claude-sonnet-5.5-cli --start 250 --n 100 --methods ours,v2,generic
+.venv/bin/storybench sabotage --methods ours,v2   # does the judge notice broken stories?
+```
+
+## Human votes
+
+```bash
+.venv/bin/storybench vote-page runs/cross-test.yaml --n 30      # data/runs/cross-test/vote.html, send it to readers
+.venv/bin/storybench human-report runs/cross-test.yaml votes-*.json
+.venv/bin/storybench view runs/cross-test.yaml                  # browse stories with their scores
+```
+
+## Paper
+
+[paper/storybench.pdf](paper/storybench.pdf) documents the idea, hypotheses and results. Numbers live in
+`paper/results.yaml`, text in `paper/*.typ`.
+
+```bash
+.venv/bin/pip install -e '.[paper]' && .venv/bin/python paper/build.py
 ```

@@ -6,6 +6,7 @@ run_id: cross-test
 prompt_set: pilot
 writers: [gpt-6.2-astra-codex, gpt-6.2-sol-codex, gpt-6-luna-codex,
           claude-opus-5.5-cli, claude-sonnet-5.5-cli, claude-haiku-5.5-cli]
+judge_prompt: v1  # judged before v2 became the default; keeps cached judgments valid
 judges: [gpt-6.2-sol-codex, claude-sonnet-5.5-cli]
 readers: [claude-sonnet-5.5-cli, gpt-6.2-sol-codex]
 verifier: gpt-6.2-sol-codex

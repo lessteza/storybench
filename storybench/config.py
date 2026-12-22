@@ -91,7 +91,7 @@ class Manifest(BaseModel):
     plans: list[TrackPlan] = Field(default_factory=list)
     concurrency: int = 8
     judges: list[str] = Field(default_factory=list)
-    judge_prompt: Literal["v1", "v2", "v3"] = "v1"  # see stages/judge.py
+    judge_prompt: Literal["v1", "v2", "v3"] = "v2"  # see stages/judge.py; v2 chosen 2026-12-22
     readers: list[str] = Field(default_factory=list)
     verifier: str | None = None  # checks reinterpretation claims; None = skip
     summarizers: list[str] = Field(default_factory=list)  # novelty: one per family

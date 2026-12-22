@@ -125,7 +125,7 @@ async def test_judge_prompt_is_selectable_and_shared_with_validation(tmp_path, m
             return Completion("WINNER: A", "stop", None, None, {}, False, {})
 
     judge = "claude-sonnet-5.5-cli"
-    assert Manifest(run_id="t", prompt_set="pilot").judge_prompt == "v1"
+    assert Manifest(run_id="t", prompt_set="pilot").judge_prompt == "v2"
     for version in JUDGE_PROMPTS:
         sent.clear()
         rows = await run_judging(Manifest(run_id="t", prompt_set="pilot", judges=[judge], judge_prompt=version),

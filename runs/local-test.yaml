@@ -4,6 +4,7 @@
 run_id: local-test
 prompt_set: pilot
 writers: [llama3.2-1b, qwen2.5-1.5b, gemma2-2b]
+judge_prompt: v1  # judged before v2 became the default; keeps cached judgments valid
 judges: [phi3.5-3.8b, llama3-8b]     # llama3-8b skips llama3.2-1b pairs (same family)
 readers: [phi3.5-3.8b]
 controls_per_prompt: 2

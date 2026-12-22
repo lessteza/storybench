@@ -159,7 +159,7 @@ def validate_hanna(reader: str = typer.Option("claude-sonnet-5.5-cli"),
 @app.command("validate-litbench")
 def validate_litbench(judge: str = typer.Option("claude-sonnet-5.5-cli"),
                       n: int = typer.Option(100), start: int = typer.Option(0),
-                      prompt: str = typer.Option("v1", help="judge prompt: v1, v2 or v3")) -> None:
+                      prompt: str = typer.Option("v2", help="judge prompt: v1, v2 or v3")) -> None:
     """Pairwise-judge accuracy on LitBench human preference pairs (both orders)."""
     from storybench.validate import litbench
 

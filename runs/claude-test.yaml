@@ -2,6 +2,7 @@
 run_id: claude-test
 prompt_set: pilot
 writers: [claude-opus-5.5-cli, claude-sonnet-5.5-cli, claude-haiku-5.5-cli]
+judge_prompt: v1  # judged before v2 became the default; keeps cached judgments valid
 judges: [gpt-6.2-sol-codex, gpt-6.2-astra-codex]
 readers: [gpt-6.2-sol-codex]
 controls_per_prompt: 2

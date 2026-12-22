@@ -7,6 +7,7 @@ source_run: cross-test
 transform: plain
 rewriter: gpt-6.2-sol-codex
 checker: claude-sonnet-5.5-cli
+judge_prompt: v1  # judged before v2 became the default; keeps cached judgments valid
 judges: [gpt-6.2-sol-codex, claude-sonnet-5.5-cli]
 family_rule: exclude_within
 concurrency: 4
