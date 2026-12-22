@@ -16,3 +16,11 @@ fetch https://huggingface.co/datasets/SAA-Lab/LitBench-Test-Release/resolve/main
   data/external/litbench/test-release.parquet
 fetch https://raw.githubusercontent.com/dig-team/hanna-benchmark-asg/main/hanna_stories_annotations.csv \
   data/external/hanna/hanna_stories_annotations.csv
+for i in 1 2; do
+  fetch https://huggingface.co/datasets/m-a-p/Writing-Preference-Bench/resolve/main/WP_bench_english-$i.json \
+    data/external/wpb/WP_bench_english-$i.json
+done
+fetch https://huggingface.co/datasets/kahuja/flawed-fictions/resolve/main/data/flawed_fictions_cf_negs-00000-of-00001.parquet \
+  data/external/flawed-fictions/cf_negs.parquet
+fetch https://raw.githubusercontent.com/jenna-russell/storyscope/main/data/storyscope_features.parquet \
+  data/external/storyscope/features.parquet

@@ -116,3 +116,26 @@ def test_report_builds_with_ranks_and_constraints(run):
     runs.write_jsonl(run / "judgments.jsonl", rows)
     text = report.build("t", load_prompts("pilot"))
     assert "rank (90%)" in text and "All neighbouring writers are separated" in text
+
+
+def test_plothole_pairs_match_twins_once_and_skip_strangers():
+    from storybench.validate.pairsets import match_plotholes
+    tail = " ".join(f"word{i}" for i in range(200))
+    other = " ".join(f"other{i}" for i in range(200))
+    rows = [{"story": f"<p>They would meet at sunset.</p><p>{tail}</p>", "cont_error": 1.0, "cont_error_expl": "x"},
+            {"story": f"<p>They would meet at noon.</p><p>{tail}</p>", "cont_error": 1.0, "cont_error_expl": "y"},
+            {"story": f"<p>{other}</p>", "cont_error": 1.0, "cont_error_expl": "z"},
+            {"story": f"<p>They would meet at dawn.</p><p>{tail}</p>", "cont_error": 0.0, "cont_error_expl": ""}]
+    pairs = match_plotholes(rows)
+    assert len(pairs) == 1 and pairs[0]["right"].startswith("They would meet at dawn.\n\nword0")
+    assert "sunset" in pairs[0]["wrong"]
+
+
+def test_pairset_report_scores_orders_and_length_baseline():
+    from storybench.validate.pairsets import build_report
+    rows = [{"pair": p, "group": p // 2, "method": m, "right_first": f, "verdict": "A", "correct": m == "v2",
+             "words_right": 200, "words_wrong": 100, "note": "", "rationale": ""}
+            for p in range(4) for m in ("v2", "generic") for f in (True, False)]
+    text = build_report(rows, "wpb", "j", ("v2", "generic"))
+    assert "longer story scores 1.000" in text and "| v2 | 1.000" in text and "| generic | 0.000" in text
+    assert "v2 minus generic: +1.000" in text

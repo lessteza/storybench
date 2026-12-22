@@ -247,6 +247,25 @@ def sabotage_cmd(judge: str = typer.Option("claude-sonnet-5.5-cli"), n: int = ty
     typer.echo(asyncio.run(main()))
 
 
+@app.command("validate-pairs")
+def validate_pairs(dataset: str = typer.Argument(help="wpb or plotholes"),
+                   judge: str = typer.Option("claude-sonnet-5.5-cli"),
+                   methods: str = typer.Option("v2,generic", help="plotholes also takes 'direct'"),
+                   n: int | None = typer.Option(None, help="first n pairs only")) -> None:
+    """Judge accuracy on pairs with a known answer: human choices on model-written stories, or plot holes."""
+    from storybench.validate import pairsets
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await pairsets.run(dataset, judge, client, methods=tuple(methods.split(",")),
+                                      out_dir=DATA / "validation", n=n)
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
 @app.command()
 def view(manifest: Path) -> None:
     """Write viewer.html: browse a run's stories with their scores."""
