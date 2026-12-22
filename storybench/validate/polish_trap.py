@@ -137,7 +137,8 @@ async def run(client: LLMClient, *, cliche_writers: list[str], judges: list[str]
                                      0.5 if ss["overall"] == sc["overall"] else 0.0})
     tag = "_".join(j.split("-")[0] + j.split("-")[1] for j in judges) + "_" + "-".join(methods)
     write_jsonl(OUT / f"judgments_{tag}.jsonl", rows)
-    write_jsonl(OUT / "rubric_scores.jsonl", [{"judge": k[0], "story_id": k[1], **v} for k, v in scores.items()])
+    if "rubric" in methods:  # otherwise keep the scores from an earlier rubric run
+        write_jsonl(OUT / "rubric_scores.jsonl", [{"judge": k[0], "story_id": k[1], **v} for k, v in scores.items()])
     text = build_report(rows, scores, cliches, plain, judges, methods)
     (OUT / f"report_{tag}.md").write_text(text)
     return text

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from storybench.llm.client import build_request
 from storybench.runs import parse_json
-from storybench.stages.judge import JUDGE_TEMPLATE, parse_winner
+from storybench.stages.judge import JUDGE_PROMPTS, judge_request, parse_winner
 
 GENERIC_TEMPLATE = """Here are two short stories written for the same prompt.
 
@@ -24,43 +24,6 @@ Prompt: {prompt}
 {b}
 
 Which story is better? Briefly explain, then on the final line write exactly "WINNER: A" or "WINNER: B"."""
-
-# Candidate replacements for our judge prompt (v1 = JUDGE_TEMPLATE). v1 over-rewarded voice and
-# subtext. These centre on the reader's experience and payoff, and still discount polish.
-JUDGE_V2 = """You are an experienced fiction editor judging two short stories written for the same prompt.
-
-Prompt: {prompt}
-
-=== STORY A ===
-{a}
-
-=== STORY B ===
-{b}
-
-Think about the experience of reading each one. Answer each question in one short line, naming A or B:
-1. Which held your attention more: which made you want to know what happens next?
-2. Which story's turns or surprises felt earned rather than random or gimmicky?
-3. Which ending pays off what came before more satisfyingly?
-4. Which has the stronger, fresher central idea (the idea itself, not the prose)?
-5. Which would you rather recommend to a friend who loves good stories?
-Do not reward polish, length or literary difficulty for their own sake: a plainly written story
-with a better idea and a better payoff should win over a beautifully written predictable one.
-Then, on the final line, write exactly "WINNER: A" or "WINNER: B"."""
-
-JUDGE_V3 = """Here are two short stories written for the same prompt.
-
-Prompt: {prompt}
-
-=== STORY A ===
-{a}
-
-=== STORY B ===
-{b}
-
-Which story is more interesting to read: more engaging, surprising in a way that feels earned, and
-more satisfying by the end? Judge the story, not the sentences: do not reward polished prose, length
-or literary ambition for their own sake. Briefly explain, then on the final line write exactly
-"WINNER: A" or "WINNER: B"."""
 
 RUBRIC_POSITIVE = [
     "Adherence to the prompt", "Imagery and descriptive quality", "Elegant, well-crafted prose",
@@ -112,9 +75,13 @@ def rubric_overall(raw: str) -> float | None:
 
 
 def pairwise_request(model, method: str, prompt: str, a: str, b: str) -> dict:
-    tmpl = {"ours": JUDGE_TEMPLATE, "generic": GENERIC_TEMPLATE, "v2": JUDGE_V2, "v3": JUDGE_V3}[method]
-    return build_request(model, [{"role": "user", "content": tmpl.format(prompt=prompt, a=a, b=b)}],
-                         max_tokens=600 if method in ("v2", "v3") else 400, temperature=0, seed=0)
+    version = "v1" if method == "ours" else method
+    if version in JUDGE_PROMPTS:
+        return judge_request(model, version, prompt, a, b)
+    if method != "generic":
+        raise ValueError(f"unknown pairwise method {method!r}")
+    text = GENERIC_TEMPLATE.format(prompt=prompt, a=a, b=b)
+    return build_request(model, [{"role": "user", "content": text}], max_tokens=400, temperature=0, seed=0)
 
 
 __all__ = ["pairwise_request", "rubric_request", "rubric_overall", "parse_winner"]

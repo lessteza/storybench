@@ -13,9 +13,9 @@ import random
 from pathlib import Path
 
 from storybench.config import DATA, load_registry
-from storybench.llm.client import LLMClient, build_request
+from storybench.llm.client import LLMClient
 from storybench.runs import write_jsonl
-from storybench.stages.judge import JUDGE_TEMPLATE, parse_winner
+from storybench.stages.judge import judge_request, parse_winner
 
 LITBENCH = DATA / "external" / "litbench" / "test-release.parquet"
 
@@ -26,18 +26,19 @@ def load_pairs(n: int, seed: int = 0) -> list[dict]:
     return random.Random(seed).sample(rows, min(n, len(rows)))
 
 
-async def run(judge_id: str, client: LLMClient, *, n: int, out_dir: Path, progress=print) -> str:
+async def run(judge_id: str, client: LLMClient, *, n: int, out_dir: Path, start: int = 0,
+              judge_prompt: str = "v1", progress=print) -> str:
+    """Pairs start..start+n of the fixed sample (see README for which ranges are already used)."""
     judge = load_registry()[judge_id]
-    pairs = load_pairs(n)
-    progress(f"LitBench: {len(pairs)} pairs x 2 orders with {judge_id}")
+    pairs = load_pairs(start + n)[start:]
+    progress(f"LitBench: {len(pairs)} pairs x 2 orders with {judge_id}, prompt {judge_prompt}")
     rows, done = [], 0
 
     async def one(i: int, p: dict, chosen_first: bool) -> None:
         nonlocal done
         a, b = (p["chosen_story"], p["rejected_story"]) if chosen_first else (p["rejected_story"], p["chosen_story"])
         prompt = p["prompt"].replace("[WP]", "").strip()
-        req = build_request(judge, [{"role": "user", "content": JUDGE_TEMPLATE.format(prompt=prompt, a=a, b=b)}],
-                            max_tokens=400, temperature=0, seed=0)
+        req = judge_request(judge, judge_prompt, prompt, a, b)
         try:
             text = (await client.complete(req)).text
             verdict = parse_winner(text)
@@ -52,12 +53,13 @@ async def run(judge_id: str, client: LLMClient, *, n: int, out_dir: Path, progre
         if done % 20 == 0 or done == 2 * len(pairs):
             progress(f"  {done}/{2 * len(pairs)}")
 
-    await asyncio.gather(*(one(i, p, cf) for i, p in enumerate(pairs) for cf in (True, False)))
+    await asyncio.gather(*(one(i, p, cf) for i, p in enumerate(pairs, start=start) for cf in (True, False)))
     rows.sort(key=lambda r: (r["pair"], not r["chosen_first"]))
     out_dir.mkdir(parents=True, exist_ok=True)
-    write_jsonl(out_dir / f"litbench_{judge_id}.jsonl", rows)
-    report = build_report(rows, judge_id)
-    (out_dir / f"litbench_report_{judge_id}.md").write_text(report)
+    tag = judge_id + ("" if judge_prompt == "v1" else f"_{judge_prompt}") + (f"_{start}-{start + n}" if start else "")
+    write_jsonl(out_dir / f"litbench_{tag}.jsonl", rows)
+    report = build_report(rows, f"{judge_id}, prompt {judge_prompt}")
+    (out_dir / f"litbench_report_{tag}.md").write_text(report)
     return report
 
 

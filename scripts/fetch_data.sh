@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Download the human-rated validation datasets into data/external/ (not in git).
+# Safe to re-run: files already present are kept.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+fetch() {  # url destination
+  if [ -s "$2" ]; then echo "have    $2"; return; fi
+  mkdir -p "$(dirname "$2")"
+  curl -fsSL --retry 3 -o "$2.part" "$1"
+  mv "$2.part" "$2"
+  echo "fetched $2"
+}
+
+fetch https://huggingface.co/datasets/SAA-Lab/LitBench-Test-Release/resolve/main/data/train-00000-of-00001.parquet \
+  data/external/litbench/test-release.parquet
+fetch https://raw.githubusercontent.com/dig-team/hanna-benchmark-asg/main/hanna_stories_annotations.csv \
+  data/external/hanna/hanna_stories_annotations.csv

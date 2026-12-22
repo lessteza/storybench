@@ -34,6 +34,53 @@ Answer each question in one short line, naming A or B:
 Ignore length and polish; judge interest and originality.
 Then, on the final line, write exactly "WINNER: A" or "WINNER: B"."""
 
+# Alternatives to v1 (JUDGE_TEMPLATE), picked per run with `judge_prompt`. v1 over-rewarded voice and
+# subtext. These centre on the reader's experience and payoff, and still discount polish.
+JUDGE_V2 = """You are an experienced fiction editor judging two short stories written for the same prompt.
+
+Prompt: {prompt}
+
+=== STORY A ===
+{a}
+
+=== STORY B ===
+{b}
+
+Think about the experience of reading each one. Answer each question in one short line, naming A or B:
+1. Which held your attention more: which made you want to know what happens next?
+2. Which story's turns or surprises felt earned rather than random or gimmicky?
+3. Which ending pays off what came before more satisfyingly?
+4. Which has the stronger, fresher central idea (the idea itself, not the prose)?
+5. Which would you rather recommend to a friend who loves good stories?
+Do not reward polish, length or literary difficulty for their own sake: a plainly written story
+with a better idea and a better payoff should win over a beautifully written predictable one.
+Then, on the final line, write exactly "WINNER: A" or "WINNER: B"."""
+
+JUDGE_V3 = """Here are two short stories written for the same prompt.
+
+Prompt: {prompt}
+
+=== STORY A ===
+{a}
+
+=== STORY B ===
+{b}
+
+Which story is more interesting to read: more engaging, surprising in a way that feels earned, and
+more satisfying by the end? Judge the story, not the sentences: do not reward polished prose, length
+or literary ambition for their own sake. Briefly explain, then on the final line write exactly
+"WINNER: A" or "WINNER: B"."""
+
+JUDGE_PROMPTS = {"v1": JUDGE_TEMPLATE, "v2": JUDGE_V2, "v3": JUDGE_V3}
+
+
+def judge_request(judge, version: str, prompt: str, a: str, b: str) -> dict:
+    """The request for one comparison. Shared with validation, so both use the same cache entries."""
+    text = JUDGE_PROMPTS[version].format(prompt=prompt, a=a, b=b)
+    return build_request(judge, [{"role": "user", "content": text}],
+                         max_tokens=400 if version == "v1" else 600, temperature=0, seed=0)
+
+
 _WINNER = re.compile(r"WINNER\s*[:\-]?\s*\**\s*([AB])\b", re.IGNORECASE)
 
 
@@ -78,10 +125,8 @@ async def run_judging(manifest: Manifest, client: LLMClient, *, progress=print) 
 
         async def one(a: dict, b: dict) -> None:
             nonlocal done
-            text = JUDGE_TEMPLATE.format(prompt=prompts[a["prompt_id"]].text.strip(),
-                                         a=_story(a), b=_story(b))
-            req = build_request(judge, [{"role": "user", "content": text}], max_tokens=400,
-                                temperature=0, seed=0)
+            req = judge_request(judge, manifest.judge_prompt, prompts[a["prompt_id"]].text.strip(),
+                                _story(a), _story(b))
             try:
                 c = await client.complete(req)
                 verdict, out = parse_winner(c.text), c.text
@@ -89,7 +134,8 @@ async def run_judging(manifest: Manifest, client: LLMClient, *, progress=print) 
                 verdict, out = None, f"ERROR {type(e).__name__}: {e}"
             winner = {"A": a, "B": b}.get(verdict or "")
             rows.append({
-                "judge": judge_id, "judge_family": judge.family, "prompt_id": a["prompt_id"],
+                "judge": judge_id, "judge_family": judge.family, "judge_prompt": manifest.judge_prompt,
+                "prompt_id": a["prompt_id"],
                 "story_a": a["story_id"], "story_b": b["story_id"],
                 "writer_a": a["writer"], "writer_b": b["writer"],
                 "family_a": a["family"], "family_b": b["family"],

@@ -104,3 +104,34 @@ async def test_mind_reader_metrics():
     assert abs(r["surprise_bits"] - 1.5) < 1e-9
     assert r["n_surprises"] == 2 and r["n_earned"] == 1 and r["earned_share"] == 0.5
     assert abs(r["interest"] - 0.75) < 1e-9 and r["tom_revisions"] == 4 and r["dramatic_irony"] == 1
+
+
+async def test_judge_prompt_is_selectable_and_shared_with_validation(tmp_path, monkeypatch):
+    from storybench import runs
+    from storybench.config import Manifest, load_registry
+    from storybench.llm.client import Completion
+    from storybench.stages.judge import JUDGE_PROMPTS, run_judging
+    from storybench.validate.baselines import pairwise_request
+
+    monkeypatch.setattr(runs, "DATA", tmp_path)
+    stories = [{**_story(w, "open-door", 0), "family": f, "track": "flash", "status": "ok", "title": "T", "words": 9}
+               for w, f in (("w1", "openai"), ("w2", "google"))]
+    runs.write_jsonl(runs.run_dir("t") / "stories.jsonl", stories)
+    sent = []
+
+    class Client:
+        async def complete(self, request):
+            sent.append(request)
+            return Completion("WINNER: A", "stop", None, None, {}, False, {})
+
+    judge = "claude-sonnet-5.5-cli"
+    assert Manifest(run_id="t", prompt_set="pilot").judge_prompt == "v1"
+    for version in JUDGE_PROMPTS:
+        sent.clear()
+        rows = await run_judging(Manifest(run_id="t", prompt_set="pilot", judges=[judge], judge_prompt=version),
+                                 Client(), progress=lambda *_: None)
+        assert {r["judge_prompt"] for r in rows} == {version} and len(rows) == 2
+        # validation must test exactly what the pipeline sends (same request = same cache entry)
+        body = [f"{s['title']}\n\n{s['text']}".strip() for s in stories]
+        method = "ours" if version == "v1" else version
+        assert pairwise_request(load_registry()[judge], method, "A story about a door.", *body) in sent

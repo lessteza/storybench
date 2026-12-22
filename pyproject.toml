@@ -12,6 +12,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+validate = ["pyarrow>=16"]  # reads the LitBench parquet file
 dev = ["pytest>=8", "pytest-asyncio>=0.23"]
 
 [project.scripts]

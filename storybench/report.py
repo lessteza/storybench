@@ -121,6 +121,7 @@ def build(run_id: str) -> str:
         length_win = _mean([1.0 if (j["words_a"] > j["words_b"]) == (j["verdict"] == "A") else 0.0
                             for j in valid if j["words_a"] != j["words_b"]])
         out += [
+            f"- Judge prompt: {', '.join(sorted({j.get('judge_prompt', 'v1') for j in judgments}))}.",
             f"- Judgments: {len(judgments)} ({n_parse} unparseable, {n_err} call errors).",
             f"- Position bias: story A won {_f(a_rate)} of the time (0.50 = none).",
             f"- Order consistency (same winner in both orders): {_f(consistency)}.",

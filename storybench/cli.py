@@ -158,14 +158,15 @@ def validate_hanna(reader: str = typer.Option("claude-sonnet-5.5-cli"),
 
 @app.command("validate-litbench")
 def validate_litbench(judge: str = typer.Option("claude-sonnet-5.5-cli"),
-                      n: int = typer.Option(100)) -> None:
+                      n: int = typer.Option(100), start: int = typer.Option(0),
+                      prompt: str = typer.Option("v1", help="judge prompt: v1, v2 or v3")) -> None:
     """Pairwise-judge accuracy on LitBench human preference pairs (both orders)."""
     from storybench.validate import litbench
 
     async def main():
         client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
         try:
-            return await litbench.run(judge, client, n=n, out_dir=DATA / "validation")
+            return await litbench.run(judge, client, n=n, out_dir=DATA / "validation", start=start, judge_prompt=prompt)
         finally:
             await client.aclose()
 
@@ -193,7 +194,7 @@ def check_reinterp(verifier: str = typer.Option("gpt-6.2-sol-codex"),
 
 @app.command("faceoff")
 def faceoff_cmd(judge: str = typer.Option("gpt-6.2-sol-codex"), n: int = typer.Option(150),
-                start: int = typer.Option(0, help="0 = test split; 150+ = dev split for tuning"),
+                start: int = typer.Option(0, help="0-150 and 150-250 are used; start at 250 for fresh pairs"),
                 methods: str = typer.Option("ours,generic,rubric")) -> None:
     """LitBench: our judge vs generic pairwise vs rubric, same model, same pairs."""
     from storybench.validate import faceoff

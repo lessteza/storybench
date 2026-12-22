@@ -6,6 +6,7 @@ the pairwise methods). Accuracy = agreement with the human-preferred story.
 from __future__ import annotations
 
 import asyncio
+import itertools
 from collections import defaultdict
 from pathlib import Path
 
@@ -20,7 +21,8 @@ METHODS = ("ours", "v2", "v3", "generic", "rubric")
 
 async def run(judge_id: str, client: LLMClient, *, n: int, out_dir: Path, start: int = 0,
               methods: tuple[str, ...] = ("ours", "generic", "rubric"), progress=print) -> str:
-    """Pairs start..start+n of the fixed LitBench sample. 0-150 = test split, 150+ = dev split."""
+    """Pairs start..start+n of the fixed LitBench sample. 0-150 = test split
+    (also used to diagnose v1), 150-250 = dev split (used to choose v2), 250+ = fresh."""
     judge = load_registry()[judge_id]
     pairs = load_pairs(start + n)[start:]
     rows: list[dict] = []
@@ -71,7 +73,7 @@ async def run(judge_id: str, client: LLMClient, *, n: int, out_dir: Path, start:
                      "correct": None if c is None or r is None else (1.0 if c > r else 0.5 if c == r else 0.0)})
     rows.sort(key=lambda r: (r["method"], r["pair"], not r.get("chosen_first", True)))
     out_dir.mkdir(parents=True, exist_ok=True)
-    tag = f"{judge_id}" + (f"_dev{start}-{start + n}" if start else "") + ("" if methods == ("ours", "generic", "rubric") else "_" + "-".join(methods))
+    tag = f"{judge_id}" + (f"_{'dev' if start < 250 else 'fresh'}{start}-{start + n}" if start else "") + ("" if methods == ("ours", "generic", "rubric") else "_" + "-".join(methods))
     write_jsonl(out_dir / f"faceoff_{tag}.jsonl", rows)
     text = build_report(rows, judge_id, len(pairs))
     (out_dir / f"faceoff_report_{tag}.md").write_text(text)
@@ -97,7 +99,7 @@ def build_report(rows: list[dict], judge_id: str, n_pairs: int) -> str:
             both = [v for v in by.values() if len(v) == 2]
             cons = f"{sum(1 for v in both if v[0] == v[1]) / len(both):.2f}" if both else "–"
         out.append(f"| {m} | **{k / len(rs):.3f}** | {lo:.3f}–{hi:.3f} | {len(rs)} | {cons} | {ties} |")
-    # paired comparison: ours vs each baseline on the same pair (pair-level mean accuracy)
+    # paired comparison: every two methods on the same pair (pair-level mean accuracy)
     per = defaultdict(dict)
     for m in METHODS:
         acc = defaultdict(list)
@@ -107,14 +109,14 @@ def build_report(rows: list[dict], judge_id: str, n_pairs: int) -> str:
         for p, v in acc.items():
             per[m][p] = sum(v) / len(v)
     out.append("")
-    for base in [m for m in METHODS if m != "ours"]:
-        common = [p for p in per["ours"] if p in per[base]]
+    for m1, m2 in itertools.combinations([m for m in METHODS if m in per], 2):
+        common = [p for p in per[m1] if p in per[m2]]
         if common:
-            diffs = [per["ours"][p] - per[base][p] for p in common]
+            diffs = [per[m1][p] - per[m2][p] for p in common]
             mean = sum(diffs) / len(diffs)
             sd = (sum((d - mean) ** 2 for d in diffs) / max(1, len(diffs) - 1)) ** 0.5
             se = sd / len(diffs) ** 0.5
-            out.append(f"- ours − {base}: {mean:+.3f} (90% CI {mean - 1.645 * se:+.3f} to {mean + 1.645 * se:+.3f}, "
+            out.append(f"- {m1} − {m2}: {mean:+.3f} (90% CI {mean - 1.645 * se:+.3f} to {mean + 1.645 * se:+.3f}, "
                        f"{len(common)} pairs)")
     out += ["", "LitBench labels are Reddit upvote preferences between human stories (length-debiased).",
             "Reference from the LitBench paper: best zero-shot judge 0.73, trained judges 0.78."]
