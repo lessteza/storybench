@@ -300,6 +300,22 @@ def validate_endings(reader: str = typer.Option("claude-sonnet-5.5-cli"),
     typer.echo(asyncio.run(main()))
 
 
+@app.command("validate-continuity")
+def validate_continuity(model: str = typer.Option("claude-sonnet-5.5-cli"),
+                        n: int | None = typer.Option(None, help="first n pairs only")) -> None:
+    """Does the single-story continuity check find planted plot holes?"""
+    from storybench.validate import continuity_check
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await continuity_check.run(model, client, out_dir=DATA / "validation", n=n)
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
 @app.command()
 def view(manifest: Path) -> None:
     """Write viewer.html: browse a run's stories with their scores."""

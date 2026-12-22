@@ -1,0 +1,72 @@
+# Where story-bench should go (2026-12-22)
+
+Based on the second literature review (`related-work.md`) and experiments E3-E8 (`results-2026-12-22b.md`).
+
+## The position
+
+> **The storytelling benchmark that tests the story, not the sentences, and shows you how it knows.**
+
+Two things make that different from what exists.
+
+1. **It measures three things a story does, separately.** Does it hold together? Does its ending change what you already
+   read? Would another writer have told it anyway? Readers' preference is reported beside them, not instead of them.
+2. **It publishes its own failures.** Every measure carries a card: the tests it was given, what it scored, what it gets
+   wrong. We found no other story benchmark that does this in a form others can rerun.
+
+## Why not simply a better judge
+
+- Professional readers beat us on human judgment, and Surge AI already pays them.
+- Trained preference models beat us on predicting votes.
+- EQ-Bench beats us on model coverage and habit.
+- LLM judges agree with each other far more than with people, so adding judges makes a ranking look surer, not truer.
+- Our own result: the judge can find a plot hole 88% of the time when asked, and still picks the flawed copy about half
+  the time. A better single verdict does not fix that. Separate measures do.
+
+## Two products, in this order
+
+**A. The judge test (ready first).** A fixed set of tests for any LLM story judge: agreement with people next to a
+length baseline, plot holes, broken stories, polished clichés, style swap. Anyone who runs a story leaderboard can score
+their judge. It costs a few hundred calls, needs no story generation, and has a finding people can repeat to each other:
+*leaderboard judges notice the plot hole and vote for it anyway.*
+
+**B. The writer benchmark.** Models ranked on the three measures, each with its card, and with human stories as a row in
+the same table. It launches only when each measure passes its card.
+
+A comes first because it is useful without paid models, it is where the evidence is strongest, and it earns the trust B needs.
+
+## The three measures
+
+| Measure | How | Status |
+|---|---|---|
+| **Holds together** | Ask directly for contradictions, one story at a time, and check each quoted conflict | New. The direct question works on pairs (0.88). Finding holes in a single story is harder, by the FlawedFictions paper, and still to be tested |
+| **Earned surprise** | Reader quotes earlier lines whose meaning changed; a second model checks each | See E8 for the state of the reader |
+| **Originality** | "Which of these is this story closer to?" against other models and human stories; corrected for what the prompt forces | Our idea clusters stay as a second view. The closeness question was checked with people by its authors (81%) |
+
+## What to stop
+
+- Belief tracking and suspense or curiosity curves. Ours failed, and published work finds models do not follow suspense as people do.
+- Tuning the judge prompt on LitBench. v2 and the plain question are level on both human sets.
+- One overall score. The measures disagree for good reasons.
+- The paid pilot. StoryScope's MIT release has over 51,000 stories by GPT-5.4, Gemini 3 Flash, DeepSeek V3.2, Kimi K2.5
+  and Claude Sonnet 4.6, which gives five labs for nothing.
+- The 7,000-word track, until the short one is proven.
+
+## Plan, with what would make us change course
+
+| Step | Where | Cost | Change course if |
+|---|---|---|---|
+| 1. Continuity check on single stories (FlawedFictions, intact and flawed) | here | ~200 Claude calls | it cannot tell them apart better than 0.65: then report it for pairs only |
+| 2. Originality by the closeness question, on StoryScope stories, with their labels as a check | here | ~300 calls | it only repeats what the prompt forces |
+| 3. Package the judge test: one command, one page of results, several judges | here for Claude, laptop for GPT | ~500 calls per judge | judges do not differ on it |
+| 4. First writer table on StoryScope stories, five labs, 20 prompts | here, second judge on laptop | ~1,000 calls | rankings flip between judges |
+| 5. Current models, hidden prompts | laptop (Codex) and here | plan limits | |
+| 6. People: ~200 pairs on the voting page, including plot-hole pairs | later, when you have time | your friends' time | people also prefer the flawed copies: then continuity is craft, not preference, and we say so |
+
+Step 6 is the only one that can settle whether readers mind what our tests punish. Nothing before it should claim to.
+
+## Risks
+
+- **Claude judging Claude.** Everything here used one family. The GPT runs on the laptop are needed before any ranking.
+- **Known data.** FlawedFictions, StoryScope and LitBench are public and may be in training data. Fine for testing judges; not for ranking writers.
+- **Old writers.** StoryScope's models are a generation behind. Step 4 shows the method, not today's order.
+- **Small sets.** Plot holes: 46 pairs. Model-written stories: 91 pairs. Both intervals are wide.

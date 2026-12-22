@@ -175,3 +175,15 @@ def test_endings_scores_compare_only_within_one_opening():
     from storybench.validate.endings import rho
     rows = [{"story_id": f"{p}-{i}", "prompt_id": p, "s": i + 10 * p, "h": i - 5 * p} for p in range(6) for i in range(3)]
     assert rho(rows, "s", "h", n=20)[0] == 1.0
+
+
+def test_continuity_counts_only_contradictions_quoted_from_both_sides():
+    import json
+    from storybench.stages.continuity import score
+    story = "They agreed to meet an hour before sunset. She waited by the oak. Why did you not come at dawn, she asked."
+    a, b = "They agreed to meet an hour before sunset.", "Why did you not come at dawn, she asked."
+    real = {"first": a, "second": b, "severity": 4}
+    out = score(json.dumps({"errors": [real, {**real, "second": "He never owned a boat in his life.", "severity": 5},
+                                       {**real, "second": a, "severity": 5}]}), story)
+    assert out["severity"] == 4 and len(out["errors"]) == 1
+    assert score('{"errors": []}', story)["severity"] == 0
