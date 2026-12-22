@@ -9,7 +9,7 @@ from pathlib import Path
 import httpx
 import typer
 
-from storybench.config import DATA, api_key, load_manifest, load_registry
+from storybench.config import DATA, api_key, load_manifest, load_prompts, load_registry
 from storybench.llm.cache import Cache
 from storybench.llm.client import LLMClient
 from storybench.stages.generate import plan_jobs, run_generation
@@ -123,7 +123,7 @@ def novelty(manifest: Path) -> None:
 def report(manifest: Path) -> None:
     """Write data/runs/<run_id>/report.md from whatever stages have run."""
     m = load_manifest(manifest)
-    text = report_mod.build(m.run_id)
+    text = report_mod.build(m.run_id, load_prompts(m.prompt_set))
     path = run_dir(m.run_id) / "report.md"
     path.write_text(text)
     typer.echo(text)
@@ -229,6 +229,49 @@ def polish_trap_cmd(writers: str = typer.Option("claude-opus-5.5-cli,gpt-6.2-ast
             await client.aclose()
 
     typer.echo(asyncio.run(main()))
+
+
+@app.command("sabotage")
+def sabotage_cmd(judge: str = typer.Option("claude-sonnet-5.5-cli"), n: int = typer.Option(20),
+                 methods: str = typer.Option("ours,v2")) -> None:
+    """Does the judge prefer a story to its own shuffled, end-swapped or cut-off copy?"""
+    from storybench.validate import sabotage
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await sabotage.run(judge, client, n=n, methods=tuple(methods.split(",")), out_dir=DATA / "validation")
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
+@app.command()
+def view(manifest: Path) -> None:
+    """Write viewer.html: browse a run's stories with their scores."""
+    from storybench.viewer import build_viewer
+    m = load_manifest(manifest)
+    typer.echo(f"wrote {build_viewer(m.run_id, m.prompt_set)}")
+
+
+@app.command("vote-page")
+def vote_page(manifest: Path, n: int = typer.Option(30, help="pairs per rater"), seed: int = typer.Option(0)) -> None:
+    """Write vote.html: a blind A/B page to send to human readers."""
+    from storybench.viewer import build_vote_page
+    m = load_manifest(manifest)
+    path, k = build_vote_page(m.run_id, m.prompt_set, n, seed)
+    typer.echo(f"wrote {path} ({k} pairs). Send that file; keep vote_key.json to yourself.")
+
+
+@app.command("human-report")
+def human_report_cmd(manifest: Path, votes: list[Path]) -> None:
+    """Human win rates, and how often each LLM judge agrees with people."""
+    from storybench.viewer import human_report
+    m = load_manifest(manifest)
+    text = human_report(m.run_id, votes)
+    (run_dir(m.run_id) / "human_report.md").write_text(text)
+    typer.echo(text)
 
 
 @app.command()

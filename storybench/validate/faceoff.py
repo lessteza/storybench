@@ -12,9 +12,10 @@ from pathlib import Path
 
 from storybench.config import load_registry
 from storybench.llm.client import LLMClient
+from storybench.metrics.stats import clustered_ci, group_means, paired_diff_ci
 from storybench.runs import write_jsonl
 from storybench.validate.baselines import pairwise_request, parse_winner, rubric_overall, rubric_request
-from storybench.validate.litbench import _wilson, load_pairs
+from storybench.validate.litbench import load_pairs
 
 METHODS = ("ours", "v2", "v3", "generic", "rubric")
 
@@ -87,8 +88,7 @@ def build_report(rows: list[dict], judge_id: str, n_pairs: int) -> str:
         rs = [r for r in rows if r["method"] == m and r["correct"] is not None]
         if not rs:
             continue
-        k = sum(r["correct"] for r in rs)
-        lo, hi = _wilson(round(k), len(rs))
+        acc, lo, hi = clustered_ci((r["pair"], r["correct"]) for r in rs)
         cons, ties = "–", "–"
         if m == "rubric":
             ties = f"{sum(1 for r in rs if r['correct'] == 0.5) / len(rs):.2f}"
@@ -98,26 +98,15 @@ def build_report(rows: list[dict], judge_id: str, n_pairs: int) -> str:
                 by[r["pair"]].append(r["correct"])
             both = [v for v in by.values() if len(v) == 2]
             cons = f"{sum(1 for v in both if v[0] == v[1]) / len(both):.2f}" if both else "–"
-        out.append(f"| {m} | **{k / len(rs):.3f}** | {lo:.3f}–{hi:.3f} | {len(rs)} | {cons} | {ties} |")
+        out.append(f"| {m} | **{acc:.3f}** | {lo:.3f}–{hi:.3f} | {len(rs)} | {cons} | {ties} |")
     # paired comparison: every two methods on the same pair (pair-level mean accuracy)
-    per = defaultdict(dict)
-    for m in METHODS:
-        acc = defaultdict(list)
-        for r in rows:
-            if r["method"] == m and r["correct"] is not None:
-                acc[r["pair"]].append(float(r["correct"]))
-        for p, v in acc.items():
-            per[m][p] = sum(v) / len(v)
+    per = {m: group_means((r["pair"], r["correct"]) for r in rows if r["method"] == m and r["correct"] is not None)
+           for m in METHODS}
     out.append("")
-    for m1, m2 in itertools.combinations([m for m in METHODS if m in per], 2):
-        common = [p for p in per[m1] if p in per[m2]]
-        if common:
-            diffs = [per[m1][p] - per[m2][p] for p in common]
-            mean = sum(diffs) / len(diffs)
-            sd = (sum((d - mean) ** 2 for d in diffs) / max(1, len(diffs) - 1)) ** 0.5
-            se = sd / len(diffs) ** 0.5
-            out.append(f"- {m1} − {m2}: {mean:+.3f} (90% CI {mean - 1.645 * se:+.3f} to {mean + 1.645 * se:+.3f}, "
-                       f"{len(common)} pairs)")
-    out += ["", "LitBench labels are Reddit upvote preferences between human stories (length-debiased).",
+    for m1, m2 in itertools.combinations([m for m in METHODS if per[m]], 2):
+        mean, lo, hi, k = paired_diff_ci(per[m1], per[m2])
+        if k:
+            out.append(f"- {m1} − {m2}: {mean:+.3f} (90% CI {lo:+.3f} to {hi:+.3f}, {k} pairs)")
+    out += ["", "Intervals resample pairs, not single judgments.", "LitBench labels are Reddit upvote preferences between human stories (length-debiased).",
             "Reference from the LitBench paper: best zero-shot judge 0.73, trained judges 0.78."]
     return "\n".join(out)

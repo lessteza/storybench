@@ -1,0 +1,118 @@
+import json
+import random
+
+import pytest
+
+from storybench import runs
+from storybench.checks import count_sentences, run_checks
+from storybench.config import Prompt, load_prompts
+from storybench.metrics import bt
+from storybench.metrics.stats import clustered_ci, paired_diff_ci
+from storybench.validate.sabotage import KINDS, build_report, sabotage
+
+
+def test_clustered_interval_is_wider_than_treating_judgments_as_independent():
+    rng = random.Random(1)
+    items = []
+    for pair in range(100):
+        right = rng.random() < 0.7
+        items += [(pair, right), (pair, right)]  # both orders always agree
+    m, lo, hi = clustered_ci(items)
+    _, lo2, hi2 = clustered_ci((i, v) for i, (_, v) in enumerate(items))
+    assert lo < m < hi
+    assert (hi - lo) > 1.25 * (hi2 - lo2)
+
+
+def test_paired_diff():
+    d, lo, hi, k = paired_diff_ci({1: 1, 2: 1, 3: 1}, {1: 0, 2: 0, 9: 1})
+    assert (d, lo, hi, k) == (1, 1, 1, 2)
+
+
+def _rows(p_win, prompts=8, samples=2, judges=("j1", "j2")):
+    rng = random.Random(0)
+    out = []
+    for p in range(prompts):
+        for s in range(samples):
+            for j in judges:
+                for a, b in (("x", "y"), ("y", "x")):
+                    win = "x" if rng.random() < p_win else "y"
+                    out.append({"prompt_id": f"p{p}", "judge": j, "story_a": f"{a}__p{p}__s{s:02d}",
+                                "story_b": f"{b}__p{p}__s{s:02d}", "writer_a": a, "writer_b": b, "winner_writer": win})
+    return out
+
+
+def test_hierarchical_bootstrap_separates_only_real_gaps():
+    clear, close = bt.hierarchical(_rows(0.95), n=100), bt.hierarchical(_rows(0.5), n=100)
+    assert clear["beats"][("x", "y")] > 0.99 and clear["rank"]["x"] == (1, 1)
+    assert 0.02 < close["beats"][("x", "y")] < 0.98
+    assert bt.hierarchical([]) == {"ci": {}, "rank": {}, "beats": {}}
+
+
+def test_constraint_checks():
+    pilot = load_prompts("pilot")
+    lipogram, single = pilot["con-lipogram-e"], pilot["con-one-sentence"]
+    assert run_checks(lipogram, "Storm", "A dark sky. Rain falls on my roof.")[0]["ok"]
+    assert not run_checks(lipogram, "The Storm", "A dark sky.")[0]["ok"]  # the title counts too
+    assert not run_checks(lipogram, "Storm", "A small café.")[0]["ok"]
+    assert run_checks(single, "T", "He asked Mr. Hale, who only waited... and then, at last, sat down.")[0]["ok"]
+    assert not run_checks(single, "T", "He sat. She stood.")[0]["ok"]
+    with pytest.raises(ValueError):
+        run_checks(Prompt(id="p", category="c", text="t", checks=[{"type": "nope"}]), "", "")
+
+
+def test_count_sentences():
+    assert count_sentences('She said "Go!" He left. Why?') == 3
+    assert count_sentences("") == 0 and count_sentences("no full stop") == 1
+
+
+def test_sabotage_kinds():
+    paras, donor = [f"p{i}" for i in range(9)], [f"d{i}" for i in range(9)]
+    out = {k: sabotage(paras, donor, k, random.Random(0)) for k in KINDS}
+    assert sorted(out["shuffle"]) == paras and out["shuffle"] != paras
+    assert out["swap"] == paras[:6] + donor[6:] and out["cut"] == paras[:6]
+    rows = [{"story": i, "kind": k, "method": "v2", "verdict": "A", "intact_won": True} for i in range(3) for k in KINDS]
+    assert "| v2 | 1.000 (1.00-1.00)" in build_report(rows, "j", ("v2",))
+
+
+@pytest.fixture
+def run(tmp_path, monkeypatch):
+    monkeypatch.setattr(runs, "DATA", tmp_path)
+    stories = [{"story_id": f"{w}__flash__{p}__s00", "writer": w, "family": w, "prompt_id": p, "sample_idx": 0,
+                "track": "flash", "status": "ok", "title": f"T {w}", "words": 5,
+                "text": f"Text {w}.\n\n</script><b>bold</b>"} for w in ("w1", "w2", "w3") for p in ("open-door", "comic-ghost")]
+    d = runs.run_dir("t")
+    runs.write_jsonl(d / "stories.jsonl", stories)
+    return d
+
+
+def test_vote_page_is_blind_and_report_scores_it(run):
+    from storybench.viewer import build_vote_page, build_viewer, human_report
+    path, k = build_vote_page("t", "pilot", 6)
+    page, key = path.read_text(), json.loads((run / "vote_key.json").read_text())
+    assert k == 6 and "w1__" not in page and page.count("</script>") == 2  # no ids; story text cannot break out
+    # one rater always prefers w1, and the judge agrees with them every time
+    votes, judged = {}, []
+    for pid, p in key["pairs"].items():
+        side = "A" if p["writer_a"] == "w1" else "B" if p["writer_b"] == "w1" else "tie"
+        votes[pid] = {"better": side, "surprise": "tie", "idea": "tie"}
+        judged.append({"judge": "j", "story_a": p["story_a"], "story_b": p["story_b"], "verdict": side if side != "tie" else "A"})
+    runs.write_jsonl(run / "judgments.jsonl", judged)
+    f = run / "v.json"
+    f.write_text(json.dumps({"kit": key["kit"], "rater": "r", "votes": votes}))
+    text = human_report("t", [f])
+    assert "| w1 | 1.00" in text and "j agrees with people: 1.00" in text
+    with pytest.raises(ValueError):
+        human_report("t", [f, f])
+    f.write_text(json.dumps({"kit": "other", "rater": "r", "votes": {}}))
+    with pytest.raises(ValueError):
+        human_report("t", [f])
+    assert "&lt;/script&gt;" in build_viewer("t", "pilot").read_text()
+
+
+def test_report_builds_with_ranks_and_constraints(run):
+    from storybench import report
+    rows = [{**r, "judge_family": "f", "verdict": "A" if r["winner_writer"] == r["writer_a"] else "B", "words_a": 5,
+             "words_b": 6, "family_a": "x", "family_b": "y"} for r in _rows(0.9)]
+    runs.write_jsonl(run / "judgments.jsonl", rows)
+    text = report.build("t", load_prompts("pilot"))
+    assert "rank (90%)" in text and "All neighbouring writers are separated" in text

@@ -6,6 +6,7 @@ import itertools
 import re
 from collections import Counter, defaultdict
 
+from storybench.checks import run_checks
 from storybench.metrics import bt
 from storybench.runs import load_stories, read_jsonl, run_dir
 
@@ -66,7 +67,7 @@ def self_preference(valid: list[dict]) -> list[str]:
     return out + [""]
 
 
-def build(run_id: str) -> str:
+def build(run_id: str, prompts: dict | None = None) -> str:
     d = run_dir(run_id)
     all_stories = load_stories(run_id, ok_only=False)
     stories = [s for s in all_stories if s["status"] == "ok"]
@@ -88,22 +89,30 @@ def build(run_id: str) -> str:
             outcomes_by_prompt[j["prompt_id"]].append((j["winner_writer"], loser))
         all_out = [o for v in outcomes_by_prompt.values() for o in v]
         scores = bt.fit(all_out)
-        ci = bt.bootstrap(outcomes_by_prompt)
+        boot = bt.hierarchical(valid)
+        ci = boot["ci"]
         per_judge = {}
         for judge in sorted({j["judge"] for j in valid}):
             per_judge[judge] = bt.fit([(j["winner_writer"],
                                         j["writer_b"] if j["winner_writer"] == j["writer_a"] else j["writer_a"])
                                        for j in valid if j["judge"] == judge])
         judges = sorted(per_judge)
-        out.append("| Writer | BT score | 90% CI | Win rate | " + " | ".join(f"{j} only" for j in judges) + " |")
-        out.append("|---|---|---|---|" + "---|" * len(judges))
+        out.append("| Writer | BT score | 90% CI | rank (90%) | Win rate | " + " | ".join(f"{j} only" for j in judges) + " |")
+        out.append("|---|---|---|---|---|" + "---|" * len(judges))
         for w in sorted(scores, key=scores.get, reverse=True):
             games = [o for o in all_out if w in o]
             wr = sum(1 for o in games if o[0] == w) / len(games) if games else None
             lo, hi = ci.get(w, (None, None))
-            out.append(f"| {w} | {_f(scores[w])} | [{_f(lo)}, {_f(hi)}] | {_f(wr)} | "
+            r1, r2 = boot["rank"].get(w, ("–", "–"))
+            out.append(f"| {w} | {_f(scores[w])} | [{_f(lo)}, {_f(hi)}] | {r1 if r1 == r2 else f'{r1}–{r2}'} | {_f(wr)} | "
                        + " | ".join(_f(per_judge[j].get(w)) for j in judges) + " |")
         out.append("")
+        order = sorted(scores, key=scores.get, reverse=True)
+        unclear = [f"{a} vs {b} ({boot['beats'].get((a, b), 0):.2f})" for a, b in zip(order, order[1:])
+                   if boot["beats"].get((a, b), 0) < 0.95]
+        out += ["Intervals and ranks resample prompts, samples and judges. "
+                + ("Neighbours not separated (share of resamples in which the first is ahead, below 0.95): "
+                   + "; ".join(unclear) + "." if unclear else "All neighbouring writers are separated."), ""]
         n_err = sum(1 for j in judgments if not j["verdict"] and str(j.get("rationale") or "").startswith("ERROR"))
         n_parse = sum(1 for j in judgments if not j["verdict"]) - n_err
         a_rate = _mean([1.0 if j["verdict"] == "A" else 0.0 for j in valid])
@@ -171,6 +180,22 @@ def build(run_id: str) -> str:
 
     from storybench.stages.novelty import report as novelty_report
     out += novelty_report(run_id).splitlines()
+
+    # --- constraints --------------------------------------------------------------
+    if prompts:
+        results = defaultdict(list)
+        for s in stories:
+            if s["prompt_id"] in prompts:
+                for c in run_checks(prompts[s["prompt_id"]], s["title"], s["text"]):
+                    results[(s["writer"], c["check"])].append(c["ok"])
+        if results:
+            kinds = sorted({k for _, k in results})
+            out += ["## Constraints kept (machine-checked)", "", "| Writer | " + " | ".join(kinds) + " |",
+                    "|---|" + "---|" * len(kinds)]
+            for w in writers:
+                out.append(f"| {w} | " + " | ".join(
+                    f"{sum(v)}/{len(v)}" if (v := results.get((w, k))) else "–" for k in kinds) + " |")
+            out.append("")
 
     # --- D/E. variety and diagnostics -------------------------------------------
     out += ["## D/E. Variety and diagnostics", ""]

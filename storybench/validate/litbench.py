@@ -14,6 +14,7 @@ from pathlib import Path
 
 from storybench.config import DATA, load_registry
 from storybench.llm.client import LLMClient
+from storybench.metrics.stats import clustered_ci
 from storybench.runs import write_jsonl
 from storybench.stages.judge import judge_request, parse_winner
 
@@ -63,18 +64,8 @@ async def run(judge_id: str, client: LLMClient, *, n: int, out_dir: Path, start:
     return report
 
 
-def _wilson(k: int, n: int) -> tuple[float, float]:
-    if n == 0:
-        return (0.0, 0.0)
-    z, p = 1.645, k / n
-    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
-    half = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / (1 + z * z / n)
-    return centre - half, centre + half
-
-
 def build_report(rows: list[dict], judge_id: str) -> str:
     valid = [r for r in rows if r["correct"] is not None]
-    k = sum(r["correct"] for r in valid)
     by_pair: dict[int, list[dict]] = {}
     for r in valid:
         by_pair.setdefault(r["pair"], []).append(r)
@@ -87,11 +78,11 @@ def build_report(rows: list[dict], judge_id: str) -> str:
     picked_longer = sum(1 for r in longer
                         if (r["correct"] and r["words_chosen"] > r["words_rejected"])
                         or (not r["correct"] and r["words_rejected"] > r["words_chosen"]))
-    lo, hi = _wilson(k, len(valid))
+    acc, lo, hi = clustered_ci((r["pair"], r["correct"]) for r in valid)
     return "\n".join([
         f"# LitBench validation: judge {judge_id}", "",
         f"- Judgments: {len(rows)} ({len(rows) - len(valid)} unparseable or failed).",
-        f"- **Accuracy (each order counted): {k / len(valid):.3f}** (90% CI {lo:.3f}–{hi:.3f}); paper reference: 0.73 best zero-shot, 0.78 trained.",
+        f"- **Accuracy (each order counted): {acc:.3f}** (90% CI {lo:.3f}–{hi:.3f}, resampling pairs); paper reference: 0.73 best zero-shot, 0.78 trained.",
         f"- Order consistency: {len(consistent) / len(both):.3f} of {len(both)} pairs.",
         f"- Accuracy on order-consistent pairs: {pair_correct / len(consistent):.3f} ({len(consistent)} pairs)." if consistent else "",
         f"- Position bias: picked A {a_rate:.3f} of the time.",
