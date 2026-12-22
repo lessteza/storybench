@@ -130,6 +130,9 @@ class LLMClient:
     async def aclose(self) -> None:
         await self._http.aclose()
 
+    def is_cached(self, request: dict) -> bool:
+        return self.cache.get(request_key(request)) is not None
+
     async def complete(self, request: dict) -> Completion:
         key = request_key(request)
         backend = request.get("backend", "openrouter")

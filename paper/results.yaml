@@ -1,6 +1,6 @@
 # Every number the paper prints from data. Intervals are 90%: [mean, low, high].
 # Sources: research/results-*.md for 2026-12-05/06 runs; fresh_litbench and sabotage are from 2026-12-22.
-version: version 2, 22 December 2026
+version: version 2.1, 22 December 2026
 
 style_swap:
   same_winner: 0.95

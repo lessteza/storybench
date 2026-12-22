@@ -57,11 +57,19 @@ LitBench pairs are a fixed random order, and some are already used:
 .venv/bin/storybench validate-continuity               # can a separate check find plot holes in one story?
 .venv/bin/storybench validate-convergent               # reader score against StoryScope's label
 .venv/bin/storybench validate-endings                  # reader versions against human-rated endings
+.venv/bin/storybench validate-whole own                # human against AI stories, each writing the whole story
 ```
+
+## Test a judge
+
+`storybench judge-test` scores any story judge, yours or a model's, on 712 questions with known answers and writes a one-page
+card. See [judge-cards/](judge-cards/README.md).
 
 ## Human votes
 
 ```bash
+.venv/bin/storybench vote-holes                                  # do readers mind plot holes? data/votes/plotholes/vote.html
+.venv/bin/storybench vote-holes-report votes-*.json
 .venv/bin/storybench vote-page runs/cross-test.yaml --n 30      # data/runs/cross-test/vote.html, send it to readers
 .venv/bin/storybench human-report runs/cross-test.yaml votes-*.json
 .venv/bin/storybench view runs/cross-test.yaml                  # browse stories with their scores

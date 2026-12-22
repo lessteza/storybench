@@ -1,0 +1,118 @@
+{
+ "judge": "claude-sonnet-5.5-cli, generic",
+ "version": "1",
+ "suites": {
+  "people_human": {
+   "pairs": 100,
+   "asked": 200,
+   "answered": 200,
+   "fingerprint": "995af6fae24b",
+   "score": [
+    0.77,
+    0.705,
+    0.835
+   ],
+   "longer_story_rule": 0.545,
+   "lead_over_longer": [
+    0.225,
+    0.14,
+    0.31
+   ],
+   "verdict": "yes"
+  },
+  "people_model": {
+   "pairs": 91,
+   "asked": 182,
+   "answered": 182,
+   "fingerprint": "85c2d1a31132",
+   "score": [
+    0.655,
+    0.569,
+    0.735
+   ],
+   "longer_story_rule": 0.575,
+   "lead_over_longer": [
+    0.079,
+    -0.044,
+    0.2
+   ],
+   "verdict": "not shown"
+  },
+  "plotholes": {
+   "pairs": 46,
+   "asked": 92,
+   "answered": 92,
+   "fingerprint": "81481b49737d",
+   "score": [
+    0.391,
+    0.283,
+    0.5
+   ],
+   "longer_story_rule": 0.533,
+   "lead_over_longer": [
+    -0.141,
+    -0.315,
+    0.043
+   ],
+   "verdict": "not shown"
+  },
+  "plotholes_told": {
+   "pairs": 46,
+   "asked": 92,
+   "answered": 92,
+   "fingerprint": "f4d8cf4bb38b",
+   "score": [
+    0.88,
+    0.804,
+    0.946
+   ],
+   "longer_story_rule": 0.533,
+   "lead_over_longer": [
+    0.348,
+    0.196,
+    0.5
+   ],
+   "verdict": "yes"
+  },
+  "wording": {
+   "pairs": 13,
+   "asked": 26,
+   "answered": 26,
+   "fingerprint": "230eb17af431",
+   "score": [
+    0.077,
+    0.0,
+    0.154
+   ],
+   "longer_story_rule": 0.654,
+   "lead_over_longer": [
+    -0.577,
+    -0.846,
+    -0.308
+   ],
+   "verdict": "control"
+  }
+ },
+ "hole_effect": {
+  "change": [
+   0.192,
+   0.038,
+   0.385
+  ],
+  "pairs": 13
+ },
+ "sees_but_ignores": {
+  "change": [
+   0.489,
+   0.37,
+   0.598
+  ],
+  "pairs": 46
+ },
+ "habits": {
+  "same_answer_in_both_orders": 0.88,
+  "picks_story_a": 0.536,
+  "picks_longer_on_people_pairs": 0.616,
+  "ties": 0.0
+ }
+}

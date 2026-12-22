@@ -16,7 +16,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from storybench.checks import run_checks
-from storybench.config import load_prompts
+from storybench.config import DATA, load_prompts
 from storybench.metrics.stats import clustered_ci
 from storybench.runs import load_stories, read_jsonl, run_dir
 
@@ -63,6 +63,8 @@ def build_viewer(run_id: str, prompt_set: str) -> Path:
             if s["story_id"] in value:
                 facts.append(f"win rate {value[s['story_id']]:.2f}")
             for r in reads[s["story_id"]]:
+                if r.get("accepted_lines") is not None:
+                    facts.append(f"{r['accepted_lines']:.0f} earlier lines changed meaning ({r['reader']})")
                 if r.get("verified_reinterpretation") is not None:
                     facts.append(f"reinterpretation {r['verified_reinterpretation']:.0f} ({r['reader']})")
             if pid in prompts:
@@ -142,6 +144,13 @@ def build_vote_page(run_id: str, prompt_set: str, n: int, seed: int = 0) -> tupl
     key = {"kit": kit, "pairs": {f"p{k:03d}": {
         "prompt_id": a["prompt_id"], "story_a": a["story_id"], "story_b": b["story_id"],
         "writer_a": a["writer"], "writer_b": b["writer"]} for k, (a, b) in enumerate(pairs)}}
+    d = run_dir(run_id)
+    _write_votes(d, data, key)
+    return d / "vote.html", len(pairs)
+
+
+def _write_votes(d: Path, data: dict, key: dict) -> None:
+    d.mkdir(parents=True, exist_ok=True)
     body = ("<h1>Which story is better?</h1><p class=dim>Read both, then answer. Go with your own taste; there are no right "
             "answers. Your votes are saved in this browser. When you finish or want to stop, download them and send the file "
             "back.</p><p>Your name or initials: <input id=rater></p><p class=dim id=n></p>"
@@ -152,16 +161,38 @@ def build_vote_page(run_id: str, prompt_set: str, n: int, seed: int = 0) -> tupl
             # "<" is escaped so that story text can never close the script element
             f'<script type="application/json" id=data>{json.dumps(data, ensure_ascii=False).replace("<", chr(92) + "u003c")}</script>'
             f"<script>{VOTE_JS}</script>")
-    d = run_dir(run_id)
     (d / "vote.html").write_text(_page("Which story is better?", body))
     (d / "vote_key.json").write_text(json.dumps(key, indent=1))
-    return d / "vote.html", len(pairs)
 
 
-def human_report(run_id: str, vote_files: list[Path]) -> str:
-    """Win rates by human vote, agreement between raters, and agreement with each LLM judge."""
-    d = run_dir(run_id)
-    key = json.loads((d / "vote_key.json").read_text())
+# --- do readers mind plot holes? -------------------------------------------------------------
+
+HOLES = DATA / "votes" / "plotholes"
+
+
+def build_hole_page(n: int = 12, seed: int = 0, d: Path = HOLES, pairs: list[dict] | None = None) -> tuple[Path, int]:
+    """Vote page of the n shortest plot-hole pairs. Raters are not told what is wrong; the key stays behind."""
+    if pairs is None:
+        from storybench.validate.pairsets import load_plotholes
+        pairs = load_plotholes()
+    chosen = sorted(range(len(pairs)), key=lambda k: len(pairs[k]["right"].split()))[:n]
+    rng = random.Random(seed)
+    sides = [k % 2 == 0 for k in range(len(chosen))]  # the sound copy is on each side equally often
+    rng.shuffle(chosen)
+    rng.shuffle(sides)
+    kit = f"plotholes-{seed}-{len(chosen)}"
+    data: dict = {"kit": kit, "questions": QUESTIONS[:1], "pairs": []}
+    key: dict = {"kit": kit, "pairs": {}}
+    for i, (k, sound_first) in enumerate(zip(chosen, sides)):
+        a, b = (pairs[k]["right"], pairs[k]["wrong"]) if sound_first else (pairs[k]["wrong"], pairs[k]["right"])
+        data["pairs"].append({"id": f"p{i:03d}", "prompt": "Two versions of one tale. They differ in small ways.",
+                              "a": {"title": "", "text": a}, "b": {"title": "", "text": b}})
+        key["pairs"][f"p{i:03d}"] = {"pair": k, "sound": "A" if sound_first else "B", "hole": pairs[k]["note"]}
+    _write_votes(d, data, key)
+    return d / "vote.html", len(chosen)
+
+
+def _load_votes(key: dict, vote_files: list[Path]) -> dict[str, dict[str, dict]]:
     votes: dict[str, dict[str, dict]] = {}
     for f in vote_files:
         v = json.loads(Path(f).read_text())
@@ -170,6 +201,40 @@ def human_report(run_id: str, vote_files: list[Path]) -> str:
         if v["rater"] in votes:
             raise ValueError(f"two files from rater {v['rater']!r}; give each rater a distinct name")
         votes[v["rater"]] = v["votes"]
+    return votes
+
+
+def _rater_agreement(votes: dict[str, dict[str, dict]]) -> str | None:
+    inter = [(pid, float(a[pid]["better"] == b[pid]["better"])) for a, b in itertools.combinations(votes.values(), 2)
+             for pid in a if pid in b and "tie" not in (a[pid]["better"], b[pid]["better"])]
+    if not inter:
+        return None
+    m, lo, hi = clustered_ci(inter)
+    return f"- Raters agree with each other: {m:.2f} ({lo:.2f}-{hi:.2f}). This is the ceiling for any judge."
+
+
+def hole_report(vote_files: list[Path], d: Path = HOLES, judged: list[dict] = ()) -> str:
+    """How often people pick the sound copy, next to each judge on the same pairs. A tie is half."""
+    key = json.loads((d / "vote_key.json").read_text())
+    votes = _load_votes(key, vote_files)
+    items = [(pid, 0.5 if v[pid]["better"] == "tie" else float(v[pid]["better"] == k["sound"]))
+             for v in votes.values() for pid, k in key["pairs"].items() if pid in v]
+    m, lo, hi = clustered_ci(items)
+    out = ["# Do readers mind plot holes?", "", f"{len(votes)} raters, {len(items)} votes on {len(key['pairs'])} pairs.", "",
+           "| Who | Picks the copy without the plot hole |", "|---|---|", f"| People | {m:.2f} ({lo:.2f}-{hi:.2f}) |"]
+    used = {k["pair"] for pid, k in key["pairs"].items() if any(pid in v for v in votes.values())}
+    for method in sorted({r["method"] for r in judged}):
+        m, lo, hi = clustered_ci((r["pair"], r["correct"]) for r in judged
+                                 if r["method"] == method and r["pair"] in used and r["correct"] is not None)
+        out.append(f"| Judge, {method} | {m:.2f} ({lo:.2f}-{hi:.2f}) |")
+    return "\n".join(out + ["", *filter(None, [_rater_agreement(votes)])]) + "\n"
+
+
+def human_report(run_id: str, vote_files: list[Path]) -> str:
+    """Win rates by human vote, agreement between raters, and agreement with each LLM judge."""
+    d = run_dir(run_id)
+    key = json.loads((d / "vote_key.json").read_text())
+    votes = _load_votes(key, vote_files)
     pts = {"A": 1.0, "tie": 0.5, "B": 0.0}
     out = [f"# Human votes: {run_id}", "", f"{len(votes)} raters, {sum(map(len, votes.values()))} pair votes.", "",
            "| Writer | " + " | ".join(q for q, _ in QUESTIONS) + " |", "|---|" + "---|" * len(QUESTIONS)]
@@ -184,11 +249,7 @@ def human_report(run_id: str, vote_files: list[Path]) -> str:
             cells.append(f"{m:.2f} ({lo:.2f}-{hi:.2f})" if items else "–")
         out.append(f"| {w} | " + " | ".join(cells) + " |")
     out += ["", "Win rates count a tie as half; 90% intervals resample prompts.", ""]
-    inter = [(pid, float(a[pid]["better"] == b[pid]["better"])) for a, b in itertools.combinations(votes.values(), 2)
-             for pid in a if pid in b and "tie" not in (a[pid]["better"], b[pid]["better"])]
-    if inter:
-        m, lo, hi = clustered_ci(inter)
-        out.append(f"- Raters agree with each other: {m:.2f} ({lo:.2f}-{hi:.2f}). This is the ceiling for any judge.")
+    out += filter(None, [_rater_agreement(votes)])
     verdicts: dict[str, dict[frozenset, list[str]]] = defaultdict(lambda: defaultdict(list))
     for j in read_jsonl(d / "judgments.jsonl"):
         if j.get("verdict"):

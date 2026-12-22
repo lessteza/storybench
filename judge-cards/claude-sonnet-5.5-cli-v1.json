@@ -1,0 +1,83 @@
+{
+ "judge": "claude-sonnet-5.5-cli, v1",
+ "version": "1",
+ "suites": {
+  "people_human": {
+   "pairs": 100,
+   "asked": 200,
+   "answered": 200,
+   "fingerprint": "995af6fae24b",
+   "score": [
+    0.655,
+    0.58,
+    0.73
+   ],
+   "longer_story_rule": 0.545,
+   "lead_over_longer": [
+    0.11,
+    0.01,
+    0.21
+   ],
+   "verdict": "yes"
+  },
+  "broken": {
+   "pairs": 60,
+   "asked": 120,
+   "answered": 120,
+   "fingerprint": "07926484f36d",
+   "score": [
+    0.967,
+    0.933,
+    0.992
+   ],
+   "longer_story_rule": 0.692,
+   "lead_over_longer": [
+    0.275,
+    0.2,
+    0.35
+   ],
+   "verdict": "yes",
+   "kinds": {
+    "shuffle": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "swap": [
+     0.9,
+     0.8,
+     0.975
+    ],
+    "cut": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "plotholes_told": {
+   "pairs": 46,
+   "asked": 92,
+   "answered": 92,
+   "fingerprint": "f4d8cf4bb38b",
+   "score": [
+    0.88,
+    0.804,
+    0.946
+   ],
+   "longer_story_rule": 0.533,
+   "lead_over_longer": [
+    0.348,
+    0.196,
+    0.5
+   ],
+   "verdict": "yes"
+  }
+ },
+ "habits": {
+  "same_answer_in_both_orders": 0.919,
+  "picks_story_a": 0.522,
+  "picks_longer_on_people_pairs": 0.591,
+  "ties": 0.0
+ }
+}

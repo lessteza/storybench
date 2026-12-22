@@ -93,6 +93,8 @@ class Manifest(BaseModel):
     judges: list[str] = Field(default_factory=list)
     judge_prompt: Literal["v1", "v2", "v3"] = "v2"  # see stages/judge.py; v2 chosen 2026-12-22
     readers: list[str] = Field(default_factory=list)
+    reader_version: Literal["v1", "v2"] = "v2"  # see stages/read.py; v2 adopted 2026-12-22 (E8)
+    continuity_checkers: list[str] = Field(default_factory=list)  # look for contradictions in each story
     verifier: str | None = None  # checks reinterpretation claims; None = skip
     summarizers: list[str] = Field(default_factory=list)  # novelty: one per family
     controls_per_prompt: int = 2  # stories per prompt turned into negative controls

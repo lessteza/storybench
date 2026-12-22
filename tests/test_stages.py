@@ -135,3 +135,40 @@ async def test_judge_prompt_is_selectable_and_shared_with_validation(tmp_path, m
         body = [f"{s['title']}\n\n{s['text']}".strip() for s in stories]
         method = "ours" if version == "v1" else version
         assert pairwise_request(load_registry()[judge], method, "A story about a door.", *body) in sent
+
+
+async def test_reader_v2_and_continuity_stages_reach_the_report(tmp_path, monkeypatch):
+    """Both stages on a stand-in model: rows are written and show up in the report."""
+    import json
+    from types import SimpleNamespace
+    from storybench import report, runs
+    from storybench.config import Manifest
+    from storybench.stages.continuity import run_continuity
+    from storybench.stages.read import run_reading
+    monkeypatch.setattr(runs, "DATA", tmp_path)
+    paras = [f"Paragraph number {i} says the red key lay under the old stone step." for i in range(1, 7)]
+    text = "\n\n".join(paras)
+    runs.write_jsonl(runs.run_dir("t") / "stories.jsonl", [
+        {"story_id": f"p-{w}", "writer": w, "family": w, "prompt_id": "p", "sample_idx": 0, "track": "flash", "title": "T",
+         "text": text, "words": len(text.split()), "status": "ok"} for w in ("w1", "w2")])
+
+    class Stub:
+        async def complete(self, request):
+            ask = json.dumps(request)
+            if "continuity errors" in ask:
+                out = {"errors": [{"first": paras[0], "second": paras[3], "why": "x", "severity": 4}]}
+            elif "changed_lines" in ask:
+                out = {"changed_lines": [paras[0]], "surprise": 3, "reinterpretation": 3, "coherence": 4}
+            elif "turn" in ask:
+                out = {"checks": [{"line": 1, "turn": paras[5], "valid": True}]}
+            else:
+                out = {"stakes": 2, "confidence": 50, "questions": []}
+            return SimpleNamespace(text=json.dumps(out))
+    m = Manifest(run_id="t", prompt_set="pilot", readers=["claude-sonnet-5.5-cli"], verifier="claude-opus-5.5-cli",
+                 continuity_checkers=["claude-sonnet-5.5-cli"], controls_per_prompt=0)
+    reads = await run_reading(m, Stub(), progress=lambda *_: None)
+    assert [r.get("accepted_lines") for r in reads] == [1.0, 1.0], reads
+    found = await run_continuity(m, Stub(), progress=lambda *_: None)
+    assert [r["severity"] for r in found] == [4.0, 4.0]
+    text = report.build("t")
+    assert "accepted_lines" in text and "| w1 | 1.00 (1.00-1.00) | 1.00 | 1 |" in text

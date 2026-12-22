@@ -6,6 +6,7 @@ prompt_set: pilot
 writers: [gpt-6.2-astra-codex, gpt-6.2-sol-codex, claude-opus-5.5-cli, claude-opus-5.5-cli-agent]
 judge_prompt: v1  # judged before v2 became the default; keeps cached judgments valid
 judges: [gpt-6.2-sol-codex, claude-sonnet-5.5-cli]
+reader_version: v1  # read before v2 became the default; keeps saved readings valid
 readers: []
 family_rule: exclude_within
 concurrency: 4

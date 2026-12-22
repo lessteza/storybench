@@ -149,7 +149,7 @@ def _mean(xs: list) -> float | None:
 
 
 async def run_reading(manifest: Manifest, client: LLMClient, *, progress=print) -> list[dict]:
-    from storybench.validate.reinterp_check import verify
+    from storybench.validate.reinterp_check import verify, verify_many
     registry = load_registry()
     verifier = registry[manifest.verifier] if manifest.verifier else None
     stories = [s for s in load_stories(manifest.run_id) if s["track"] != "long"]
@@ -163,8 +163,11 @@ async def run_reading(manifest: Manifest, client: LLMClient, *, progress=print) 
         async def one(s: dict) -> None:
             nonlocal done
             try:
-                row = await read_story(client, reader, s)
-                if verifier is not None:
+                row = await read_story(client, reader, s, manifest.reader_version)
+                if verifier is not None and manifest.reader_version == "v2":
+                    v = await verify_many(client, verifier, s["text"], row["changed_lines"])
+                    row |= {"accepted_lines": float(v["accepted"]), "claimed_lines": v["claimed"], "verify": v["checks"]}
+                elif verifier is not None:
                     v = await verify(client, verifier, s["text"], str(row.get("evidence") or ""))
                     ok = bool(v.get("valid") and v.get("order_ok"))
                     row["verify"] = {k: v.get(k) for k in ("turn", "before", "after", "valid", "order_ok", "reason")}
@@ -172,7 +175,7 @@ async def run_reading(manifest: Manifest, client: LLMClient, *, progress=print) 
             except Exception as e:
                 row = {"story_id": s["story_id"], "writer": s["writer"], "prompt_id": s["prompt_id"],
                        "control": s.get("control"), "error": f"{type(e).__name__}: {e}"}
-            rows.append({"reader": reader_id, "reader_family": reader.family, **row})
+            rows.append({"reader": reader_id, "reader_version": manifest.reader_version, "reader_family": reader.family, **row})
             done += 1
             if done % 10 == 0 or done == len(items):
                 progress(f"  {done}/{len(items)}")

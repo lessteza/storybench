@@ -193,3 +193,84 @@ def test_endings_report_refuses_to_score_an_unfinished_run():
     from storybench.validate.endings import build_report
     text = build_report([{"story_id": str(i), "error": "UsageLimitError: hit your limit"} for i in range(5)])
     assert text.startswith("# UNFINISHED: 0 of 5") and "|" not in text
+
+
+def _judge_items():
+    """Three pairs per set; the right story is the longer one only in the first pair."""
+    items = []
+    for suite in ("people_human", "plotholes", "wording"):
+        for k in range(3):
+            for first in (True, False):
+                items.append({"id": f"{suite}{k}{first}", "suite": suite, "pair": k, "group": k, "kind": None,
+                              "right_first": first, "answer": "A" if first else "B", "task": "better",
+                              "words_right": 20 if k == 0 else 10, "words_wrong": 10 if k == 0 else 20})
+    return items
+
+
+def test_judge_card_scores_a_perfect_a_stubborn_and_a_length_judge():
+    from storybench.judgetest import make_card
+    items = _judge_items()
+    perfect = make_card("perfect", items, {i["id"]: i["answer"] for i in items})
+    assert perfect["suites"]["people_human"]["score"][0] == 1.0 and perfect["suites"]["plotholes"]["verdict"] == "yes"
+    first = make_card("first", items, {i["id"]: "A" for i in items})
+    assert first["suites"]["plotholes"]["score"] == [0.5, 0.5, 0.5]
+    assert first["habits"]["picks_story_a"] == 1.0 and first["habits"]["same_answer_in_both_orders"] == 0.0
+    longer = make_card("longer", items, {i["id"]: i["answer"] if i["words_right"] > i["words_wrong"] else
+                                         "AB"[i["answer"] == "A"] for i in items})
+    s = longer["suites"]["people_human"]
+    assert s["score"][0] == s["longer_story_rule"] and s["lead_over_longer"] == [0, 0, 0] and s["verdict"] != "yes"
+
+
+def test_judge_card_hides_unfinished_sets_and_rejects_foreign_answers():
+    import pytest
+    from storybench.judgetest import card_markdown, compare, make_card
+    items = _judge_items()
+    card = make_card("half", items, {i["id"]: i["answer"] for i in items if i["suite"] != "plotholes" or i["pair"] == 0})
+    assert "score" not in card["suites"]["plotholes"] and "unfinished: 2 of 6" in card_markdown(card)
+    with pytest.raises(ValueError, match="do not belong"):
+        make_card("x", items, {"nope": "A"})
+    other = make_card("other", [i for i in items if i["pair"] != 2], {i["id"]: "A" for i in items if i["pair"] != 2})
+    with pytest.raises(ValueError, match="different test sets"):
+        compare([card, other])
+
+
+def test_judge_template_leaves_braces_in_stories_alone(tmp_path):
+    import pytest
+    from storybench.judgetest import fill, read_answers
+    assert fill("{prompt}|{a}|{b}", "p", "has {b} inside", "B{x}") == "p|has {b} inside|B{x}"
+    with pytest.raises(ValueError):
+        fill("only {a}", "p", "a", "b")
+    f = tmp_path / "a.jsonl"
+    f.write_text('{"id": "1", "winner": "b"}\n{"id": "2", "winner": "TIE"}\n{"id": "3", "winner": "neither"}\n')
+    assert read_answers(f) == {"1": "B", "2": "tie"}
+
+
+def test_hole_page_hides_the_answer_and_scores_votes(tmp_path):
+    from storybench.viewer import build_hole_page, hole_report
+    pairs = [{"right": f"sound tale {k} " + "x " * k, "wrong": f"flawed tale {k}", "note": f"SECRET {k}"} for k in range(6)]
+    path, n = build_hole_page(4, d=tmp_path, pairs=pairs)
+    page, key = path.read_text(), json.loads((tmp_path / "vote_key.json").read_text())
+    assert n == 4 and "SECRET" not in page and "sound\":" not in page
+    assert sorted(k["sound"] for k in key["pairs"].values()) == ["A", "A", "B", "B"]
+    assert {k["pair"] for k in key["pairs"].values()} == {0, 1, 2, 3}
+    votes = tmp_path / "v.json"
+    votes.write_text(json.dumps({"kit": key["kit"], "rater": "r", "votes": {
+        p: {"better": k["sound"]} for p, k in key["pairs"].items()}}))
+    judged = [{"method": "v2", "pair": k, "correct": k == 5} for k in range(6)]
+    text = hole_report([votes], tmp_path, judged)
+    assert "| People | 1.00" in text and "| Judge, v2 | 0.00" in text
+
+
+def test_continuity_report_compares_writers():
+    from storybench.stages.continuity import report
+    rows = [{"checker": "c", "writer": w, "prompt_id": p, "severity": s, "words": 100, "parsed": True}
+            for w, s in (("good", 0.0), ("bad", 4.0)) for p in ("a", "b")]
+    text = "\n".join(report([*rows, {"checker": "c", "writer": "good", "prompt_id": "c", "words": 9, "error": "x"}]))
+    assert "| good | 0.00" in text and "| bad | 1.00" in text and "1 of 5 checks failed" in text
+
+
+def test_whole_story_report_pairs_human_with_ai():
+    from storybench.validate.whole_stories import build_report
+    rows = [{"pair": p, "who": w, "words": 100, "accepted": a, "claimed": 3} for p in range(5) for w, a in (("human", 2.0), ("ai", 1.0))]
+    assert "+1.00 (+1.00 to +1.00), 5 pairs" in build_report(rows, "own")
+    assert build_report([{"pair": 0, "who": "ai", "error": "limit"}], "own").startswith("# UNFINISHED")

@@ -9,6 +9,7 @@ storybench all runs/cross-test.yaml          # write, judge, read, report
 storybench faceoff --start 250 --n 100 --methods ours,v2,generic
 storybench sabotage --methods ours,v2        # broken-story test for the judge
 storybench validate-pairs plotholes --methods v2,generic,direct
+storybench judge-test run --cached-only      # every judge test, one page
 storybench validate-continuity               # plot holes in single stories
 storybench vote-page runs/cross-test.yaml    # blind page for human readers
 python paper/build.py                        # this document
@@ -21,3 +22,4 @@ python paper/build.py                        # this document
 
 - *Version 1, 22 December 2026.* First version. Covers the experiments of 5–6 December (validation, style swap, polish trap, readers, novelty, model comparison) and of 22 December (judge prompts on unused LitBench pairs, broken-story test for the judge).
 - *Version 2, 22 December 2026.* Second literature survey and positioning. New tests on public data: model-written pairs, plot holes, a single-story continuity check, earned surprise in human and model stories, agreement with StoryScope's labels, and two reader versions against human ratings of endings. H3 lowered from supported to partly; H8 from untested to open; H9 and H10 added.
+- *Version 2.1, 22 December 2026.* No new model calls. Judge tests packaged as one command. Length checked as a cause of the human-against-AI gap on endings: it may explain part of it. Ranking on StoryScope stories cancelled because of unequal lengths.

@@ -1,0 +1,153 @@
+{
+ "judge": "claude-sonnet-5.5-cli, v2",
+ "version": "1",
+ "suites": {
+  "people_human": {
+   "pairs": 100,
+   "asked": 200,
+   "answered": 200,
+   "fingerprint": "995af6fae24b",
+   "score": [
+    0.755,
+    0.685,
+    0.82
+   ],
+   "longer_story_rule": 0.545,
+   "lead_over_longer": [
+    0.21,
+    0.115,
+    0.3
+   ],
+   "verdict": "yes"
+  },
+  "people_model": {
+   "pairs": 91,
+   "asked": 182,
+   "answered": 182,
+   "fingerprint": "85c2d1a31132",
+   "score": [
+    0.679,
+    0.599,
+    0.758
+   ],
+   "longer_story_rule": 0.575,
+   "lead_over_longer": [
+    0.104,
+    -0.016,
+    0.223
+   ],
+   "verdict": "not shown"
+  },
+  "broken": {
+   "pairs": 60,
+   "asked": 120,
+   "answered": 120,
+   "fingerprint": "07926484f36d",
+   "score": [
+    0.967,
+    0.942,
+    0.992
+   ],
+   "longer_story_rule": 0.692,
+   "lead_over_longer": [
+    0.275,
+    0.2,
+    0.35
+   ],
+   "verdict": "yes",
+   "kinds": {
+    "shuffle": [
+     0.975,
+     0.925,
+     1.0
+    ],
+    "swap": [
+     0.925,
+     0.85,
+     0.975
+    ],
+    "cut": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "plotholes": {
+   "pairs": 46,
+   "asked": 92,
+   "answered": 92,
+   "fingerprint": "81481b49737d",
+   "score": [
+    0.522,
+    0.424,
+    0.62
+   ],
+   "longer_story_rule": 0.533,
+   "lead_over_longer": [
+    -0.011,
+    -0.174,
+    0.152
+   ],
+   "verdict": "not shown"
+  },
+  "plotholes_told": {
+   "pairs": 46,
+   "asked": 92,
+   "answered": 92,
+   "fingerprint": "f4d8cf4bb38b",
+   "score": [
+    0.88,
+    0.804,
+    0.946
+   ],
+   "longer_story_rule": 0.533,
+   "lead_over_longer": [
+    0.348,
+    0.196,
+    0.5
+   ],
+   "verdict": "yes"
+  },
+  "wording": {
+   "pairs": 13,
+   "asked": 26,
+   "answered": 26,
+   "fingerprint": "230eb17af431",
+   "score": [
+    0.308,
+    0.115,
+    0.5
+   ],
+   "longer_story_rule": 0.654,
+   "lead_over_longer": [
+    -0.346,
+    -0.692,
+    0.0
+   ],
+   "verdict": "control"
+  }
+ },
+ "hole_effect": {
+  "change": [
+   0.154,
+   -0.115,
+   0.423
+  ],
+  "pairs": 13
+ },
+ "sees_but_ignores": {
+  "change": [
+   0.359,
+   0.25,
+   0.467
+  ],
+  "pairs": 46
+ },
+ "habits": {
+  "same_answer_in_both_orders": 0.881,
+  "picks_story_a": 0.527,
+  "picks_longer_on_people_pairs": 0.597,
+  "ties": 0.0
+ }
+}

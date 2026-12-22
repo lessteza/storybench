@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Download the human-rated validation datasets into data/external/ (not in git).
-# Safe to re-run: files already present are kept.
+# Safe to re-run: files already present are kept. `fetch_data.sh judge` gets only what the judge test needs.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -14,14 +14,20 @@ fetch() {  # url destination
 
 fetch https://huggingface.co/datasets/SAA-Lab/LitBench-Test-Release/resolve/main/data/train-00000-of-00001.parquet \
   data/external/litbench/test-release.parquet
-fetch https://raw.githubusercontent.com/dig-team/hanna-benchmark-asg/main/hanna_stories_annotations.csv \
-  data/external/hanna/hanna_stories_annotations.csv
 for i in 1 2; do
   fetch https://huggingface.co/datasets/m-a-p/Writing-Preference-Bench/resolve/main/WP_bench_english-$i.json \
     data/external/wpb/WP_bench_english-$i.json
 done
 fetch https://huggingface.co/datasets/kahuja/flawed-fictions/resolve/main/data/flawed_fictions_cf_negs-00000-of-00001.parquet \
   data/external/flawed-fictions/cf_negs.parquet
+if [ "${1:-}" = judge ]; then exit 0; fi  # all that `storybench judge-test` needs
+
+fetch https://raw.githubusercontent.com/dig-team/hanna-benchmark-asg/main/hanna_stories_annotations.csv \
+  data/external/hanna/hanna_stories_annotations.csv
+for k in human_rewrite ai_original; do  # CC BY-NC-SA 4.0
+  fetch https://huggingface.co/datasets/rishanthrajendhran/TwiceTold/resolve/main/data/$k.parquet \
+    data/external/twicetold/$k.parquet
+done
 fetch https://raw.githubusercontent.com/jenna-russell/storyscope/main/data/storyscope_features.parquet \
   data/external/storyscope/features.parquet
 fetch https://raw.githubusercontent.com/jenna-russell/storyscope/main/data/stories_dev.parquet \

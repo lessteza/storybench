@@ -41,7 +41,7 @@ A comes first because it is useful without paid models, it is where the evidence
 
 | Measure | How | Status |
 |---|---|---|
-| **Holds together** | Ask directly for contradictions, one story at a time, and check each quoted conflict | New. The direct question works on pairs (0.88). Finding holes in a single story is harder, by the FlawedFictions paper, and still to be tested |
+| **Holds together** | Ask for contradictions, one story at a time, and check that both sides can be quoted | **Ready to use.** Flawed copy scores worse than its twin 0.78 of the time; serious flags on 39% of flawed and 4% of sound stories. Now a pipeline stage: `storybench continuity` |
 | **Earned surprise** | Reader quotes earlier lines whose meaning changed; a second model checks each | **Not ready.** Never fooled by shuffled stories (0 of 30), but does not follow people's ratings of endings (+0.08). It does separate human endings from AI ones (2.07 against 1.12 changed lines), an unplanned finding that needs its own test |
 | **Originality** | "Which of these is this story closer to?" against other models and human stories; corrected for what the prompt forces | Our idea clusters stay as a second view. The closeness question was checked with people by its authors (81%) |
 
@@ -59,10 +59,10 @@ A comes first because it is useful without paid models, it is where the evidence
 | Step | Where | Cost | Change course if |
 |---|---|---|---|
 | 1. Continuity check on single stories | **done**: 0.78, passed | | |
-| 1b. Earned surprise: test the human-against-AI gap on new pairs where neither writer wrote the opening | here | ~300 calls | the gap goes away: then drop the axis |
-| 2. Originality by the closeness question, on StoryScope stories, with their labels as a check | here | ~300 calls | it only repeats what the prompt forces |
-| 3. Package the judge test: one command, one page of results, several judges | here for Claude, laptop for GPT | ~500 calls per judge | judges do not differ on it |
-| 4. First writer table on StoryScope stories, five labs, 20 prompts | here, second judge on laptop | ~1,000 calls | rankings flip between judges |
+| 1b. Earned surprise: human against AI stories, each writing the whole story ([plan](plan-2026-12-22c.md)) | here, built, not run | ~270 calls, then ~240 | the gap goes away: then drop the axis |
+| 2. Originality by the closeness question, on StoryScope stories, with their labels as a check. Their lengths differ a lot by model, so compare excerpts or summaries | here | ~300 calls | it only repeats what the prompt forces |
+| 3. Package the judge test | **built**: [judge-cards/](../judge-cards/README.md), Claude Sonnet done from saved answers. GPT judge: laptop | 712 calls per judge | judges do not differ on it |
+| 4. Writer table from our own runs (one length for all), with prompt v2 and the continuity stage | laptop, where the stories are | 72 calls for continuity, more for judging | rankings flip between judges |
 | 5. Current models, hidden prompts | laptop (Codex) and here | plan limits | |
 | 6. People: ~200 pairs on the voting page, including plot-hole pairs | later, when you have time | your friends' time | people also prefer the flawed copies: then continuity is craft, not preference, and we say so |
 
@@ -72,5 +72,6 @@ Step 6 is the only one that can settle whether readers mind what our tests punis
 
 - **Claude judging Claude.** Everything here used one family. The GPT runs on the laptop are needed before any ranking.
 - **Known data.** FlawedFictions, StoryScope and LitBench are public and may be in training data. Fine for testing judges; not for ranking writers.
-- **Old writers.** StoryScope's models are a generation behind. Step 4 shows the method, not today's order.
+- **Unequal lengths.** We planned a five-lab table on StoryScope stories and cancelled it: the median story is 6,472 words
+  for GPT and 2,606 for DeepSeek, and only 2 of 100 prompts have five stories of similar, short length.
 - **Small sets.** Plot holes: 46 pairs. Model-written stories: 91 pairs. Both intervals are wide.

@@ -113,6 +113,13 @@ def mind_report(run_id: str = typer.Option("cross-test"), reader: str = typer.Op
 
 
 @app.command()
+def continuity(manifest: Path) -> None:
+    """Look for contradictions in every story with the manifest's continuity checkers."""
+    from storybench.stages.continuity import run_continuity
+    _run_stage(manifest, run_continuity)
+
+
+@app.command()
 def novelty(manifest: Path) -> None:
     """Novelty v0: abstracts, fidelity check, idea clusters, hit rate."""
     from storybench.stages.novelty import run_novelty
@@ -316,6 +323,108 @@ def validate_continuity(model: str = typer.Option("claude-sonnet-5.5-cli"),
     typer.echo(asyncio.run(main()))
 
 
+@app.command("validate-whole")
+def validate_whole(arm: str = typer.Argument(help="own (each writes a whole story) or retold (same plot)"),
+                   n: int = typer.Option(30, help="pairs"), writer: str = typer.Option("claude-opus-5.5-cli"),
+                   reader: str = typer.Option("claude-sonnet-5.5-cli"),
+                   checker: str = typer.Option("claude-opus-5.5-cli")) -> None:
+    """Earned surprise in human against AI stories when neither has a head start."""
+    from storybench.validate import whole_stories
+    if arm not in ("own", "retold"):
+        raise typer.BadParameter("choose own or retold")
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await whole_stories.run(arm, writer, reader, checker, client, n=n, out_dir=DATA / "validation")
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
+judge_app = typer.Typer(no_args_is_help=True, help="Test any story judge on pairs with a known answer.")
+app.add_typer(judge_app, name="judge-test")
+
+
+def _suites(text: str) -> tuple[str, ...]:
+    from storybench.judgetest import SUITES
+    chosen = SUITES if text == "all" else tuple(text.split(","))
+    if bad := set(chosen) - set(SUITES):
+        raise typer.BadParameter(f"unknown test {', '.join(sorted(bad))}; choose from {', '.join(SUITES)}")
+    return chosen
+
+
+def _write_card(card: dict, out: Path) -> None:
+    import json
+    import re
+    from storybench.judgetest import card_markdown
+    out.mkdir(parents=True, exist_ok=True)
+    stem = re.sub(r"[^A-Za-z0-9.]+", "-", card["judge"]).strip("-")
+    (out / f"{stem}.json").write_text(json.dumps(card, indent=1) + "\n")
+    (out / f"{stem}.md").write_text(card_markdown(card))
+    typer.echo(card_markdown(card))
+    typer.echo(f"wrote {out / stem}.json and .md")
+
+
+@judge_app.command("export")
+def judge_export(out: Path, suites: str = typer.Option("all")) -> None:
+    """Write the questions (no answers) as JSON lines, for a judge that runs elsewhere."""
+    from storybench.judgetest import export
+    n = export(out, _suites(suites))
+    typer.echo(f'wrote {n} questions to {out}. Answer each with {{"id": "...", "winner": "A" | "B" | "tie"}}, one per line.')
+
+
+@judge_app.command("score")
+def judge_score(answers: Path, name: str = typer.Option(..., help="what to call this judge"),
+                suites: str = typer.Option("all"), out: Path = typer.Option(DATA / "judge-cards")) -> None:
+    """Score a file of answers and write the judge's card."""
+    from storybench.judgetest import build_items, make_card, read_answers
+    _write_card(make_card(name, build_items(_suites(suites)), read_answers(answers)), out)
+
+
+@judge_app.command("run")
+def judge_run(judge: str = typer.Option("claude-sonnet-5.5-cli"),
+              method: str = typer.Option("v2", help="v1, v2, v3 or generic"),
+              template: Path | None = typer.Option(None, help="your own prompt, with {prompt}, {a} and {b}, "
+                                                              'asking for a last line "WINNER: A" or "WINNER: B"'),
+              suites: str = typer.Option("all"), out: Path = typer.Option(DATA / "judge-cards"),
+              dry_run: bool = typer.Option(False, help="only say how many model calls it would make"),
+              cached_only: bool = typer.Option(False, help="use saved answers, call no model")) -> None:
+    """Ask a model from the registry every question and write its card."""
+    from storybench.judgetest import ask, build_items, item_request, make_card
+    spec, items = load_registry()[judge], build_items(_suites(suites))
+    text = template.read_text() if template else None
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            new = sum(not client.is_cached(item_request(spec, i, method, text)) for i in items)
+            typer.echo(f"{len(items)} questions, {new} need a new call to {judge}")
+            return None if dry_run else await ask(client, spec, items, method, text, cached_only=cached_only)
+        finally:
+            await client.aclose()
+
+    result = asyncio.run(main())
+    if result is None:
+        return
+    answers, errors = result
+    for e in errors:
+        typer.echo(f"problem: {e}")
+    if not answers:
+        typer.echo("no answers, so no card")
+        raise typer.Exit(1)
+    _write_card(make_card(f"{judge}, {template.stem if template else method}", items, answers), out)
+
+
+@judge_app.command("compare")
+def judge_compare(cards: list[Path]) -> None:
+    """One table from several card .json files."""
+    import json
+    from storybench.judgetest import compare
+    typer.echo(compare([json.loads(c.read_text()) for c in cards]))
+
+
 @app.command()
 def view(manifest: Path) -> None:
     """Write viewer.html: browse a run's stories with their scores."""
@@ -331,6 +440,23 @@ def vote_page(manifest: Path, n: int = typer.Option(30, help="pairs per rater"),
     m = load_manifest(manifest)
     path, k = build_vote_page(m.run_id, m.prompt_set, n, seed)
     typer.echo(f"wrote {path} ({k} pairs). Send that file; keep vote_key.json to yourself.")
+
+
+@app.command("vote-holes")
+def vote_holes(n: int = typer.Option(12, help="pairs, shortest first"), seed: int = typer.Option(0)) -> None:
+    """Write a blind page asking people which of two near-identical tales is better; one has a plot hole."""
+    from storybench.viewer import build_hole_page
+    path, k = build_hole_page(n, seed)
+    typer.echo(f"wrote {path} ({k} pairs). Send that file; keep vote_key.json to yourself.")
+
+
+@app.command("vote-holes-report")
+def vote_holes_report(votes: list[Path]) -> None:
+    """Do people avoid plot holes, and does the judge?"""
+    from storybench.runs import read_jsonl
+    from storybench.viewer import hole_report
+    judged = read_jsonl(DATA / "validation" / "pairs_plotholes_claude-sonnet-5.5-cli_v2-generic-direct.jsonl")
+    typer.echo(hole_report(votes, judged=[r for r in judged if r["method"] != "direct"]))
 
 
 @app.command("human-report")

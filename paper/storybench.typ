@@ -153,9 +153,10 @@ Two judges that agree can still share the same blind spot. No human has yet comp
 In order of how much each would teach us:
 
 + *Ask people.* `storybench vote-page` produces a blind page where readers compare two model-written stories, and `storybench human-report` measures how often each judge agrees with them, next to how often readers agree with each other. About 200 pairs with three readers each would test the central assumption directly, and pairs with plot holes would show whether readers mind them.
-+ *Release the judge tests on their own.* One command that scores any story judge on human agreement, plot holes, broken stories and polish. It needs no new stories.
++ *Test more judges.* The judge tests are now one command (`storybench judge-test`) with 712 questions, open to any judge. So far only Claude Sonnet 5.5 has taken them. Asking people about the same plot-hole pairs would show whether the judge or the test is wrong.
++ *Settle earned surprise.* Human against model stories where each writer wrote the whole story. If the gap is not there, the measure is dropped.
 + *Measure originality against people and other models* by asking which of two stories is closer to a third, a question already checked with human readers @samestories.
-+ *Rank five labs* on stories StoryScope has already released, then current models on unpublished prompts.
++ *Rank current models* on unpublished prompts, all writing to one length. StoryScope's stories cannot be used for this: their median length runs from about 2,600 to 6,500 words depending on the model.
 + *Add a third judge family*, and repeat the tests in this paper with the GPT judge on prompt v2.
 
 #include "backmatter.typ"

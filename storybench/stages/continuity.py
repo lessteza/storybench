@@ -6,8 +6,12 @@ so continuity is measured on its own.
 
 from __future__ import annotations
 
+import asyncio
+
+from storybench.config import Manifest, load_registry
 from storybench.llm.client import LLMClient, build_request
-from storybench.runs import parse_json
+from storybench.metrics.stats import clustered_ci
+from storybench.runs import load_stories, parse_json, read_jsonl, run_dir, write_jsonl
 from storybench.validate.reinterp_check import find_pos
 
 PROMPT = """You check fiction for continuity errors. Read the story and list places where it contradicts itself: a fact,
@@ -49,3 +53,47 @@ async def check(client: LLMClient, model, story: str) -> dict:
     req = build_request(model, [{"role": "user", "content": PROMPT.format(story=story)}],
                         max_tokens=1200, temperature=0, seed=0, json_mode=True)
     return score((await client.complete(req)).text, story)
+
+
+SERIOUS = 3  # in tests, 39% of stories with a planted hole reach this and 4% of sound ones
+
+
+async def run_continuity(manifest: Manifest, client: LLMClient, *, progress=print) -> list[dict]:
+    registry = load_registry()
+    stories = [s for s in load_stories(manifest.run_id) if s["track"] != "long"]
+    rows: list[dict] = []
+    progress(f"continuity: {len(stories)} stories x {len(manifest.continuity_checkers)} checkers")
+
+    async def one(checker: str, s: dict) -> None:
+        row = {"checker": checker, "checker_family": registry[checker].family,
+               **{k: s[k] for k in ("story_id", "writer", "family", "prompt_id", "words")}}
+        try:
+            row |= await check(client, registry[checker], s["text"])
+        except Exception as e:
+            row["error"] = f"{type(e).__name__}: {e}"
+        rows.append(row)
+
+    await asyncio.gather(*(one(c, s) for c in manifest.continuity_checkers for s in stories))
+    rows.sort(key=lambda r: (r["checker"], r["story_id"]))
+    write_jsonl(run_dir(manifest.run_id) / "continuity.jsonl", rows)
+    return rows
+
+
+def report(rows: list[dict]) -> list[str]:
+    """Share of each writer's stories with a serious contradiction. Unreadable answers are left out and counted."""
+    if not rows:
+        return []
+    ok = [r for r in rows if r.get("parsed")]
+    out = ["## C. Holds together", "", "Share of stories with a serious contradiction, quoted from both sides (lower is "
+           "better; 90% intervals resample prompts). The check misses many holes, so compare writers, not single stories.", ""]
+    for c in sorted({r["checker"] for r in rows}):
+        out += [f"### Checker: {c}", "", "| Writer | Serious contradiction | Any contradiction | Stories | Mean words |",
+                "|---|---|---|---|---|"]
+        for w in sorted({r["writer"] for r in rows}):
+            rs = [r for r in ok if r["checker"] == c and r["writer"] == w]
+            if rs:
+                m, lo, hi = clustered_ci((r["prompt_id"], r["severity"] >= SERIOUS) for r in rs)
+                out.append(f"| {w} | {m:.2f} ({lo:.2f}-{hi:.2f}) | {sum(r['severity'] > 0 for r in rs) / len(rs):.2f} | "
+                           f"{len(rs)} | {sum(r['words'] for r in rs) / len(rs):.0f} |")
+        out.append("")
+    return out + [f"- {len(rows) - len(ok)} of {len(rows)} checks failed or were unreadable.", ""]
