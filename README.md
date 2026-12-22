@@ -7,7 +7,7 @@ A benchmark for interest and novelty in LLM-written stories. See [DESIGN.md](DES
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e '.[dev,validate]'
 cp .env.example .env   # then add your OPENROUTER_API_KEY (only for OpenRouter models)
-scripts/fetch_data.sh  # LitBench and HANNA, for the validate-* and faceoff commands
+scripts/fetch_data.sh  # public datasets with known answers, for the validate-* and faceoff commands
 ```
 
 Models ending in `-cli` run through the Claude Code CLI and `-codex` through the Codex CLI;
@@ -52,6 +52,11 @@ LitBench pairs are a fixed random order, and some are already used:
 ```bash
 .venv/bin/storybench faceoff --judge claude-sonnet-5.5-cli --start 250 --n 100 --methods ours,v2,generic
 .venv/bin/storybench sabotage --methods ours,v2   # does the judge notice broken stories?
+.venv/bin/storybench validate-pairs wpb                # do people agree with it on model-written stories?
+.venv/bin/storybench validate-pairs plotholes --methods v2,generic,direct   # does a plot hole change its choice?
+.venv/bin/storybench validate-continuity               # can a separate check find plot holes in one story?
+.venv/bin/storybench validate-convergent               # reader score against StoryScope's label
+.venv/bin/storybench validate-endings                  # reader versions against human-rated endings
 ```
 
 ## Human votes

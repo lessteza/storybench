@@ -108,8 +108,25 @@ def controls(r, out):
     fig.savefig(out / "controls.svg", bbox_inches="tight")
 
 
+def plotholes(r, out):
+    d = r["plotholes"]
+    rows = [("Told one has a contradiction", d["direct"]), ("Our prompt v2", d["v2"]),
+            ("Generic: “which is better?”", d["generic"])]
+    fig, ax = _axes(5.6, 1.55)
+    y = [2, 1, 0]
+    _dots(ax, [v for _, v in rows], y, BLUE)
+    for (_, v), p in zip(rows, y):
+        ax.annotate(f"{v[0]:.2f}", (v[2], p), xytext=(6, 0), textcoords="offset points", va="center")
+    ax.set_yticks(y, [n for n, _ in rows])
+    ax.set_ylim(-0.6, 2.6)
+    ax.set_xlim(0.2, 1.02)
+    _ref(ax, 0.5, "chance 0.50")
+    ax.set_xlabel("How often the copy without the plot hole is chosen")
+    fig.savefig(out / "plotholes.svg", bbox_inches="tight")
+
+
 def draw(results: dict, out: Path) -> None:
     out.mkdir(exist_ok=True)
-    for f in (judges, sabotage, style_swap, controls):
+    for f in (judges, sabotage, plotholes, style_swap, controls):
         f(results, out)
         plt.close("all")
