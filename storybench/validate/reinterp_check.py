@@ -44,6 +44,26 @@ Check the claim. Answer as JSON:
 meaning is the natural reading at that point; the turn genuinely changes the earlier line's meaning
 (not merely adds information); and the story's events are told in an order that makes sense."""
 
+VERIFY_MANY_PROMPT = """A reader has just finished the story below. The reader claims that these earlier lines read differently once the story is over:
+
+{lines}
+
+=== STORY (in the order the reader read it) ===
+{story}
+=== END ===
+
+Check each claim on its own. Answer as JSON:
+{{"checks": [{{"line": number of the claimed line,
+  "turn": "quote, word for word, the LATER line that changes its meaning; empty if none",
+  "before": "what the earlier line most naturally meant when first read, given only what came before it",
+  "after": "what it means once the turn is known",
+  "valid": true or false,
+  "reason": "one sentence"}}]}}
+
+"valid" is true only if ALL hold: the earlier line comes before the turn in the text; the "before"
+meaning is the natural reading at that point; the turn genuinely changes the earlier line's meaning
+(not merely adds information); and the story's events are told in an order that makes sense."""
+
 
 def _norm(s: str) -> str:
     return re.sub(r"[^a-z0-9 ]", "", re.sub(r"\s+", " ", (s or "").lower())).strip()
@@ -71,9 +91,31 @@ async def verify(client: LLMClient, model, text: str, evidence: str) -> dict:
     out = parse_json((await client.complete(req)).text) or {}
     ev_pos, turn_pos = find_pos(evidence, text), find_pos(str(out.get("turn", "")), text)
     out["order_ok"] = ev_pos != -1 and turn_pos != -1 and ev_pos < turn_pos
-    v = out.get("valid")
-    out["valid"] = v is True or (isinstance(v, str) and v.strip().lower() == "true")
+    out["valid"] = _is_true(out.get("valid"))
     return out
+
+
+def _is_true(v) -> bool:
+    return v is True or (isinstance(v, str) and v.strip().lower() == "true")
+
+
+async def verify_many(client: LLMClient, model, text: str, lines: list[str]) -> dict:
+    """Check up to three claimed lines in one call. "accepted" counts those that are valid and in the right order."""
+    lines = [x for x in lines if find_pos(x, text) != -1]
+    if not lines:
+        return {"accepted": 0, "checks": [], "claimed": 0}
+    listed = "\n".join(f'{i}. "{x}"' for i, x in enumerate(lines, start=1))
+    req = build_request(model, [{"role": "user", "content": VERIFY_MANY_PROMPT.format(lines=listed, story=text)}],
+                        max_tokens=1200, temperature=0, seed=0, json_mode=True)
+    checks = (parse_json((await client.complete(req)).text) or {}).get("checks") or []
+    good = set()
+    for c in checks:
+        n = c.get("line")
+        if isinstance(n, int) and 1 <= n <= len(lines) and _is_true(c.get("valid")):
+            start, turn = find_pos(lines[n - 1], text), find_pos(str(c.get("turn", "")), text)
+            if turn != -1 and start < turn:
+                good.add(n)
+    return {"accepted": len(good), "checks": checks, "claimed": len(lines)}
 
 
 def _verified(read: dict, v: dict) -> float:

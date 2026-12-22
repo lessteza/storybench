@@ -1,3 +1,35 @@
+# Related work, second survey (2026-12-22)
+
+This part replaces the first survey where they disagree. "Read" means I read the paper's text; "abstract" means only
+its abstract; "secondary" means a search summary or another site.
+
+## What the field now has
+
+| Work | What it gives | What it means for us | Basis |
+|---|---|---|---|
+| [StoryScope](https://arxiv.org/abs/2604.03136) (COLM 2026) | 61,608 stories, one human and five models per prompt, 304 labelled story features; features without style find AI stories at 93.2% F1 | People's stories rework earlier scenes more, jump in time more and state their theme less. "Depth of recontextualization after surprise" is one of 13 human markers: independent support for our main axis. Stories and labels are MIT | read |
+| [Do LLMs Always Tell The Same Stories?](https://arxiv.org/abs/2606.17350) | "Which of A or B is closer to this story?" judged by people and by three automatic methods (81%, 82%, 77% agreement) | A human-checked way to measure originality. Model stories are closer to other models' stories; temperature and "be different" prompts do not fix it | read |
+| [Residual convergence](https://arxiv.org/abs/2611.34015) (Nov 2026) | Stories on one prompt are alike partly because of the prompt; compares against matched other prompts | Our rarity score needs this correction | abstract, intro |
+| [Fair play in detective stories](https://arxiv.org/abs/2507.13841) | Surprise and coherence trade off for any one reader, and coexist only through hindsight; checked with 20 readers | The theory behind our axis: measure before and after the ending, never surprise alone | read |
+| [Narrative surprise](https://aclanthology.org/2025.wnu-1.7/) (WNU 2025) | 120 endings rated by four annotators. Readers preferred endings that were less predictable **and** made sense afterwards | Direct human support for "earned surprise", and a dataset to test on (its host is blocked here) | read |
+| [FlawedFictions](https://arxiv.org/abs/2504.11900) (COLM 2025) | Plot holes made by changing one fact; models find them poorly, and model stories contain more of them | A much harder sabotage test than ours | read in part |
+| [Suspense, LMs and people](https://arxiv.org/abs/2508.15794) (COLM 2025) | Models recognise suspenseful text but do not follow its rise and fall as people do | Do not publish a suspense or curiosity curve as if it were a reader's | abstract, intro |
+| [Human and LLM creativity ratings](https://github.com/ku-nlp/creativity-evaluation-artifact) (AACL 2026) | 115 people, 25 LLM judges: people disagree widely (alpha 0.07), judges agree with each other (0.55) but only weakly with people's order (rho 0.31, 12 stories) | Agreement among LLM judges is not evidence of being right | read |
+| [StoryAlign](https://arxiv.org/abs/2605.04831) (ICLR 2026) | 1,133 checked story preferences; best existing judge 66.3%; judges favour model stories over human ones | The most relevant human data, but its repository holds only a README as of today | read |
+| [WritingPreferenceBench](https://arxiv.org/abs/2510.14616) | 1,200 English pairs, both by models, chosen by trained annotators | Usable now, with care: described as length-matched, yet in the 345 fiction pairs we counted, the longer story wins 81% | data read, paper secondary |
+| [Hemingway-bench](https://surgehq.ai/blog/hemingway-bench-ai-writing-leaderboard) (Surge AI) | Professional writers, 5,000+ blind comparisons; reports that EQ-Bench's judge agrees with experts as little as 43% | The human standard, commercial and closed. We cannot beat it on human votes; we can on openness and on what is measured | read |
+| [Readers prefer...](https://arxiv.org/abs/2510.13939) and [The reader is the metric](https://arxiv.org/abs/2506.03310) | Trained writers and general readers prefer different texts | "Preference" needs a named reader. Never report one human number | read in part; abstract |
+| [Construct validity in 445 benchmarks](https://arxiv.org/abs/2511.04703) (NeurIPS 2025) | Eight recommendations; most benchmarks do not show that they measure what they claim | Our opening: publish the instrument's own test results | read in part |
+| [How model builders pick benchmarks](https://arxiv.org/abs/2605.14164) (2026) | 231 benchmarks in 139 releases: 63.2% are used by a single builder | Adoption is rare; needs a clear claim and a cheap run | abstract |
+
+## What is still open
+
+1. No story benchmark publishes tests of its own judge that others can rerun.
+2. StoryScope describes reinterpretation in finished stories; nobody ranks models on it with checked quotes.
+3. Originality against other writers and storytelling quality are measured in separate papers, never on the same stories.
+
+---
+
 # Related work (surveyed 2026-12-05)
 
 ## Existing story / creative-writing benchmarks

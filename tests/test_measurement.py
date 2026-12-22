@@ -147,3 +147,31 @@ def test_convergent_report_handles_agreement_and_constant_scores():
              "engagement": 2, "coherence": 4, "words": i} for i in range(40)]
     text = build_report(rows)
     assert "| verified | +1.00" in text and "| surprise | +nan" in text and "| 4-5 | 16 |" in text
+
+
+def test_verify_many_counts_only_valid_lines_in_reading_order():
+    import asyncio
+    import json
+    from types import SimpleNamespace
+    from storybench.validate.reinterp_check import verify_many
+    text = "He smiled at the old locked door again. The rain fell all night on the roof. She had been dead for years by then."
+    door, late = "He smiled at the old locked door again.", "She had been dead for years by then."
+    checks = [{"line": 1, "turn": late, "valid": True}, {"line": 2, "turn": door, "valid": "true"},
+              {"line": 9, "turn": late, "valid": True}]
+    calls = []
+
+    class Fake:
+        async def complete(self, req):
+            calls.append(req)
+            return SimpleNamespace(text=json.dumps({"checks": checks}))
+    from storybench.config import load_registry
+    model = load_registry()["claude-haiku-5.5-cli"]
+    out = asyncio.run(verify_many(Fake(), model, text, [door, late, "A line that is not in the story at all."]))
+    assert out["accepted"] == 1 and out["claimed"] == 2
+    assert asyncio.run(verify_many(Fake(), model, text, []))["accepted"] == 0 and len(calls) == 1
+
+
+def test_endings_scores_compare_only_within_one_opening():
+    from storybench.validate.endings import rho
+    rows = [{"story_id": f"{p}-{i}", "prompt_id": p, "s": i + 10 * p, "h": i - 5 * p} for p in range(6) for i in range(3)]
+    assert rho(rows, "s", "h", n=20)[0] == 1.0

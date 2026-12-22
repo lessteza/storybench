@@ -26,3 +26,11 @@ fetch https://raw.githubusercontent.com/jenna-russell/storyscope/main/data/story
   data/external/storyscope/features.parquet
 fetch https://raw.githubusercontent.com/jenna-russell/storyscope/main/data/stories_dev.parquet \
   data/external/storyscope/stories_dev.parquet
+
+# Narrative surprise endings (CC0, doi:10.5683/SP3/TOXZSQ)
+ns=data/external/narrative-surprise
+fetch "https://borealisdata.ca/api/access/datafile/892056?format=original" $ns/ratings.csv
+for f in 892053:Stems 892057:Endings_H 892054:Endings_F 892051:Endings_Z; do
+  fetch "https://borealisdata.ca/api/access/datafile/${f%%:*}" $ns/${f#*:}.zip
+  [ -d "$ns/${f#*:}" ] || unzip -q "$ns/${f#*:}.zip" -d $ns
+done

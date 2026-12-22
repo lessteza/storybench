@@ -248,7 +248,7 @@ def sabotage_cmd(judge: str = typer.Option("claude-sonnet-5.5-cli"), n: int = ty
 
 
 @app.command("validate-pairs")
-def validate_pairs(dataset: str = typer.Argument(help="wpb or plotholes"),
+def validate_pairs(dataset: str = typer.Argument(help="wpb, plotholes or plothole-heads"),
                    judge: str = typer.Option("claude-sonnet-5.5-cli"),
                    methods: str = typer.Option("v2,generic", help="plotholes also takes 'direct'"),
                    n: int | None = typer.Option(None, help="first n pairs only")) -> None:
@@ -277,6 +277,23 @@ def validate_convergent(reader: str = typer.Option("claude-sonnet-5.5-cli"),
         client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
         try:
             return await convergent.run(reader, verifier, client, per_stratum=per_stratum, out_dir=DATA / "validation")
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
+@app.command("validate-endings")
+def validate_endings(reader: str = typer.Option("claude-sonnet-5.5-cli"),
+                     verifier: str = typer.Option("claude-opus-5.5-cli"),
+                     n: int | None = typer.Option(None, help="first n endings and controls only")) -> None:
+    """Reader v1 and v2 against human ratings of story endings, plus shuffled controls."""
+    from storybench.validate import endings
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await endings.run(reader, verifier, client, out_dir=DATA / "validation", n=n)
         finally:
             await client.aclose()
 

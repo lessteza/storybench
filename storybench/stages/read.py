@@ -44,6 +44,25 @@ The story has ended. Answer as JSON:
   "engagement": 1-5 (how much you enjoyed reading it),
   "questions_answered": 0-100 (percent of your earlier questions the story answered)}}"""
 
+# Version 2 of the last question: up to three lines, with a stricter description of what counts.
+FINAL_PROMPT_V2 = """Here is the final part ({i} of {n}).
+
+{chunk}
+
+The story has ended. Look back for earlier lines whose meaning has CHANGED: on first reading they plainly meant one
+thing, and now that you know the ending they mean something else. A line that was only confirmed, explained or
+continued does not count. Most stories have few or none; an empty list is a good answer.
+
+Answer as JSON:
+{{"surprise": 1-5 (how far the story departed from your predictions),
+  "reinterpretation": 1-5 (how much the ending makes earlier parts read differently, in a way that makes sense),
+  "changed_lines": ["up to 3 sentences quoted word for word from EARLIER parts, strongest first"],
+  "coherence": 1-5 (how well the whole story hangs together),
+  "engagement": 1-5 (how much you enjoyed reading it),
+  "questions_answered": 0-100 (percent of your earlier questions the story answered)}}"""
+
+FINAL_PROMPTS = {"v1": FINAL_PROMPT, "v2": FINAL_PROMPT_V2}
+
 
 def chunk(text: str, n: int = N_CHUNKS) -> list[str]:
     """Split into n parts at paragraph breaks, balancing word counts."""
@@ -85,14 +104,15 @@ def _num(d: dict | None, key: str) -> float | None:
         return None
 
 
-async def read_story(client: LLMClient, reader, story: dict) -> dict:
-    parts = chunk(story["text"])
+async def read_story(client: LLMClient, reader, story: dict, version: str = "v1") -> dict:
+    """story["parts"], if given, fixes where the breaks fall; otherwise the text is split evenly."""
+    parts = story.get("parts") or chunk(story["text"])
     title = f' titled "{story["title"]}"' if story.get("title") else ""
     messages = [{"role": "system", "content": SYSTEM}]
     steps = []
     for i, part in enumerate(parts, start=1):
         final = i == len(parts)
-        tmpl = FINAL_PROMPT if final else CHUNK_PROMPT
+        tmpl = FINAL_PROMPTS[version] if final else CHUNK_PROMPT
         messages.append({"role": "user", "content": tmpl.format(i=i, n=len(parts), chunk=part,
                                                                title=title if i == 1 else "")})
         req = build_request(reader, messages, max_tokens=400, temperature=0, seed=0, json_mode=True)
@@ -105,7 +125,9 @@ async def read_story(client: LLMClient, reader, story: dict) -> dict:
     surprise, reinterp = _num(final, "surprise"), _num(final, "reinterpretation")
     stakes = [_num(s, "stakes") for s in steps[:-1]]
     conf = [_num(s, "confidence") for s in steps[:-1]]
+    lines = final.get("changed_lines")
     return {
+        "changed_lines": [str(x) for x in lines[:3] if x] if isinstance(lines, list) else [],
         "story_id": story["story_id"], "writer": story["writer"], "prompt_id": story["prompt_id"],
         "control": story.get("control"), "chunks": len(parts),
         "surprise": surprise, "reinterpretation": reinterp,

@@ -104,7 +104,36 @@ def load_plotholes(root: Path = EXTERNAL / "flawed-fictions") -> list[dict]:
     return match_plotholes(pq.read_table(root / "cf_negs.parquet").to_pylist())
 
 
-SETS: dict[str, Callable[[], list[dict]]] = {"wpb": load_wpb, "plotholes": load_plotholes}
+def load_plothole_heads() -> list[dict]:
+    """Control for plotholes: the same pairs cut off before the shared ending that creates the contradiction.
+
+    Only the wording can decide these. Pairs whose contradicting line is not wholly in the shared part are dropped.
+    """
+    import pyarrow.parquet as pq
+    flawed = [r for r in pq.read_table(EXTERNAL / "flawed-fictions" / "cf_negs.parquet").to_pylist()
+              if r["cont_error"] == 1.0]
+
+    def sentences(s: str) -> list[str]:
+        return re.split(r'(?<=[.!?"”])\s+', s)
+
+    out = []
+    for p in load_plotholes():
+        a, b = sentences(p["right"]), sentences(p["wrong"])
+        k = 0
+        while k < min(len(a), len(b)) and words(a[-1 - k]) == words(b[-1 - k]):
+            k += 1
+        head_a, head_b, tail = " ".join(a[:len(a) - k]), " ".join(b[:len(b) - k]), " ".join(b[len(b) - k:])
+        marked = flawed[p["group"]]["cont_error_lines"]
+        errors = [" ".join(words(_clean(x))[:8]) for x in re.findall(r"<li>(.*?)</li>", marked, re.S) or [marked]]
+        in_tail = any(e in " ".join(words(tail)) for e in errors)
+        in_head = any(e in " ".join(words(head_b)) for e in errors)
+        if in_tail and not in_head and len(words(head_a)) >= 40:
+            out.append({**p, "right": head_a, "wrong": head_b})
+    return out
+
+
+SETS: dict[str, Callable[[], list[dict]]] = {"wpb": load_wpb, "plotholes": load_plotholes,
+                                                "plothole-heads": load_plothole_heads}
 
 
 def request(judge, method: str, prompt: str, a: str, b: str) -> dict:
