@@ -108,7 +108,7 @@ Our prompts resist polish better than the two common methods, which are close to
 
 == Does the simulated reader measure storytelling?
 
-*Reinterpretation passes, once verified.* When the reader model simply rates its own reading, shuffled stories score as high as real ones. When a second model checks each claim, broken stories fall to near zero and real ones keep most of their score (@ctl).
+*Reinterpretation passes the broken-story test, once verified.* When the reader model simply rates its own reading, shuffled stories score as high as real ones. When a second model checks each claim, broken stories fall to near zero and real ones keep most of their score (@ctl).
 
 #figure(image("figures/controls.svg", width: 92%), caption: [Reinterpretation scores for 36 real stories and 24 broken copies. Reader: Claude Sonnet 5.5. Verifier: GPT-6.2 Sol.]) <ctl>
 

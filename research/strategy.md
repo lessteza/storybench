@@ -42,7 +42,7 @@ A comes first because it is useful without paid models, it is where the evidence
 | Measure | How | Status |
 |---|---|---|
 | **Holds together** | Ask directly for contradictions, one story at a time, and check each quoted conflict | New. The direct question works on pairs (0.88). Finding holes in a single story is harder, by the FlawedFictions paper, and still to be tested |
-| **Earned surprise** | Reader quotes earlier lines whose meaning changed; a second model checks each | See E8 for the state of the reader |
+| **Earned surprise** | Reader quotes earlier lines whose meaning changed; a second model checks each | **Not ready.** Never fooled by shuffled stories (0 of 30), but does not follow people's ratings of endings (+0.08). It does separate human endings from AI ones (2.07 against 1.12 changed lines), an unplanned finding that needs its own test |
 | **Originality** | "Which of these is this story closer to?" against other models and human stories; corrected for what the prompt forces | Our idea clusters stay as a second view. The closeness question was checked with people by its authors (81%) |
 
 ## What to stop
@@ -58,7 +58,8 @@ A comes first because it is useful without paid models, it is where the evidence
 
 | Step | Where | Cost | Change course if |
 |---|---|---|---|
-| 1. Continuity check on single stories (FlawedFictions, intact and flawed) | here | ~200 Claude calls | it cannot tell them apart better than 0.65: then report it for pairs only |
+| 1. Continuity check on single stories | **done**: 0.78, passed | | |
+| 1b. Earned surprise: test the human-against-AI gap on new pairs where neither writer wrote the opening | here | ~300 calls | the gap goes away: then drop the axis |
 | 2. Originality by the closeness question, on StoryScope stories, with their labels as a check | here | ~300 calls | it only repeats what the prompt forces |
 | 3. Package the judge test: one command, one page of results, several judges | here for Claude, laptop for GPT | ~500 calls per judge | judges do not differ on it |
 | 4. First writer table on StoryScope stories, five labs, 20 prompts | here, second judge on laptop | ~1,000 calls | rankings flip between judges |
