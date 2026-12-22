@@ -11,7 +11,8 @@ Two things make that different from what exists.
 1. **It measures three things a story does, separately.** Does it hold together? Does its ending change what you already
    read? Would another writer have told it anyway? Readers' preference is reported beside them, not instead of them.
 2. **It publishes its own failures.** Every measure carries a card: the tests it was given, what it scored, what it gets
-   wrong. We found no other story benchmark that does this in a form others can rerun.
+   wrong. [Judgemark](https://github.com/EQ-bench/Judgemark-v2) already tests creative-writing judges in public, for
+   stability and for telling models apart. Ours adds stories with planted faults, where the right answer is known.
 
 ## Why not simply a better judge
 
@@ -31,6 +32,8 @@ their judge. It costs a few hundred calls, needs no story generation, and has a 
 
 **B. The writer benchmark.** Models ranked on the three measures, each with its card, and with human stories as a row in
 the same table. It launches only when each measure passes its card.
+
+Judgemark is the neighbour here. The honest pitch is "Judgemark asks if your judge is steady; this asks if it is right".
 
 A comes first because it is useful without paid models, it is where the evidence is strongest, and it earns the trust B needs.
 

@@ -187,3 +187,9 @@ def test_continuity_counts_only_contradictions_quoted_from_both_sides():
                                        {**real, "second": a, "severity": 5}]}), story)
     assert out["severity"] == 4 and len(out["errors"]) == 1
     assert score('{"errors": []}', story)["severity"] == 0
+
+
+def test_endings_report_refuses_to_score_an_unfinished_run():
+    from storybench.validate.endings import build_report
+    text = build_report([{"story_id": str(i), "error": "UsageLimitError: hit your limit"} for i in range(5)])
+    assert text.startswith("# UNFINISHED: 0 of 5") and "|" not in text

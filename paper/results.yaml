@@ -74,3 +74,8 @@ earned_surprise:  # StoryScope labels, 10,178 prompts; share of stories
 storyscope_link:  # Spearman with StoryScope's recontextualization label, 60 stories
   raw: [0.43, 0.25, 0.58]
   verified: [0.20, 0.03, 0.36]
+
+continuity:  # single-story check on the same 46 pairs
+  flawed_worse: [0.783, 0.707, 0.859]
+  serious_flawed: [0.39, 0.28, 0.52]
+  serious_intact: [0.04, 0.00, 0.09]

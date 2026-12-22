@@ -19,12 +19,14 @@ its abstract; "secondary" means a search summary or another site.
 | [WritingPreferenceBench](https://arxiv.org/abs/2510.14616) | 1,200 English pairs, both by models, chosen by trained annotators | Usable now, with care: described as length-matched, yet in the 345 fiction pairs we counted, the longer story wins 81% | data read, paper secondary |
 | [Hemingway-bench](https://surgehq.ai/blog/hemingway-bench-ai-writing-leaderboard) (Surge AI) | Professional writers, 5,000+ blind comparisons; reports that EQ-Bench's judge agrees with experts as little as 43% | The human standard, commercial and closed. We cannot beat it on human votes; we can on openness and on what is measured | read |
 | [Readers prefer...](https://arxiv.org/abs/2510.13939) and [The reader is the metric](https://arxiv.org/abs/2506.03310) | Trained writers and general readers prefer different texts | "Preference" needs a named reader. Never report one human number | read in part; abstract |
+| [Judgemark](https://github.com/EQ-bench/Judgemark-v2) (EQ-Bench's author) | A public, rerunnable test of creative-writing judges: how stable their scores are and how well they separate strong writers from weak ones | The closest thing to our judge tests. It must be credited and compared against, and ours should be offered as the missing half | its README read; metrics secondary |
 | [Construct validity in 445 benchmarks](https://arxiv.org/abs/2511.04703) (NeurIPS 2025) | Eight recommendations; most benchmarks do not show that they measure what they claim | Our opening: publish the instrument's own test results | read in part |
 | [How model builders pick benchmarks](https://arxiv.org/abs/2605.14164) (2026) | 231 benchmarks in 139 releases: 63.2% are used by a single builder | Adoption is rare; needs a clear claim and a cheap run | abstract |
 
 ## What is still open
 
-1. No story benchmark publishes tests of its own judge that others can rerun.
+1. Judges of creative writing are tested in public, by Judgemark, for consistency and for telling models apart. We found no
+   test with planted faults, where the right answer is known. A judge that always prefers polish could be consistent too.
 2. StoryScope describes reinterpretation in finished stories; nobody ranks models on it with checked quotes.
 3. Originality against other writers and storytelling quality are measured in separate papers, never on the same stories.
 

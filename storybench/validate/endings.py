@@ -114,6 +114,10 @@ async def run(reader_id: str, verifier_id: str, client: LLMClient, *, out_dir: P
 def build_report(rows: list[dict]) -> str:
     ok = [r for r in rows if "error" not in r and all(r[k] is not None for k in SCORES)]
     real, ctl = [r for r in ok if not r.get("control")], [r for r in ok if r.get("control")]
+    if len(ok) < 0.95 * len(rows):
+        errors = sorted({r["error"][:160] for r in rows if "error" in r})
+        return (f"# UNFINISHED: {len(ok)} of {len(rows)} items done, no scores shown\n\n"
+                "Run the same command again; finished calls are cached.\n\n" + "\n".join(f"- {e}" for e in errors))
     out = ["# Reader versions against human ratings of endings", "",
            f"{len(real)} endings of {len({r['prompt_id'] for r in real})} openings, {len(ctl)} shuffled stories, "
            f"{len(rows) - len(ok)} failed.", "",

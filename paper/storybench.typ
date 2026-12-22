@@ -42,11 +42,13 @@ Language models now write clean, fluent fiction on demand. What readers complain
 - *Reading is ignored.* A story works over time, through expectation, doubt and payoff. A single score at the end does not look at any of that.
 - *The tests are rarely tested.* Few benchmarks show what happens when a story is deliberately broken, or when a different judge is used.
 
-story-bench sets out to measure *interest* and *novelty*, and to treat the measuring instrument itself as something that has to be proven.
+A review of 445 benchmarks found the third gap to be common well beyond stories @validity. story-bench sets out to measure *interest* and *novelty*, and to treat the measuring instrument itself as something that has to be proven.
+
+*Where this sits.* Others do parts of this better than we can. Hemingway-bench @hemingway uses professional writers as judges. StoryScope @storyscope describes human and machine stories in far more detail. A study of narrative similarity @samestories shows, with human checks, that models converge on the same stories. Judgemark @judgemark already tests creative-writing judges in public, for how stable they are and how well they separate models. We found no such test built on stories with planted faults, where the right answer is known, and no benchmark that ranks models on whether an ending changes what came before. Those two are our aim.
 
 = The idea and the hypotheses
 
-The starting point is research on why stories hold attention. Interest comes from suspense, curiosity and surprise, which depend on the order in which a reader learns things @brewer1982. A surprise is satisfying when it makes sense in hindsight, a property called postdictability @kintsch1980. Suspense and surprise can both be written down as changes in what a reader believes @ely2015. Creativity research adds that an idea counts as creative only if it is both new and valuable.
+The starting point is research on why stories hold attention. Interest comes from suspense, curiosity and surprise, which depend on the order in which a reader learns things @brewer1982. A surprise is satisfying when it makes sense in hindsight, a property called postdictability @kintsch1980. Readers of mystery endings do prefer those that are less predictable and make more sense afterwards @bissell, and for any single state of mind surprise and coherence trade off, so they can only meet in hindsight @fairplay. Suspense and surprise can both be written down as changes in what a reader believes @ely2015. Creativity research adds that an idea counts as creative only if it is both new and valuable.
 
 From this we derive claims that can fail. @hyp lists each with its current status.
 
@@ -63,6 +65,7 @@ Each model writes stories for a fixed set of prompts, with the same instruction 
 #tab((auto, 1fr, auto), caption: [What is measured.], ([Axis], [How], [Role today]),
   [Head-to-head quality], [Judges from different model families compare two stories for the same prompt, in both orders. Results are combined with a Bradley–Terry model @bradley1952.], [Main signal],
   [Reinterpretation], [A model reads the story in parts, then says how much the ending changes the meaning of earlier parts, quoting a line as proof. A second model checks the claim and the order of events.], [Supporting],
+  [Continuity], [A model looks for contradictions in one story and must quote both passages.], [New, passed its first test],
   [Belief tracking], [The reader writes down predictions with probabilities at each break. Surprise is computed from how likely it thought the actual event was.], [Diagnostic only],
   [Novelty], [Each story is reduced to its central idea by two models. An idea is rare if no other story for that prompt shares it. A _hit_ is rare, not borrowed from a known work, and wins at least half its comparisons.], [Early version],
   [Diagnostics], [Stock phrases and names, overlap between a model's own stories, length, and machine-checked constraints.], [Reported, not scored])
@@ -75,6 +78,7 @@ A metric is used only if it survives checks where the right answer is known in a
 - *Broken stories.* Paragraphs are shuffled, or the ending is replaced with one from another story. A measure of storytelling must drop.
 - *Style swap.* Every story is rewritten in flat prose with its content kept. If the ranking holds, the judge was not ranking the prose.
 - *Polish trap.* A deliberately obvious story in beautiful prose faces a real story in plain prose.
+- *Plot holes.* Two near-identical copies of a story, one of which contradicts itself.
 - *Swapped roles.* Judges from two families score the same pairs, to see whether either one favours its own family.
 
 All intervals in this paper are 90% intervals. Those marked † were recomputed or first computed with whole pairs or stories as the unit. Judging one pair in both orders gives two answers but little extra evidence, and earlier reports, which counted them separately, gave intervals that were too narrow.
@@ -110,6 +114,8 @@ Our prompts resist polish better than the two common methods, which are close to
 
 On the 96 human-written HANNA stories, the verified score has a rank correlation of +0.21 with human ratings of surprise. That is modest, but the ratings themselves are noisy: one HANNA rater predicts the average of the other two with a correlation of only +0.14, and we estimate that no metric could exceed about 0.57. The two reader models we tried also rank the writers differently, so this measure supports the main signal but does not rank models by itself.
 
+#include "reader2.typ"
+
 *Belief tracking fails.* This was the most theory-driven part of the design. Computing surprise from the reader's own predictions should have captured interest. Instead:
 
 - shuffling paragraphs _raised_ the interest score from 1.87 to 2.36, because nonsense is surprising;
@@ -133,7 +139,8 @@ Two judges that agree can still share the same blind spot. No human has yet comp
 
 = What we cannot claim yet <limits>
 
-+ *No human evidence on current models.* LitBench and HANNA contain human stories and output from older systems. Agreement there does not prove agreement on the subtle differences between today's best models. This is the largest gap.
++ *Little human evidence on current models.* The one test on model-written stories used models from 2024 and 2025 and gave a thin margin. This is the largest gap. Agreement between judges does not fill it: in one study 25 model judges agreed with each other far more than people did, and only weakly with people's ranking @kyoto.
++ *One judge family in the new tests.* Everything dated 22 December used Claude models only.
 + *Few prompts.* Six of the 43 prompts carry the model comparison. Results on other kinds of story could differ.
 + *Two model families.* No Google, xAI, Meta or open-weight frontier model has been tested.
 + *Novelty is relative.* Rarity is measured among 12 stories per prompt from two families. It says nothing yet about novelty compared with human writing, and "borrowed" depends on a model recognising the source.
@@ -145,10 +152,10 @@ Two judges that agree can still share the same blind spot. No human has yet comp
 
 In order of how much each would teach us:
 
-+ *Ask people.* `storybench vote-page` produces a blind page where readers compare two model-written stories, and `storybench human-report` measures how often each judge agrees with them, next to how often readers agree with each other. About 200 pairs with three readers each would test the central assumption directly.
-+ *Widen the prompts.* Run all 37 short prompts, so that rankings rest on more than six situations.
++ *Ask people.* `storybench vote-page` produces a blind page where readers compare two model-written stories, and `storybench human-report` measures how often each judge agrees with them, next to how often readers agree with each other. About 200 pairs with three readers each would test the central assumption directly, and pairs with plot holes would show whether readers mind them.
++ *Release the judge tests on their own.* One command that scores any story judge on human agreement, plot holes, broken stories and polish. It needs no new stories.
++ *Measure originality against people and other models* by asking which of two stories is closer to a third, a question already checked with human readers @samestories.
++ *Rank five labs* on stories StoryScope has already released, then current models on unpublished prompts.
 + *Add a third judge family*, and repeat the tests in this paper with the GPT judge on prompt v2.
-+ *Novelty against human stories.* Build a reference pool of human stories for the same prompts, and plant known retellings to test the "borrowed" flag.
-+ *Score the long track.*
 
 #include "backmatter.typ"
