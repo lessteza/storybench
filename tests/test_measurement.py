@@ -139,3 +139,11 @@ def test_pairset_report_scores_orders_and_length_baseline():
     text = build_report(rows, "wpb", "j", ("v2", "generic"))
     assert "longer story scores 1.000" in text and "| v2 | 1.000" in text and "| generic | 0.000" in text
     assert "v2 minus generic: +1.000" in text
+
+
+def test_convergent_report_handles_agreement_and_constant_scores():
+    from storybench.validate.convergent import build_report
+    rows = [{"prompt_id": i // 2, "label": i % 5 + 1, "reinterpretation": i % 5 + 1, "verified": i % 5, "surprise": 3,
+             "engagement": 2, "coherence": 4, "words": i} for i in range(40)]
+    text = build_report(rows)
+    assert "| verified | +1.00" in text and "| surprise | +nan" in text and "| 4-5 | 16 |" in text

@@ -24,3 +24,5 @@ fetch https://huggingface.co/datasets/kahuja/flawed-fictions/resolve/main/data/f
   data/external/flawed-fictions/cf_negs.parquet
 fetch https://raw.githubusercontent.com/jenna-russell/storyscope/main/data/storyscope_features.parquet \
   data/external/storyscope/features.parquet
+fetch https://raw.githubusercontent.com/jenna-russell/storyscope/main/data/stories_dev.parquet \
+  data/external/storyscope/stories_dev.parquet

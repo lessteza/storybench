@@ -266,6 +266,23 @@ def validate_pairs(dataset: str = typer.Argument(help="wpb or plotholes"),
     typer.echo(asyncio.run(main()))
 
 
+@app.command("validate-convergent")
+def validate_convergent(reader: str = typer.Option("claude-sonnet-5.5-cli"),
+                        verifier: str = typer.Option("claude-opus-5.5-cli"),
+                        per_stratum: int = typer.Option(20)) -> None:
+    """Does our reinterpretation score agree with StoryScope's independent label?"""
+    from storybench.validate import convergent
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await convergent.run(reader, verifier, client, per_stratum=per_stratum, out_dir=DATA / "validation")
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
 @app.command()
 def view(manifest: Path) -> None:
     """Write viewer.html: browse a run's stories with their scores."""
