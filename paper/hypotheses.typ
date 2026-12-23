@@ -17,4 +17,7 @@
   [H12], [Interest can be read from a choice between unfinished stories, or from an ending against the expected ones.], [Rejected], [Pull 0.55 and Payoff 0.04 against people, although both reject nonsense.],
   [H13], [Single factors of interest can be measured apart from overall quality.], [Partly], [Goal and humor pass the factor grid; only humor also follows readers (0.61). Inner life and threat do not pass. One judge, 16 stories.],
   [H14], [The judge leans towards model writing.], [*Open*], [Not against models of 2023, where it prefers people more than readers do. Against Claude Opus 5.5 the human story wins 0 of 60.],
+  [H15], [The judge weighs oddity and threat as people do.], [Rejected], [Odd events alone beat an ordinary scene 1.00 of the time; people chose them 0.55, in animations.],
+  [H16], [Setup and payoff can be measured by quoting both lines.], [Rejected], [Perfect on planted hints, 0.69 then 0.65 with readers, but 0.60 against shuffled copies.],
+  [H17], [Models return to fewer life themes than people.], [Partly], [Less varied in 3 of 6 fields. More repair, learning and identity in all.],
   rule)) <hyp>

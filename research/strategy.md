@@ -47,6 +47,7 @@ The full list of candidate measures and the test each must pass is in [measures.
 | ~~Earned surprise~~ | Reader quotes earlier lines whose meaning changed; a second model checks each | **Dropped as a headline on 23 December.** Never fooled by shuffled stories, but does not follow people's ratings (+0.08), and the human lead vanished once each writer wrote the whole story (-0.37, -0.77 to +0.03). Diagnostic only |
 | **Humor** | "Which story is funnier, going by lines that are meant to be funny and work?" | **Passes the factor grid and agrees with upvotes 0.61.** Provisional: 8 stories in the grid |
 | Goal and stakes | "In which story is it clearer what someone wants, and what failing would cost?" | Passes the grid, does not predict upvotes (0.52). Reported as a description |
+| Setup and payoff, both lines quoted | "Does something later give an early line a new meaning?" | **Not scored** ([E27](results-2026-12-23d.md)). Near perfect on planted hints, but fooled by shuffled stories. A second model checking each pair is the next idea |
 | ~~Pull, Payoff~~ | Which half would you finish; does the ending beat the expected one | **Dropped on 23 December.** Reject nonsense, do not follow people |
 | **Originality** | "Which of these two is closer to this story?" across writers on one prompt | **Passed its first test** ([results](results-2026-12-23.md)): follows plot over prose 87 of 87 times, agrees with people 0.80 and with GPT-5 0.81. Damaged stories also look original, so it counts only among sound ones. Now a stage: `storybench originality` |
 
@@ -83,6 +84,7 @@ Step 6 is the only one that can settle whether readers mind what our tests punis
 
 ## Risks
 
+- **The judge rewards incident.** An odd event beats an ordinary scene 1.00 of the time; in a 2018 study with animations people chose it 0.55 (E22).
 - **The judge rewards smooth sentences.** A copyedit alone lifts a story from 0.50 to 0.62 against another story (E20).
 - **Claude judging Claude.** Everything here used one family. The GPT runs on the laptop are needed before any ranking.
 - **Known data.** FlawedFictions, StoryScope and LitBench are public and may be in training data. Fine for testing judges; not for ranking writers.

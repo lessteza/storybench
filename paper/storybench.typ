@@ -82,6 +82,7 @@ A metric is used only if it survives checks where the right answer is known in a
 - *Polish trap.* A deliberately obvious story in beautiful prose faces a real story in plain prose.
 - *Plot holes.* Two near-identical copies of a story, one of which contradicts itself.
 - *Factor grid.* One factor of a story is weakened at a time. A measure must see its own factor and ignore the others.
+- *Planted strengths.* A threat, a hint or an open question is added to a plain story. A measure must notice it, and tell it from a decoy.
 - *Swapped roles.* Judges from two families score the same pairs, to see whether either one favours its own family.
 
 All intervals in this paper are 90% intervals. Those marked † were recomputed or first computed with whole pairs or stories as the unit. Judging one pair in both orders gives two answers but little extra evidence, and earlier reports, which counted them separately, gave intervals that were too narrow.
@@ -134,6 +135,10 @@ We keep it as a diagnostic and do not use it in any score. The lesson is that su
 == Can single factors be measured? <factors>
 
 #include "factors.typ"
+
+== Do the parts of a story work together? <theory>
+
+#include "theory.typ"
 
 == Can originality be measured? <originality>
 

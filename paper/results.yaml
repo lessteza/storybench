@@ -1,6 +1,6 @@
 # Every number the paper prints from data. Intervals are 90%: [mean, low, high].
 # Sources: research/results-*.md for 2026-12-05/06 runs; fresh_litbench and sabotage are from 2026-12-22.
-version: version 5, 23 December 2026
+version: version 6, 23 December 2026
 
 style_swap:
   same_winner: 0.95
@@ -135,3 +135,27 @@ humans:  # E21: how often the human story wins, [people, judge, judge minus peop
   - [Reddit writers against GPT-4 and Llama 2, 22, [0.37, 0.27, 0.47], [0.89, 0.76, 1.00], [0.52, 0.35, 0.67]]
   - [Five writers against four models of 2023, 100, [0.46, 0.30, 0.62], [1.00, 1.00, 1.00], [0.54, 0.38, 0.70]]
 new_opus: [0.08, 0.00, 0.25]
+
+planted:  # research/results-2026-12-23d.md; [comparison, people 2018, judge (different stories), ordinary judge]
+  - [A threat over an ordinary scene, 0.72, 1.00, 0.97]
+  - [An odd event over an ordinary scene, 0.55, 1.00, 0.94]
+  - [Both over an ordinary scene, 0.77, 1.00, null]
+  - [Threat over odd event, 0.62, 0.69, null]
+  - [Both over threat alone, 0.72, 0.75, 0.56]
+  - [Both over odd event alone, 0.87, 0.94, 0.84]
+payoff:
+  explore: [0.69, 0.62, 0.75]
+  confirm: [0.65, 0.57, 0.71]
+  lead: [0.04, -0.05, 0.12]
+  shuffled: [0.60, 0.44, 0.76]
+  decoy_interest: [0.56, 0.47, 0.66]
+solvable:
+  vague: [0.81, 0.69, 0.94]
+  unsolvable: [0.59, 0.47, 0.72]
+themes:  # share of stories, people then mean of five models then Claude Sonnet 4.6
+  - [The central relationship is repaired, 0.18, 0.29, 0.39]
+  - [The central relationship ends, 0.35, 0.28, 0.19]
+  - [The main character learns a moral lesson, 0.30, 0.45, 0.61]
+  - [The main character loses an illusion, 0.63, 0.56, 0.41]
+  - [Identity is what is at stake, 0.59, 0.69, 0.71]
+  - [Someone acts from desire or ambition, 0.78, 0.66, 0.64]

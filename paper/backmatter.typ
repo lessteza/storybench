@@ -12,6 +12,7 @@ storybench validate-pairs plotholes --methods v2,generic,direct
 storybench judge-test run --cached-only      # every judge test, one page
 storybench validate-continuity               # plot holes in single stories
 storybench validate-grid judge --pool main   # one factor weakened at a time
+storybench validate-planted judge hint       # hints, twists and decoys in plain stories
 storybench vote-humans                       # blind page: human or model story?
 storybench vote-page runs/cross-test.yaml    # blind page for human readers
 python paper/build.py                        # this document
@@ -28,3 +29,4 @@ python paper/build.py                        # this document
 - *Version 3, 23 December 2026.* Earned surprise retested on whole stories and dropped as a headline measure. H4 lowered from partly to rejected, H9 from supported to mixed.
 - *Version 4, 23 December 2026.* Originality: the question it rests on passes its first test and becomes a measure of its own. H11 added.
 - *Version 5, 23 December 2026.* Pull and Payoff tested and dropped. The factor grid: goal and humor pass. The judge compared with people on human and model stories, and with corrected and reworded copies. A small overlap between LitBench test sets corrected; no conclusion changes. H12 to H14 added.
+- *Version 6, 23 December 2026.* Five tests from the theory of cognitive and experiential interest: threat and oddity, hint and twist, solvable uncertainty, life themes, personal interest. A payoff question looked good on 100 pairs and failed its confirmation. H15 to H17 added.

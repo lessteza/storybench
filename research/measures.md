@@ -26,9 +26,9 @@ C = [the 65 stories](https://github.com/grmarco/the-reader-is-the-metric) writte
 |---|---|---|---|---|---|---|
 | | **Cognitive** | | | | | |
 | 1 | Open question (Pull) | K21 inference, B19, F26 | Which unfinished story would you read on, because of a line that raises a question? | Answer the question where it is raised | 100 LitBench pairs: 0.55 | **dropped** (E13): rejects nonsense, does not follow people |
-| 2 | Hint and payoff | B19, F26 | Does something early turn out to matter later? | Remove the hint, keep the twist | none | designed (E15) |
+| 2 | Hint and payoff | B19, F26 | Does something early turn out to matter later? | Remove the hint, keep the twist | LitBench 0.69, then 0.65 | **not scored** (E23, E27): near perfect on planted hints, fooled by shuffled stories, no sure lead over length |
 | 3 | Surprise that makes sense | S79, H22, N25 | Was the ending hard to guess, and does it fit afterwards? | Replace with the obvious ending; with a random one | E: sense afterwards *r* 0.53, predictable 0.33 | **dropped** twice: self-rated version, and Payoff (E14) |
-| 4 | Broken expectation | S79, K21 schema violation, N25 | Does an event break how such situations normally go? | Replace the odd event with the usual one | E: *r* 0.37 | new |
+| 4 | Broken expectation | S79, K21 schema violation, N25 | Does an event break how such situations normally go? | Replace the odd event with the usual one | E: *r* 0.37; 2018 animations 0.55 | sees its factor, but the judge overrates oddity for itself (E22) |
 | 5 | Original idea | K21 novelty | Which two stories share an idea? | (compared across stories) | people 0.80 | **passed** (E11) |
 | 6 | Goal and stakes | K21 goal, N25 importance | What does someone want, and what do they lose if they fail? | Delete the want and the cost, keep the events | E: importance *r* 0.50; LitBench 0.52 | **passes the grid; description only** (E19) |
 | 7 | Makes sense | H22, Y24, A14, B19 (coping) | Which two lines contradict each other? | Insert a contradiction | planted | **in use** (continuity 0.78) |
@@ -43,9 +43,9 @@ C = [the 65 stories](https://github.com/grmarco/the-reader-is-the-metric) writte
 | 15 | Meaning | F26 moral, Y24 | What is it about beyond its events, unstated? | State the moral outright at the end | none | new |
 | | **Described, never scored** | | | | | |
 | 16 | Outcome valence | K21, N25 | Does it end well? | | E: *r* 0.71, link with liking -0.09 | described |
-| 17 | Common life themes | B19 | Which themes does a model keep choosing? | | | described: range across stories |
+| 17 | Common life themes | B19 | Which themes does a model keep choosing? | | StoryScope, 10,000 prompts | **described** (E25): models prefer growth, repair and identity |
 | | **Not measurable without knowing the reader** | | | | | |
-| 18 | Topic, reminiscence, implicit familiarity | S79, B19 | | | | out of scope; belongs to a personalised benchmark |
+| 18 | Topic, reminiscence, implicit familiarity | S79, B19 | | HANNA +0.01 | no trace in existing ratings (E26); voting page ready |
 
 Left out: relevance, grammar and fluency (they check obedience and language, not interest), and overall engagement, which is
 what the list is meant to explain.
