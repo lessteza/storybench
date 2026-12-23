@@ -41,7 +41,8 @@ def load_endings(root: Path = ROOT) -> list[dict]:
             encoding="utf-8", errors="replace").strip()
         out.append({"story_id": f"{stem}-{m}", "writer": MODELS[m], "prompt_id": stem, "title": None,
                     "text": opening + "\n\n" + ending, "parts": [*chunk(opening, 2), ending],
-                    "earned": mean["PostDictable"] + 6 - mean["Predictable"], "vote": mean["PerformanceScore"],
+                    "earned": mean["PostDictable"] + 6 - mean["Predictable"],
+                    "predictable": mean["Predictable"], "afterwards": mean["PostDictable"], "vote": mean["PerformanceScore"],
                     "raters": [r["PostDictable"] + 6 - r["Predictable"] for r in rs]})
     return out
 

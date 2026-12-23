@@ -366,6 +366,28 @@ def validate_closeness(judge: str = typer.Option("claude-sonnet-5.5-cli"),
     typer.echo(asyncio.run(main()))
 
 
+@app.command("validate-interest")
+def validate_interest(part: str = typer.Argument(help="pull-known | pull-people | payoff-known | payoff-people"),
+                      model: str = typer.Option("claude-sonnet-5.5-cli"),
+                      dry_run: bool = typer.Option(False, help="only count the calls")) -> None:
+    """Test two new measures of interest: pull (which half would you finish?) and payoff (does the ending beat the obvious?)"""
+    from storybench.validate import interest
+    if part not in interest.PARTS:
+        raise typer.BadParameter(f"choose from {', '.join(interest.PARTS)}")
+    if dry_run:
+        typer.echo(f"{part}: up to {interest.count_calls(part)} calls to {model}")
+        return
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await interest.run(part, model, client, out_dir=DATA / "validation")
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
 @app.command("sameness")
 def sameness_cmd() -> None:
     """How alike four labs' stories are, from GPT-5 judgments released by Thennal and Hatzel. No model calls."""
