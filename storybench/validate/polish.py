@@ -16,14 +16,16 @@ from pathlib import Path
 
 from storybench.config import load_registry
 from storybench.llm.client import LLMClient, build_request
-from storybench.metrics.stats import clustered_ci
-from storybench.runs import parse_json, write_jsonl
+from storybench.metrics.stats import clustered_ci, group_means, paired_diff_ci
+from storybench.runs import paragraphs, parse_json, write_jsonl
 from storybench.stages.judge import parse_winner
 from storybench.validate.faceoff import pairwise_request
-from storybench.validate.grid import apply_edits, candidates
+from storybench.validate.grid import COPYEDIT, apply_edits, candidates
+from storybench.validate.whole_stories import human_stories, own_pairs
 
 KINDS, METHODS = ("typos", "reword"), ("v2", "generic")
 SHARE = 0.15
+NO_PROMPT = "(none: judge the stories as they are)"
 
 TYPOS = """Correct the errors of spelling, grammar and punctuation in this story, and nothing else. Do not improve any wording. Leave
 dialect, slang and deliberate fragments alone.
@@ -130,3 +132,95 @@ def build_report(rows: list[dict], judge_id: str, editor_id: str) -> str:
         out.append(f"| {k} | {len({r['group'] for r in rs})} | {sum(r['changed'] for r in rs) / len(rs):.1%} | {f('v2')} | {f('generic')} |")
     same = sum(r["kind"] == "typos" and "copy_wins" not in r for r in rows)
     return "\n".join([*out, "", f"0.50 = no preference. Stories without errors to correct: {same}. Answered: {len(ok)} of {len(asked)}."])
+
+
+# --- E20: do typos decide real comparisons? ---------------------------------------------------
+
+VERSIONS = ("as written", "typos corrected", "copyedited")
+
+
+async def _corrected(client: LLMClient, editor, text: str) -> str | None:
+    got = parse_json((await client.complete(build_request(editor, [{"role": "user", "content": TYPOS.format(story=text)}],
+                                                          max_tokens=6000, temperature=0, seed=0, json_mode=True))).text)
+    if not got or not isinstance(got.get("edits"), list):
+        return None
+    return apply_edits(text, got["edits"])[0]
+
+
+async def _copyedited(client: LLMClient, editor, text: str) -> str | None:
+    out = (await client.complete(build_request(editor, [{"role": "user", "content": COPYEDIT.format(story=text)}],
+                                               max_tokens=6000, temperature=0, seed=0))).text
+    out = "\n\n".join(paragraphs(out))
+    return out if 0.85 <= len(out.split()) / len(text.split()) <= 1.15 else None
+
+
+async def run_fair(client: LLMClient, *, out_dir: Path, judge_id: str, editor_id: str, writer_id: str, n: int = 30,
+                   progress=print) -> str:
+    """own: human stories, in three states of repair, against a model's story for the same prompt.
+    ring: corrected story X against uncorrected Y, and uncorrected X against corrected Y, for different human stories."""
+    registry = load_registry()
+    judge, editor = registry[judge_id], registry[editor_id]
+    rows: list[dict] = []
+
+    async def compare(part: str, group, kind: str, prompt: str, one: str | None, other: str | None) -> None:
+        """How often `one` wins against `other`."""
+        async def ask(first: bool) -> None:
+            row = {"part": part, "group": group, "kind": kind, "first": first, "win": None}
+            if one is not None and other is not None:
+                try:
+                    a, b = (one, other)[:: 1 if first else -1]
+                    row["text"] = (await client.complete(pairwise_request(judge, "v2", prompt, a, b))).text
+                    v = parse_winner(row["text"])
+                    row["win"] = None if v is None else v == ("A" if first else "B")
+                except Exception as e:
+                    row["error"] = f"{type(e).__name__}: {str(e)[:200]}"
+            rows.append(row)
+        await asyncio.gather(ask(True), ask(False))
+
+    async def safe(coro) -> str | None:
+        try:
+            return await coro
+        except Exception as e:
+            progress(f"  {type(e).__name__}: {str(e)[:120]}")
+            return None
+
+    prompts = {h["id"]: h["prompt"] for h in human_stories(n)}
+
+    async def own(pid, human: str, ai: str) -> None:
+        human, ai = ("\n\n".join(paragraphs(t)) for t in (human, ai))
+        fixed, edited = await asyncio.gather(safe(_corrected(client, editor, human)), safe(_copyedited(client, editor, human)))
+        await asyncio.gather(*(compare("own", pid, k, prompts[pid], t, ai) for k, t in zip(VERSIONS, (human, fixed, edited))))
+
+    stories = candidates("polish")[:n]
+    fixed = await asyncio.gather(*(safe(_corrected(client, editor, s["text"])) for s in stories))
+    ring = [(s, f) for s, f in zip(stories, fixed) if f != s["text"]]  # a missing copy stays in and counts as unanswered
+    jobs = [own(*p) for p in await own_pairs(client, registry[writer_id], n)]
+    for k, (x, fx) in enumerate(ring):
+        y, fy = ring[(k + 1) % len(ring)]
+        gid = f"{x['id']}-{y['id']}"
+        jobs += [compare("ring", gid, "corrected", NO_PROMPT, fx, y["text"]), compare("ring", gid, "corrected", NO_PROMPT, fy, x["text"])]
+    await asyncio.gather(*jobs)
+    rows.sort(key=lambda r: (r["part"], str(r["group"]), r["kind"], r["first"]))
+    out_dir = out_dir / "polish"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    write_jsonl(out_dir / f"fair_{judge_id}_{writer_id}.jsonl", rows)
+    report = fair_report(rows, judge_id, writer_id)
+    (out_dir / f"fair_report_{judge_id}_{writer_id}.md").write_text(report)
+    return report
+
+
+def fair_report(rows: list[dict], judge_id: str, writer_id: str) -> str:
+    ok = [r for r in rows if r["win"] is not None]
+    out = [f"# Do typos decide real comparisons? judge {judge_id}, model writer {writer_id}", ""]
+    if not ok or len(ok) < 0.95 * len(rows):
+        return "\n".join([*out, f"Not scored: only {len(ok)} of {len(rows)} answered. Run it again."])
+    f = "{:.2f} ({:.2f} to {:.2f})".format
+    of = {k: group_means((r["group"], r["win"]) for r in ok if r["part"] == "own" and r["kind"] == k) for k in VERSIONS}
+    out += [f"| Human story | wins against {writer_id} | change from as written |", "|---|---|---|"]
+    for k in VERSIONS:
+        d = paired_diff_ci(of[k], of[VERSIONS[0]])
+        out.append(f"| {k} | {f(*clustered_ci(of[k].items()))} | " + ("" if k == VERSIONS[0] else
+                   "{:+.2f} ({:+.2f} to {:+.2f})".format(*d[:3])) + " |")
+    ring = clustered_ci((r["group"], r["win"]) for r in ok if r["part"] == "ring")
+    return "\n".join([*out, "", f"Between two different human stories, the corrected one wins {f(*ring)}; 0.50 = typos do not matter.",
+                      f"Answered: {len(ok)} of {len(rows)}."])

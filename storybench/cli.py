@@ -392,13 +392,18 @@ def validate_grid(part: str = typer.Argument(help="screen | edit | judge | acros
 
 @app.command("validate-polish")
 def validate_polish(judge: str = typer.Option("claude-sonnet-5.5-cli"), editor: str = typer.Option("claude-opus-5.5-cli"),
-                    n: int = typer.Option(30, help="stories")) -> None:
+                    n: int = typer.Option(30, help="stories"),
+                    fair: bool = typer.Option(False, help="instead: do typos decide comparisons between different stories?"),
+                    writer: str = typer.Option("claude-opus-5.5-cli", help="model writer, with --fair")) -> None:
     """Does the judge prefer a human story once a model has reworded a little of it?"""
     from storybench.validate import polish
 
     async def main():
         client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
         try:
+            if fair:
+                return await polish.run_fair(client, out_dir=DATA / "validation", judge_id=judge, editor_id=editor,
+                                             writer_id=writer, n=n)
             return await polish.run(client, out_dir=DATA / "validation", judge_id=judge, editor_id=editor, n=n)
         finally:
             await client.aclose()
