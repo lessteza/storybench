@@ -1,6 +1,6 @@
 # Every number the paper prints from data. Intervals are 90%: [mean, low, high].
 # Sources: research/results-*.md for 2026-12-05/06 runs; fresh_litbench and sabotage are from 2026-12-22.
-version: version 6, 23 December 2026
+version: version 7, 23 December 2026
 
 style_swap:
   same_winner: 0.95
@@ -159,3 +159,15 @@ themes:  # share of stories, people then mean of five models then Claude Sonnet 
   - [The main character loses an illusion, 0.63, 0.56, 0.41]
   - [Identity is what is at stake, 0.59, 0.69, 0.71]
   - [Someone acts from desire or ambition, 0.78, 0.66, 0.64]
+
+presence:  # StoryScope, share of stories: people, models
+  - [The main character grows or is enlightened, 0.44, 0.68]
+  - [A metaphorical motif recurs, 0.69, 0.96]
+  - [The narrator comments on theme or lesson, 0.52, 0.76]
+arc:
+  ring: [0.94, 0.88, 0.98]
+  firm: [0.95, 0.89, 1.00]
+  people: [0.54, 0.47, 0.61]
+takeaway:
+  intact: [0.81, 0.67, 0.94]
+  shuffled: [0.69, 0.54, 0.83]

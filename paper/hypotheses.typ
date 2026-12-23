@@ -20,4 +20,5 @@
   [H15], [The judge weighs oddity and threat as people do.], [Rejected], [Odd events alone beat an ordinary scene 1.00 of the time; people chose them 0.55, in animations.],
   [H16], [Setup and payoff can be measured by quoting both lines.], [Rejected], [Perfect on planted hints, 0.69 then 0.65 with readers, but 0.60 against shuffled copies.],
   [H17], [Models return to fewer life themes than people.], [Partly], [Less varied in 3 of 6 fields. More repair, learning and identity in all.],
+  [H18], [Whether a character's path is earned can be measured, and readers prefer it.], [Partly], [Measured: yes, 0.94 on planted stories. Preferred: no sign, 0.54 on upvotes.],
   rule)) <hyp>

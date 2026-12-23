@@ -40,12 +40,14 @@ C = [the 65 stories](https://github.com/grmarco/the-reader-is-the-metric) writte
 | 12 | Emotional movement | K21 external emotions | Does the feeling at the end differ from the start? | Flatten the middle | P: evoked emotion *r* 0.12 | word-count version failed (E12) |
 | 13 | Distinct characters | Y24, F26 | Could you tell who is speaking without the names? | Make everyone speak alike | C: *r* 0.70, but for keeping to given characters | new |
 | 14 | Imagery | A14, Y24 | Which line can you picture? | Replace the image with a summary | none | new |
-| 15 | Meaning | F26 moral, Y24 | What is it about beyond its events, unstated? | State the moral outright at the end | none | new |
+| 15 | Meaning | F26 moral, Y24 | What is it about beyond its events, unstated? | State the moral outright at the end | none | **open**: takeaway passes its first tests, votes not yet tried (E30) |
+| 16 | Earned change | requested 23 December | Does an event act on who the character is, and the ending follow? | Replace the cause with an unrelated event | LitBench 0.54 | **sound, description only** (E28) |
+| 17 | Symbol that changes | requested 23 December | Does a thing return meaning more? | Let it return unchanged | none | **stopped**: right when it speaks, silent on 80% (E29) |
 | | **Described, never scored** | | | | | |
-| 16 | Outcome valence | K21, N25 | Does it end well? | | E: *r* 0.71, link with liking -0.09 | described |
-| 17 | Common life themes | B19 | Which themes does a model keep choosing? | | StoryScope, 10,000 prompts | **described** (E25): models prefer growth, repair and identity |
+| 18 | Outcome valence | K21, N25 | Does it end well? | | E: *r* 0.71, link with liking -0.09 | described |
+| 19 | Common life themes | B19 | Which themes does a model keep choosing? | | StoryScope, 10,000 prompts | **described** (E25): models prefer growth, repair and identity |
 | | **Not measurable without knowing the reader** | | | | | |
-| 18 | Topic, reminiscence, implicit familiarity | S79, B19 | | HANNA +0.01 | no trace in existing ratings (E26); voting page ready |
+| 20 | Topic, reminiscence, implicit familiarity | S79, B19 | | HANNA +0.01 | no trace in existing ratings (E26); voting page ready |
 
 Left out: relevance, grammar and fluency (they check obedience and language, not interest), and overall engagement, which is
 what the list is meant to explain.

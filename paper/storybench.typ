@@ -140,6 +140,10 @@ We keep it as a diagnostic and do not use it in any score. The lesson is that su
 
 #include "theory.typ"
 
+== Arcs, symbols and takeaways <meaning>
+
+#include "meaning.typ"
+
 == Can originality be measured? <originality>
 
 #include "originality.typ"
