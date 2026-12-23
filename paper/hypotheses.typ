@@ -3,7 +3,7 @@
 #figure(caption: [Hypotheses and where they stand.], table(columns: (auto, 1fr, auto, 1.15fr), rule,
   table.header([], [*Hypothesis*], [*Status*], [*Evidence*]), thin,
   [H1], [A language model judge can match human story preferences about as well as the best published untrained judges.], [Supported], [0.76 on 100 LitBench pairs, and again 0.76 on 100 more with new prompts; published best is 0.73. Human-written stories only.],
-  [H2], [The judge responds to the story, not to its prose.], [Partly], [Ranking survives a style swap, but polished clichés still win about a third of the time.],
+  [H2], [The judge responds to the story, not to its prose.], [Partly], [Ranking survives a style swap, but polished clichés win about a third of the time, and a copyedit lifts a story from 0.50 to 0.62.],
   [H3], [The judge notices when a story's structure is broken.], [Partly], [Gross damage: intact stories win 0.97. One plot hole: 0.52, no better than chance.],
   [H4], [Reinterpretation, once verified, captures something about storytelling that plain ratings miss.], [Rejected], [Falls to near zero on broken stories, but links to human ratings are weak: +0.21 on HANNA, +0.08 on mystery endings.],
   [H5], [Surprise computed from a reader's predictions tracks interest.], [Rejected], [Shuffled stories score higher than real ones. No link to human ratings.],

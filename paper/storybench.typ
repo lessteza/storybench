@@ -102,7 +102,7 @@ All intervals in this paper are 90% intervals. Those marked † were recomputed 
 
 #figure(image("figures/style_swap.svg", width: 82%), caption: [Win rates before and after all stories were rewritten in plain prose.]) <swap>
 
-*Corrected and reworded copies.* A human story met copies of itself changed by Claude Opus 5.5. With only its errors corrected, the copy won every time (28 of 28 stories). With passages picked by chance reworded and all errors kept, it won 0.57 of the time (0.43–0.70), which is no clear preference. With passages chosen by the editor, in a text already copyedited, the reworded copy won 0.75 (0.62–0.88), although nothing in the story had changed. Between two _different_ stories, corrected errors do not matter: the corrected one wins 0.50 (0.46–0.54).
+*Corrected and reworded copies.* A human story met copies of itself changed by Claude Opus 5.5. With only its errors corrected, the copy won every time (28 of 28 stories). With passages picked by chance reworded and all errors kept, it won 0.57 of the time (0.43–0.70), which is no clear preference. With passages chosen by the editor, in a text already copyedited, the reworded copy won 0.75 (0.62–0.88), although nothing in the story had changed. Between two _different_ stories, corrected errors do not matter (0.50, 0.46–0.54), but a full copyedit does: the copyedited one wins 0.62 (0.57–0.67). The judge therefore rewards smooth sentences to a moderate degree, whether or not a reader would. That is a warning for every comparison between writers of unequal polish.
 
 *Polish trap.* This is a harder test, and the result is weaker. Two models wrote 24 clichés in the best prose they could. The judge should still prefer the real stories told plainly.
 
