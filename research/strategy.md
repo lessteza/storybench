@@ -39,6 +39,8 @@ A comes first because it is useful without paid models, it is where the evidence
 
 ## The measures
 
+The full list of candidate measures and the test each must pass is in [measures.md](measures.md).
+
 | Measure | How | Status |
 |---|---|---|
 | **Holds together** | Ask for contradictions, one story at a time, and check that both sides can be quoted | **Ready to use.** Flawed copy scores worse than its twin 0.78 of the time; serious flags on 39% of flawed and 4% of sound stories. Now a pipeline stage: `storybench continuity` |
