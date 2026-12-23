@@ -366,6 +366,32 @@ def validate_closeness(judge: str = typer.Option("claude-sonnet-5.5-cli"),
     typer.echo(asyncio.run(main()))
 
 
+@app.command("validate-meaning")
+def validate_meaning(part: str = typer.Argument(help="write | judge | people"), kind: str = typer.Argument(help="arc | symbol | takeaway"),
+                     judge: str = typer.Option("claude-sonnet-5.5-cli"), writer: str = typer.Option("claude-opus-5.5-cli"),
+                     start: int = typer.Option(0, help="people: first pair"), pairs: int = typer.Option(48, help="people, takeaway")) -> None:
+    """Character arcs, symbols, takeaways: do they work?"""
+    from storybench.validate import meaning
+    if part not in ("write", "judge", "people") or kind not in ("arc", "symbol", "takeaway") or (part, kind) == ("write", "takeaway"):
+        raise typer.BadParameter("write | judge | people, with arc | symbol | takeaway; takeaway needs no write")
+    out = DATA / "validation" / "meaning"
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            if part == "write":
+                return await meaning.write(kind, client, out_dir=out, writer_id=writer)
+            if kind == "takeaway":
+                return await meaning.takeaway(client, out_dir=out, judge_id=judge, pairs=pairs if part == "people" else 0)
+            if part == "judge":
+                return await meaning.judge(kind, client, out_dir=out, judge_id=judge)
+            return await meaning.people(kind, client, out_dir=out, judge_id=judge, start=start)
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
 @app.command("validate-planted")
 def validate_planted(part: str = typer.Argument(help="write | judge | guess | people"),
                      exp: str = typer.Argument("threat", help="threat | hint | payoff | uncertainty"),
