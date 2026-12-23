@@ -390,6 +390,22 @@ def validate_grid(part: str = typer.Argument(help="screen | edit | judge | acros
     typer.echo(asyncio.run(main()))
 
 
+@app.command("validate-polish")
+def validate_polish(judge: str = typer.Option("claude-sonnet-5.5-cli"), editor: str = typer.Option("claude-opus-5.5-cli"),
+                    n: int = typer.Option(30, help="stories")) -> None:
+    """Does the judge prefer a human story once a model has reworded a little of it?"""
+    from storybench.validate import polish
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await polish.run(client, out_dir=DATA / "validation", judge_id=judge, editor_id=editor, n=n)
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
 @app.command("validate-interest")
 def validate_interest(part: str = typer.Argument(help="pull-known | pull-people | payoff-known | payoff-people"),
                       model: str = typer.Option("claude-sonnet-5.5-cli"),
