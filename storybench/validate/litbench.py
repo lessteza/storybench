@@ -22,9 +22,24 @@ LITBENCH = DATA / "external" / "litbench" / "test-release.parquet"
 
 
 def load_pairs(n: int, seed: int = 0) -> list[dict]:
+    """A random sample. Beware: a sample of 250 is not the start of a sample of 350, because Python picks differently for
+    small and large samples, and the same story or prompt can be in many pairs. For new tests use fresh_pairs()."""
     import pyarrow.parquet as pq
     rows = pq.read_table(LITBENCH).to_pylist()
     return random.Random(seed).sample(rows, min(n, len(rows)))
+
+
+def fresh_pairs() -> list[dict]:
+    """One pair per prompt, in a fixed order, without any prompt that an earlier test touched."""
+    everything = load_pairs(10**6)
+    used = {p["prompt"] for n in (100, 150, 250, 252, 350) for p in load_pairs(n)}
+    used |= {p["prompt"] for a, b in ((400, 550), (1000, 1100)) for p in everything[a:b]}
+    out = []
+    for p in everything:
+        if p["prompt"] not in used:
+            used.add(p["prompt"])
+            out.append(p)
+    return out
 
 
 async def run(judge_id: str, client: LLMClient, *, n: int, out_dir: Path, start: int = 0,

@@ -39,14 +39,14 @@ sqlite3 data/cache.sqlite "ATTACH 'other/cache.sqlite' AS o; INSERT OR IGNORE IN
 Set `judge_prompt: v1 | v2 | v3` in a run manifest (default `v2`; the December 5-6 runs are pinned to `v1`). Judging a run again with another
 prompt rewrites its `judgments.jsonl`; the earlier answers stay in the cache.
 
-LitBench pairs are a fixed random order, and some are already used:
+LitBench ranges are drawn by `load_pairs`. They overlap a little (see the correction in `research/results-2026-12-23.md`), so
+new tests take prompts from `fresh_pairs()`, which leaves out every prompt used below:
 
 | Pairs | Used for |
 |---|---|
 | 0-150 | test split; also where v1's weaknesses were diagnosed, so not a clean test of v2 |
 | 150-250 | dev split; v2 was chosen here |
 | 250-350 | v1, v2 and generic compared on 2026-12-22 |
-| 350-400 | unused |
 | 400+ | stories for the sabotage test |
 
 ```bash

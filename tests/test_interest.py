@@ -51,6 +51,7 @@ class Reader:
 @pytest.fixture(autouse=True)
 def data(monkeypatch):
     monkeypatch.setattr(interest, "load_pairs", fake_pairs)
+    monkeypatch.setattr(interest, "fresh_pairs", lambda: fake_pairs(interest.PULL_PAIRS.stop))
     monkeypatch.setattr(interest, "load_endings", fake_endings)
 
 

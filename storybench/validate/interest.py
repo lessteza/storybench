@@ -24,9 +24,9 @@ from storybench.runs import paragraphs, parse_json, write_jsonl
 from storybench.stages.judge import judge_request, parse_winner
 from storybench.stages.read import chunk
 from storybench.validate.endings import load_endings, rho
-from storybench.validate.litbench import load_pairs
+from storybench.validate.litbench import fresh_pairs, load_pairs
 
-PULL_PAIRS = range(350, 450)  # LitBench pairs no earlier test has used
+PULL_PAIRS = range(0, 100)  # of fresh_pairs(): prompts no earlier test has used
 PULL_KNOWN_FROM = 450
 N_KNOWN, N_ENDINGS = 30, 6
 MIN_ANSWERED = 0.95
@@ -192,7 +192,7 @@ async def run(part: str, model_id: str, client: LLMClient, *, out_dir: Path, n: 
         await asyncio.gather(*jobs)
     elif part == "pull-people":
         jobs = []
-        for i, p in list(enumerate(load_pairs(PULL_PAIRS.stop)))[PULL_PAIRS.start:][:n]:
+        for i, p in list(enumerate(fresh_pairs()))[PULL_PAIRS.start:PULL_PAIRS.stop][:n]:
             prompt = p["prompt"].replace("[WP]", "").strip()
             up, down = p["chosen_story"], p["rejected_story"]
             longer = len(half(up).split()) > len(half(down).split())

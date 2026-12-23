@@ -366,6 +366,29 @@ def validate_closeness(judge: str = typer.Option("claude-sonnet-5.5-cli"),
     typer.echo(asyncio.run(main()))
 
 
+@app.command("validate-grid")
+def validate_grid(part: str = typer.Argument(help="screen | edit | judge | across"),
+                  factors: str = typer.Option("goal,inner,humor,threat"),
+                  judge: str = typer.Option("claude-sonnet-5.5-cli"),
+                  editor: str = typer.Option("claude-opus-5.5-cli"),
+                  n: int = typer.Option(10, help="stories")) -> None:
+    """The factor grid: does each measure see its own factor weakened, and only that?"""
+    from storybench.validate import grid
+    chosen = tuple(factors.split(","))
+    if part not in grid.PARTS or not set(chosen) <= set(grid.FACTORS):
+        raise typer.BadParameter(f"parts: {', '.join(grid.PARTS)}; factors: {', '.join(grid.FACTORS)}")
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await grid.run(part, client, out_dir=DATA / "validation", judge_id=judge, editor_id=editor,
+                                  factors=chosen, n=n)
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
 @app.command("validate-interest")
 def validate_interest(part: str = typer.Argument(help="pull-known | pull-people | payoff-known | payoff-people"),
                       model: str = typer.Option("claude-sonnet-5.5-cli"),
