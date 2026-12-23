@@ -63,7 +63,7 @@ A comes first because it is useful without paid models, it is where the evidence
 |---|---|---|---|
 | 1. Continuity check on single stories | **done**: 0.78, passed | | |
 | 1b. Earned surprise: human against AI stories, each writing the whole story | **done**: failed, axis dropped ([results](results-2026-12-23.md)) | | |
-| 2. Originality by the closeness question, on StoryScope stories, with their labels as a check. Their lengths differ a lot by model, so compare excerpts or summaries | here | ~300 calls | it only repeats what the prompt forces |
+| 2. Originality by the closeness question ([plan](plan-2026-12-23.md)). Same-length stories by four labs come with 4,400 GPT-5 judgments, so no stories need writing | here, built, not run | 317 calls per judge | it scores no better than counting shared words |
 | 3. Package the judge test | **built**: [judge-cards/](../judge-cards/README.md), Claude Sonnet done from saved answers. GPT judge: laptop | 712 calls per judge | judges do not differ on it |
 | 4. Writer table from our own runs (one length for all), with prompt v2 and the continuity stage | laptop, where the stories are | 72 calls for continuity, more for judging | rankings flip between judges |
 | 5. Current models, hidden prompts | laptop (Codex) and here | plan limits | |

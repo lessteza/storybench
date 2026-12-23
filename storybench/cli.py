@@ -343,6 +343,29 @@ def validate_whole(arm: str = typer.Argument(help="own (each writes a whole stor
     typer.echo(asyncio.run(main()))
 
 
+@app.command("validate-closeness")
+def validate_closeness(judge: str = typer.Option("claude-sonnet-5.5-cli"),
+                       dry_run: bool = typer.Option(False, help="count the calls and score the dumb rules only")) -> None:
+    """Can a model tell which of two stories is closer to a third? (the question originality rests on)"""
+    from storybench.validate import closeness
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await closeness.run(judge, client, out_dir=DATA / "validation", dry_run=dry_run)
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
+@app.command("sameness")
+def sameness_cmd() -> None:
+    """How alike four labs' stories are, from GPT-5 judgments released by Thennal and Hatzel. No model calls."""
+    from storybench.validate.closeness import load_triplets, sameness_report
+    typer.echo(sameness_report(load_triplets()))
+
+
 judge_app = typer.Typer(no_args_is_help=True, help="Test any story judge on pairs with a known answer.")
 app.add_typer(judge_app, name="judge-test")
 

@@ -28,6 +28,11 @@ for k in human_rewrite ai_original; do  # CC BY-NC-SA 4.0
   fetch https://huggingface.co/datasets/rishanthrajendhran/TwiceTold/resolve/main/data/$k.parquet \
     data/external/twicetold/$k.parquet
 done
+same=https://raw.githubusercontent.com/thennal10/narrative-similarity/main  # no licence given: local use only
+fetch $same/automated_annotations/gpt-5/closed_source_models.jsonl data/external/samestories/gpt5_closed.jsonl
+for k in india nigeria; do
+  fetch $same/human_annotations/annotation_$k.json data/external/samestories/annotation_$k.json
+done
 fetch https://raw.githubusercontent.com/jenna-russell/storyscope/main/data/storyscope_features.parquet \
   data/external/storyscope/features.parquet
 fetch https://raw.githubusercontent.com/jenna-russell/storyscope/main/data/stories_dev.parquet \

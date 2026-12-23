@@ -274,3 +274,22 @@ def test_whole_story_report_pairs_human_with_ai():
     rows = [{"pair": p, "who": w, "words": 100, "accepted": a, "claimed": 3} for p in range(5) for w, a in (("human", 2.0), ("ai", 1.0))]
     assert "+1.00 (+1.00 to +1.00), 5 pairs" in build_report(rows, "own")
     assert build_report([{"pair": 0, "who": "ai", "error": "limit"}], "own").startswith("# UNFINISHED")
+
+
+def test_closeness_report_scores_the_judge_and_the_dumb_rules():
+    from storybench.validate.closeness import _item, _light, build_report, request, sameness
+    from storybench.config import load_registry
+    item = _item("retold", 1, "the red key opened the old door", "a crimson latch gave way", "the red key opened the shop {a}", False)
+    assert item["answer"] == "B" and _light(item)["rules"]["words"] == 0.0 and "ref" not in _light(item)
+    rows = [{**_light(_item("retold", k, "one two", "one two", "six", True)), "verdict": "A" if k else "B"} for k in range(4)]
+    rows += [{**_light({"suite": "people", "group": k, "ref": "x", "a": "x", "b": "y", "answer": "A", "other": o}), "verdict": "A"}
+             for k, o in ((1, "A"), (1, "A"), (2, "B"), (2, "B"))]
+    text = build_report(rows, "j")
+    assert "| Same plot over same prose (AI reference) | 0.75" in text
+    assert "| People's choice, where both raters agree | 1.00" in text and "| People's choice, each rater | 0.75" in text
+    assert "agree with each other on 0.50 of the 2" in text
+    assert build_report([{**r, "verdict": None, "error": "limit"} for r in rows], "j").startswith("# UNFINISHED")
+    t = [{"prompt": p, "writers": ["x", "y", None], "verdict": "A"} for p in "pq"]
+    assert [(w, a[0]) for w, a, _ in sameness(t)] == [("human", 0.0), ("y", 1.0)]
+    judge = load_registry()["claude-sonnet-5.5-cli"]
+    assert "opened the shop {a}" in json.dumps(request(judge, item))

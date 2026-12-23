@@ -57,6 +57,8 @@ LitBench pairs are a fixed random order, and some are already used:
 .venv/bin/storybench validate-continuity               # can a separate check find plot holes in one story?
 .venv/bin/storybench validate-convergent               # reader score against StoryScope's label
 .venv/bin/storybench validate-endings                  # reader versions against human-rated endings
+.venv/bin/storybench validate-closeness --dry-run      # which of two stories is closer to a third? (originality)
+.venv/bin/storybench sameness                          # how alike four labs' stories are, from released judgments
 .venv/bin/storybench validate-whole own                # human against AI stories, each writing the whole story
 ```
 
@@ -64,6 +66,17 @@ LitBench pairs are a fixed random order, and some are already used:
 
 `storybench judge-test` scores any story judge, yours or a model's, on 712 questions with known answers and writes a one-page
 card. See [judge-cards/](judge-cards/README.md).
+
+## Other models as judge or reader
+
+Every test takes `--judge` (or `--reader`, `--model`) with an id from `registry/`. Codex models need the Codex CLI signed in:
+
+```bash
+.venv/bin/storybench judge-test run --judge gpt-6.2-sol-codex --dry-run       # counts the calls first
+.venv/bin/storybench judge-test run --judge gpt-6.2-sol-codex --out judge-cards
+.venv/bin/storybench validate-closeness --judge gpt-6.2-sol-codex
+.venv/bin/storybench validate-continuity --model gpt-6.2-sol-codex
+```
 
 ## Human votes
 
