@@ -411,6 +411,24 @@ def validate_polish(judge: str = typer.Option("claude-sonnet-5.5-cli"), editor: 
     typer.echo(asyncio.run(main()))
 
 
+@app.command("validate-humans")
+def validate_humans(reader_root: Path = typer.Argument(help="0_1_datasets_preparation of a clone of grmarco/the-reader-is-the-metric"),
+                    depth_root: Path = typer.Argument(help="clone of PlusLabNLP/psychdepth"),
+                    judge: str = typer.Option("claude-sonnet-5.5-cli"), writer: str = typer.Option("claude-opus-5.5-cli")) -> None:
+    """Does the judge give human writers as many wins against models as people do?"""
+    from storybench.validate import humans
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await humans.run(client, out_dir=DATA / "validation", judge_id=judge, writer_id=writer,
+                                    reader_root=reader_root, depth_root=depth_root)
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
 @app.command("validate-interest")
 def validate_interest(part: str = typer.Argument(help="pull-known | pull-people | payoff-known | payoff-people"),
                       model: str = typer.Option("claude-sonnet-5.5-cli"),
