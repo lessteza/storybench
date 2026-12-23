@@ -23,6 +23,17 @@ its abstract; "secondary" means a search summary or another site.
 | [Construct validity in 445 benchmarks](https://arxiv.org/abs/2511.04703) (NeurIPS 2025) | Eight recommendations; most benchmarks do not show that they measure what they claim | Our opening: publish the instrument's own test results | read in part |
 | [How model builders pick benchmarks](https://arxiv.org/abs/2605.14164) (2026) | 231 benchmarks in 139 releases: 63.2% are used by a single builder | Adoption is rare; needs a clear claim and a cheap run | abstract |
 
+## Interest, reread on 2026-12-23
+
+| Work | What it gives | What it means for us | Basis |
+|---|---|---|---|
+| [100-Endings](https://arxiv.org/abs/2604.09854) (COLM 2026) | At each sentence a model guesses the ending 100 times; tension is how often it is wrong. New Yorker 0.77, amateurs 0.66-0.69, top models 0.63; near the end 0.61 against 0.22 | The closest work to our belief tracking, and it separates professionals from models where a rubric judge ranks them the wrong way round. Its human check has six stories, and it does not test broken ones: "a story can be unpredictable and incoherent". That test is what we can add | read |
+| [Story Expectations](https://arxiv.org/abs/2412.15239) | Imagined continuations relate to reader interest and to votes on 30,000 Wattpad chapters, beyond the chapter itself. Model spread does not match human uncertainty | Interest lies partly in what the reader still expects. Do not read a model's uncertainty as a person's | read in part |
+| [Narrative reversals](https://doi.org/10.1126/sciadv.adl2013) (Science Advances 2024) | More and larger changes of fortune go with better ratings and more downloads | Tested on LitBench in E12 | press reports |
+| [Speed of Stories](https://faculty.wharton.upenn.edu/wp-content/uploads/2016/11/Speed-of-Stories-1.pdf) and [28,606 books](https://arxiv.org/abs/2602.20647) | Pace and spread of meaning go with success; some of the effect in books is length | Tested on LitBench in E12, with length held near | summaries |
+| [Psychological Depth](https://github.com/PlusLabNLP/psychdepth) (EMNLP 2024) | 97 short stories, five readers each, with engagement scores | Second human target. We find two readers correlate only 0.18 on engagement | data read |
+| [Nonlinear storytelling](https://arxiv.org/abs/2610.21468) | Readers and judges prefer the chronological version | More structure is not more interest | abstract |
+
 ## What is still open
 
 1. Judges of creative writing are tested in public, by Judgemark, for consistency and for telling models apart. We found no
