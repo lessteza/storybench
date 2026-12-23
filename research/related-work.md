@@ -34,6 +34,21 @@ its abstract; "secondary" means a search summary or another site.
 | [Psychological Depth](https://github.com/PlusLabNLP/psychdepth) (EMNLP 2024) | 97 short stories, five readers each, with engagement scores | Second human target. We find two readers correlate only 0.18 on engagement | data read |
 | [Nonlinear storytelling](https://arxiv.org/abs/2610.21468) | Readers and judges prefer the chronological version | More structure is not more interest | abstract |
 
+### Cognitive interest: the research line we had skipped
+
+Our measures were built on surprise and postdictability (Kintsch). A second line of work says something else matters more.
+
+| Work | What it found | What it means for us | Basis |
+|---|---|---|---|
+| Frick 1992, [Interestingness](https://doi.org/10.1111/j.2044-8295.1992.tb02427.x) | How unlikely an event is did not predict interest well; how much it changed the reader's beliefs did | Our belief tracking scored unlikeliness. That is the half that does not work | abstract, secondary |
+| Kim 1999, [Causal bridging inference](https://doi.org/10.1348/000712699161260) | Stories that leave a cause implicit are more interesting than explicit ones, but only if readers have time to work it out | What a story leaves for the reader matters. AI stories state their theme in 77% of cases, people's in 52% ([StoryScope](https://arxiv.org/abs/2604.03136)) | abstract, secondary |
+| Campion, Martins and Wilhelm 2009, [Contradictions and predictions](https://doi.org/10.1080/01638530802629125) | Three experiments: interest rises when an outcome contradicts what came before and calls for an explanation, or when readers form a prediction that calls for confirmation. It rises *before* understanding, so it does not rest on postdictability | Measure interest in the middle, not at the end. Also a warning: an unexplained contradiction may interest people for a while, which could be part of why a flawed story still wins | abstract, secondary |
+| Behrooz, Robertson and Jhala 2019, [Story quality as a matter of perception](https://doi.org/10.1609/aiide.v15i1.5217) | A score from word embeddings (M) finds a hint and its later twist in 83% of 108 stories to which people had added both. High-M versions were rated more interesting than low-M ones for two of three stories (2.7 against 2.3; 3.81 against 3.58), and not for the third (2.7 against 2.9). The bank robbery was rated highest whatever its M | The closest earlier work to ours: an automatic measure of interest, tied to a theory and checked with people. Gives us a *planted strength* to set beside planted faults. Topic alone moves ratings, so topic needs its own baseline. Open in the paper: no false-alarm rate on edited stories without a hint, and one story per cell in the ratings | read |
+| Behrooz et al. 2018 (CogSci), Behrooz et al. 2019 (CogSci), Behrooz 2019 ([dissertation](https://escholarship.org/uc/item/3sm8s1zd)) | Cognitive and experiential interest in abstract animations; first embedding study; the full theory | To be read: the site refuses automated downloads | abstracts only |
+| Purdy et al. 2018, [Quantitative measures](https://ojs.aaai.org/index.php/AIIDE/article/view/13021) | Four text measures go with rated quality and enjoyment | Surface and coherence, not interest | read in part |
+| Bae et al. 2021, [Survey on story interestingness](https://doi.org/10.1007/978-3-030-92300-6_45) | Cognitive (goal, novelty, inference, schema violation) and emotional (empathy, external emotion, humour, outcome) | A checklist of what a set of measures leaves out. Ours has nothing on emotion | abstract |
+| [Codified foreshadowing and payoff](https://arxiv.org/abs/2601.07033) (2026) | Models often leave a setup without its payoff | Supports testing hints and payoffs in model stories | abstract |
+
 ## What is still open
 
 1. Judges of creative writing are tested in public, by Judgemark, for consistency and for telling models apart. We found no

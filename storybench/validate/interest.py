@@ -97,6 +97,17 @@ def _ask(model, text: str, max_tokens: int = 500, json_mode: bool = False) -> di
                          json_mode=json_mode)
 
 
+# Schank's "absolute interests" (1979): topics that interest almost anyone. A measure of craft must do better than counting them.
+DANGER = re.compile(r"\b(kill|murder|dead|death|die[sd]?|dying|blood|gun|knife|sword|bomb|war|attack|fight|scream|danger|fear|"
+                    r"terror|horror|monster|demon|corpse|weapon|shot|shoot|stab|wound|torture|prison|escape|enemy|money|power|"
+                    r"sex|naked|kiss|love)(?:s|ed|ing|er|ers|ous)?\b", re.I)
+
+
+def danger(text: str) -> float:
+    """Words about danger, death, sex, money or power, per hundred."""
+    return 100 * len(DANGER.findall(text)) / max(1, len(text.split()))
+
+
 def half(text: str) -> str:
     return chunk(text, 2)[0]
 
@@ -183,8 +194,9 @@ async def run(part: str, model_id: str, client: LLMClient, *, out_dir: Path, n: 
             prompt = p["prompt"].replace("[WP]", "").strip()
             up, down = p["chosen_story"], p["rejected_story"]
             longer = len(half(up).split()) > len(half(down).split())
+            topic = (danger(half(up)) > danger(half(down))) + 0.5 * (danger(half(up)) == danger(half(down)))
             jobs += both("pull", i, lambda f, u=up, d=down, q=prompt: _ask(model, PULL.format(
-                prompt=q, a=half(u if f else d), b=half(d if f else u))), longer=longer)
+                prompt=q, a=half(u if f else d), b=half(d if f else u))), longer=longer, topic=topic)
             jobs += both("judge", i, lambda f, u=up, d=down, q=prompt: judge_request(
                 model, "v2", q, u if f else d, d if f else u))
         await asyncio.gather(*jobs)
@@ -253,8 +265,10 @@ def build_report(part: str, rows: list[dict], model_id: str) -> str:
         judge = group_means((r["group"], r["right"]) for r in ok if r["kind"] == "judge")
         missed = [r for r in ok if r["kind"] == "pull" and judge.get(r["group"], 1) < 0.5]
         longer = {r["group"]: r["longer"] for r in ok if r["kind"] == "pull"}
+        topic = {r["group"]: r["topic"] for r in ok if r["kind"] == "pull"}
         out += [f"- Pull picks the upvoted story: {share('pull')}. Pass: 0.60, above 0.50 and above the longer half.",
                 f"- The longer half: {_f(clustered_ci(longer.items()))}.",
+                f"- The half with more danger, death, sex, money or power: {_f(clustered_ci(topic.items()))}.",
                 f"- The ordinary judge, full stories: {share('judge')}."]
         if missed:
             out += [f"- Pull on the {len({r['group'] for r in missed})} pairs the judge got wrong: {share('pull', missed)}."]
