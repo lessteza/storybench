@@ -44,7 +44,7 @@ Language models now write clean, fluent fiction on demand. What readers complain
 
 A review of 445 benchmarks found the third gap to be common well beyond stories @validity. story-bench sets out to measure *interest* and *novelty*, and to treat the measuring instrument itself as something that has to be proven.
 
-*Where this sits.* Others do parts of this better than we can. Hemingway-bench @hemingway uses professional writers as judges. StoryScope @storyscope describes human and machine stories in far more detail. A study of narrative similarity @samestories shows, with human checks, that models converge on the same stories. Judgemark @judgemark already tests creative-writing judges in public, for how stable they are and how well they separate models. We found no such test built on stories with planted faults, where the right answer is known, and no benchmark that ranks models on whether an ending changes what came before. Those two are our aim.
+*Where this sits.* Others do parts of this better than we can. Hemingway-bench @hemingway uses professional writers as judges. StoryScope @storyscope describes human and machine stories in far more detail. A study of narrative similarity @samestories shows, with human checks, that models converge on the same stories. Judgemark @judgemark already tests creative-writing judges in public, for how stable they are and how well they separate models. We found no such test built on stories with planted faults, where the right answer is known, and that is our aim. We had a second one, ranking models on whether an ending changes what came before. It did not survive its own tests (@reader).
 
 = The idea and the hypotheses
 
@@ -64,7 +64,7 @@ Each model writes stories for a fixed set of prompts, with the same instruction 
 
 #tab((auto, 1fr, auto), caption: [What is measured.], ([Axis], [How], [Role today]),
   [Head-to-head quality], [Judges from different model families compare two stories for the same prompt, in both orders. Results are combined with a Bradley–Terry model @bradley1952.], [Main signal],
-  [Reinterpretation], [A model reads the story in parts, then says how much the ending changes the meaning of earlier parts, quoting a line as proof. A second model checks the claim and the order of events.], [Supporting],
+  [Reinterpretation], [A model reads the story in parts, then says how much the ending changes the meaning of earlier parts, quoting lines as proof. A second model checks each claim and the order of events.], [Diagnostic only],
   [Continuity], [A model looks for contradictions in one story and must quote both passages.], [New, passed its first test],
   [Belief tracking], [The reader writes down predictions with probabilities at each break. Surprise is computed from how likely it thought the actual event was.], [Diagnostic only],
   [Novelty], [Each story is reduced to its central idea by two models. An idea is rare if no other story for that prompt shares it. A _hit_ is rare, not borrowed from a known work, and wins at least half its comparisons.], [Early version],
@@ -106,7 +106,7 @@ All intervals in this paper are 90% intervals. Those marked † were recomputed 
 
 Our prompts resist polish better than the two common methods, which are close to a coin flip. But they still pick the polished cliché about a third of the time. The type of polish matters: with prompt v1 and both judges, plain stories won 0.84 of the time against lush clichés written by Claude Opus 5.5, but only 0.44 against the restrained, concrete ones written by GPT-6.2 Astra. Good prose that does not look like showing off still gets past the judge. One caution: the plain stories include those of the weakest writers, so some of these losses may be deserved.
 
-== Does the simulated reader measure storytelling?
+== Does the simulated reader measure storytelling? <reader>
 
 *Reinterpretation passes the broken-story test, once verified.* When the reader model simply rates its own reading, shuffled stories score as high as real ones. When a second model checks each claim, broken stories fall to near zero and real ones keep most of their score (@ctl).
 
@@ -140,7 +140,7 @@ Two judges that agree can still share the same blind spot. No human has yet comp
 = What we cannot claim yet <limits>
 
 + *Little human evidence on current models.* The one test on model-written stories used models from 2024 and 2025 and gave a thin margin. This is the largest gap. Agreement between judges does not fill it: in one study 25 model judges agreed with each other far more than people did, and only weakly with people's ranking @kyoto.
-+ *One judge family in the new tests.* Everything dated 22 December used Claude models only.
++ *One judge family in the new tests.* Everything since 22 December used Claude models only.
 + *Few prompts.* Six of the 43 prompts carry the model comparison. Results on other kinds of story could differ.
 + *Two model families.* No Google, xAI, Meta or open-weight frontier model has been tested.
 + *Novelty is relative.* Rarity is measured among 12 stories per prompt from two families. It says nothing yet about novelty compared with human writing, and "borrowed" depends on a model recognising the source.
@@ -154,7 +154,6 @@ In order of how much each would teach us:
 
 + *Ask people.* `storybench vote-page` produces a blind page where readers compare two model-written stories, and `storybench human-report` measures how often each judge agrees with them, next to how often readers agree with each other. About 200 pairs with three readers each would test the central assumption directly, and pairs with plot holes would show whether readers mind them.
 + *Test more judges.* The judge tests are now one command (`storybench judge-test`) with 712 questions, open to any judge. So far only Claude Sonnet 5.5 has taken them. Asking people about the same plot-hole pairs would show whether the judge or the test is wrong.
-+ *Settle earned surprise.* Human against model stories where each writer wrote the whole story. If the gap is not there, the measure is dropped.
 + *Measure originality against people and other models* by asking which of two stories is closer to a third, a question already checked with human readers @samestories.
 + *Rank current models* on unpublished prompts, all writing to one length. StoryScope's stories cannot be used for this: their median length runs from about 2,600 to 6,500 words depending on the model.
 + *Add a third judge family*, and repeat the tests in this paper with the GPT judge on prompt v2.

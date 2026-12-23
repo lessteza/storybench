@@ -1,6 +1,6 @@
 # Where story-bench should go (2026-12-22)
 
-Based on the second literature review (`related-work.md`) and experiments E3-E8 (`results-2026-12-22b.md`).
+Based on the second literature review (`related-work.md`) and experiments E3-E10 (`results-2026-12-22b.md`, `results-2026-12-23.md`).
 
 ## The position
 
@@ -8,8 +8,8 @@ Based on the second literature review (`related-work.md`) and experiments E3-E8 
 
 Two things make that different from what exists.
 
-1. **It measures three things a story does, separately.** Does it hold together? Does its ending change what you already
-   read? Would another writer have told it anyway? Readers' preference is reported beside them, not instead of them.
+1. **It measures what a story does in separate parts.** Does it hold together? Would another writer have told it anyway?
+   (A third, whether the ending changes what you already read, failed its tests and was dropped.) Readers' preference is reported beside them, not instead of them.
 2. **It publishes its own failures.** Every measure carries a card: the tests it was given, what it scored, what it gets
    wrong. [Judgemark](https://github.com/EQ-bench/Judgemark-v2) already tests creative-writing judges in public, for
    stability and for telling models apart. Ours adds stories with planted faults, where the right answer is known.
@@ -30,25 +30,28 @@ length baseline, plot holes, broken stories, polished clichés, style swap. Anyo
 their judge. It costs a few hundred calls, needs no story generation, and has a finding people can repeat to each other:
 *leaderboard judges notice the plot hole and vote for it anyway.*
 
-**B. The writer benchmark.** Models ranked on the three measures, each with its card, and with human stories as a row in
+**B. The writer benchmark.** Models ranked on the measures that pass, each with its card, and with human stories as a row in
 the same table. It launches only when each measure passes its card.
 
 Judgemark is the neighbour here. The honest pitch is "Judgemark asks if your judge is steady; this asks if it is right".
 
 A comes first because it is useful without paid models, it is where the evidence is strongest, and it earns the trust B needs.
 
-## The three measures
+## The measures
 
 | Measure | How | Status |
 |---|---|---|
 | **Holds together** | Ask for contradictions, one story at a time, and check that both sides can be quoted | **Ready to use.** Flawed copy scores worse than its twin 0.78 of the time; serious flags on 39% of flawed and 4% of sound stories. Now a pipeline stage: `storybench continuity` |
-| **Earned surprise** | Reader quotes earlier lines whose meaning changed; a second model checks each | **Not ready.** Never fooled by shuffled stories (0 of 30), but does not follow people's ratings of endings (+0.08). It does separate human endings from AI ones (2.07 against 1.12 changed lines), an unplanned finding that needs its own test |
+| ~~Earned surprise~~ | Reader quotes earlier lines whose meaning changed; a second model checks each | **Dropped as a headline on 23 December.** Never fooled by shuffled stories, but does not follow people's ratings (+0.08), and the human lead vanished once each writer wrote the whole story (-0.37, -0.77 to +0.03). Diagnostic only |
 | **Originality** | "Which of these is this story closer to?" against other models and human stories; corrected for what the prompt forces | Our idea clusters stay as a second view. The closeness question was checked with people by its authors (81%) |
 
 ## What to stop
 
 - Belief tracking and suspense or curiosity curves. Ours failed, and published work finds models do not follow suspense as people do.
 - Tuning the judge prompt on LitBench. v2 and the plain question are level on both human sets.
+- Earned surprise as a headline, unless a new idea for measuring it comes along. Two reader versions have failed.
+- The reader's own ratings of coherence and enjoyment as a score: it prefers Claude's stories to upvoted human ones, and we
+  cannot yet say whether people would agree.
 - One overall score. The measures disagree for good reasons.
 - The paid pilot. StoryScope's MIT release has over 51,000 stories by GPT-5.4, Gemini 3 Flash, DeepSeek V3.2, Kimi K2.5
   and Claude Sonnet 4.6, which gives five labs for nothing.
@@ -59,7 +62,7 @@ A comes first because it is useful without paid models, it is where the evidence
 | Step | Where | Cost | Change course if |
 |---|---|---|---|
 | 1. Continuity check on single stories | **done**: 0.78, passed | | |
-| 1b. Earned surprise: human against AI stories, each writing the whole story ([plan](plan-2026-12-22c.md)) | here, built, not run | ~270 calls, then ~240 | the gap goes away: then drop the axis |
+| 1b. Earned surprise: human against AI stories, each writing the whole story | **done**: failed, axis dropped ([results](results-2026-12-23.md)) | | |
 | 2. Originality by the closeness question, on StoryScope stories, with their labels as a check. Their lengths differ a lot by model, so compare excerpts or summaries | here | ~300 calls | it only repeats what the prompt forces |
 | 3. Package the judge test | **built**: [judge-cards/](../judge-cards/README.md), Claude Sonnet done from saved answers. GPT judge: laptop | 712 calls per judge | judges do not differ on it |
 | 4. Writer table from our own runs (one length for all), with prompt v2 and the continuity stage | laptop, where the stories are | 72 calls for continuity, more for judging | rankings flip between judges |

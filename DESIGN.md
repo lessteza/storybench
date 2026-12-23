@@ -77,7 +77,7 @@ At each break the reader records:
 
 After the ending:
 - **Surprise:** the meaning-level distance between predictions and what happened.
-- **Reinterpretation (headline of B):** whether earlier material is coherently recast, with cited lines. It is scored by agreement across readers on one committed reinterpretation, which resists deliberately ambiguous endings.
+- **Reinterpretation (planned as the headline of B; diagnostic only since 2026-12-23, see `research/results-2026-12-23.md`):** whether earlier material is coherently recast, with cited lines. It is scored by agreement across readers on one committed reinterpretation, which resists deliberately ambiguous endings.
 - **Earned surprise** = surprise × reinterpretation (a sub-score).
 - **Payoff rate:** among the reader-flagged promises only.
 - **Subtext:** what the reader infers that the text never states. **Over-explanation flag:** the ending states its meaning outright.
