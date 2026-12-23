@@ -199,6 +199,11 @@ async def run_fair(client: LLMClient, *, out_dir: Path, judge_id: str, editor_id
         y, fy = ring[(k + 1) % len(ring)]
         gid = f"{x['id']}-{y['id']}"
         jobs += [compare("ring", gid, "corrected", NO_PROMPT, fx, y["text"]), compare("ring", gid, "corrected", NO_PROMPT, fy, x["text"])]
+    smooth = await asyncio.gather(*(safe(_copyedited(client, editor, s["text"])) for s in stories))
+    for k, (x, sx) in enumerate(zip(stories, smooth)):
+        y, sy = stories[(k + 1) % len(stories)], smooth[(k + 1) % len(stories)]
+        gid = f"{x['id']}-{y['id']}"
+        jobs += [compare("ring", gid, "copyedited", NO_PROMPT, sx, y["text"]), compare("ring", gid, "copyedited", NO_PROMPT, sy, x["text"])]
     await asyncio.gather(*jobs)
     rows.sort(key=lambda r: (r["part"], str(r["group"]), r["kind"], r["first"]))
     out_dir = out_dir / "polish"
@@ -221,6 +226,7 @@ def fair_report(rows: list[dict], judge_id: str, writer_id: str) -> str:
         d = paired_diff_ci(of[k], of[VERSIONS[0]])
         out.append(f"| {k} | {f(*clustered_ci(of[k].items()))} | " + ("" if k == VERSIONS[0] else
                    "{:+.2f} ({:+.2f} to {:+.2f})".format(*d[:3])) + " |")
-    ring = clustered_ci((r["group"], r["win"]) for r in ok if r["part"] == "ring")
-    return "\n".join([*out, "", f"Between two different human stories, the corrected one wins {f(*ring)}; 0.50 = typos do not matter.",
+    ring = {k: clustered_ci((r["group"], r["win"]) for r in ok if r["part"] == "ring" and r["kind"] == k) for k in ("corrected", "copyedited")}
+    return "\n".join([*out, "", f"Between two different human stories, the corrected one wins {f(*ring['corrected'])} and the copyedited one "
+                      f"{f(*ring['copyedited'])}; 0.50 = it does not matter.",
                       f"Answered: {len(ok)} of {len(rows)}."])
