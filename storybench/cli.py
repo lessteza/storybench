@@ -366,6 +366,26 @@ def validate_closeness(judge: str = typer.Option("claude-sonnet-5.5-cli"),
     typer.echo(asyncio.run(main()))
 
 
+@app.command("validate-planted")
+def validate_planted(part: str = typer.Argument(help="write | judge | guess"),
+                     exp: str = typer.Argument("threat", help="threat | hint | uncertainty"),
+                     judge: str = typer.Option("claude-sonnet-5.5-cli"),
+                     writer: str = typer.Option("claude-opus-5.5-cli")) -> None:
+    """Planted strengths: do the parts of a story work together?"""
+    from storybench.validate import planted
+    if part not in ("write", "judge", "guess") or exp not in planted.PLAN or (part == "guess" and exp != "hint"):
+        raise typer.BadParameter("write | judge with threat | hint | uncertainty; guess with hint")
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await planted.run(part, exp, client, out_dir=DATA / "validation", judge_id=judge, writer_id=writer, progress=typer.echo)
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
 @app.command("validate-grid")
 def validate_grid(part: str = typer.Argument(help="screen | edit | judge | across | people"),
                   factors: str = typer.Option("goal,inner,humor,threat"),
@@ -559,14 +579,18 @@ def vote_page(manifest: Path, n: int = typer.Option(30, help="pairs per rater"),
 
 @app.command("vote-humans")
 def vote_humans(n: int = typer.Option(10, help="pairs, shortest first"), writer: str = typer.Option("claude-opus-5.5-cli"),
-                editor: str = typer.Option("claude-opus-5.5-cli")) -> None:
+                editor: str = typer.Option("claude-opus-5.5-cli"),
+                personal: bool = typer.Option(False, help="other pairs, and also ask how close each story is to the reader")) -> None:
     """Write a blind page: a human story against a current model's story for the same prompt."""
     from storybench.validate import humanvotes
 
     async def main():
         client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
         try:
-            return humanvotes.build_page(await humanvotes.load(client, writer, editor), n)
+            pairs = await humanvotes.load(client, writer, editor)
+            if personal:  # the pairs after the ten of the first page
+                return humanvotes.build_page(pairs, n, d=humanvotes.PERSONAL_FOLDER, skip=10, questions=humanvotes.PERSONAL, name="personal")
+            return humanvotes.build_page(pairs, n)
         finally:
             await client.aclose()
 
@@ -575,10 +599,10 @@ def vote_humans(n: int = typer.Option(10, help="pairs, shortest first"), writer:
 
 
 @app.command("vote-humans-report")
-def vote_humans_report(votes: list[Path]) -> None:
+def vote_humans_report(votes: list[Path], personal: bool = typer.Option(False)) -> None:
     """Do readers prefer the human stories the judge turned down?"""
     from storybench.validate import humanvotes
-    typer.echo(humanvotes.report(votes))
+    typer.echo((humanvotes.personal_report if personal else humanvotes.report)(votes))
 
 
 @app.command("vote-holes")
