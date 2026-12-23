@@ -557,6 +557,30 @@ def vote_page(manifest: Path, n: int = typer.Option(30, help="pairs per rater"),
     typer.echo(f"wrote {path} ({k} pairs). Send that file; keep vote_key.json to yourself.")
 
 
+@app.command("vote-humans")
+def vote_humans(n: int = typer.Option(10, help="pairs, shortest first"), writer: str = typer.Option("claude-opus-5.5-cli"),
+                editor: str = typer.Option("claude-opus-5.5-cli")) -> None:
+    """Write a blind page: a human story against a current model's story for the same prompt."""
+    from storybench.validate import humanvotes
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return humanvotes.build_page(await humanvotes.load(client, writer, editor), n)
+        finally:
+            await client.aclose()
+
+    path, k = asyncio.run(main())
+    typer.echo(f"wrote {path} ({k} pairs). Send that file; keep vote_key.json to yourself.")
+
+
+@app.command("vote-humans-report")
+def vote_humans_report(votes: list[Path]) -> None:
+    """Do readers prefer the human stories the judge turned down?"""
+    from storybench.validate import humanvotes
+    typer.echo(humanvotes.report(votes))
+
+
 @app.command("vote-holes")
 def vote_holes(n: int = typer.Option(12, help="pairs, shortest first"), seed: int = typer.Option(0)) -> None:
     """Write a blind page asking people which of two near-identical tales is better; one has a plot hole."""

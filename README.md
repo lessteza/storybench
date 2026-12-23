@@ -91,6 +91,8 @@ The three story scores on the December stories, judged by both families (needs t
 ## Human votes
 
 ```bash
+.venv/bin/storybench vote-humans                                 # human or model story? data/votes/human-model/vote.html
+.venv/bin/storybench vote-humans-report votes-*.json
 .venv/bin/storybench vote-holes                                  # do readers mind plot holes? data/votes/plotholes/vote.html
 .venv/bin/storybench vote-holes-report votes-*.json
 .venv/bin/storybench vote-page runs/cross-test.yaml --n 30      # data/runs/cross-test/vote.html, send it to readers
