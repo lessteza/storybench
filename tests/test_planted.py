@@ -38,3 +38,10 @@ def test_length_check():
     good = {k: "w " * 30 for k in p.KEYS["hint"]}
     assert not p.problems("hint", good)
     assert p.problems("hint", {**good, "twist": "too short"})
+
+
+def test_payoff_answers():
+    assert p.payoff_right("... WINNER: A", True) == 1 and p.payoff_right("**WINNER: B**", True) == 0
+    assert p.payoff_right("WINNER: NEITHER", False) == 0.5
+    assert p.payoff_right("ERROR x WINNER: A", True) is None and p.payoff_right("no idea", True) is None
+    assert len(p.NEW_SETTINGS) == 16 and not set(p.NEW_SETTINGS) & set(p.SETTINGS)

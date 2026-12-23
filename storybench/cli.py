@@ -367,18 +367,20 @@ def validate_closeness(judge: str = typer.Option("claude-sonnet-5.5-cli"),
 
 
 @app.command("validate-planted")
-def validate_planted(part: str = typer.Argument(help="write | judge | guess"),
-                     exp: str = typer.Argument("threat", help="threat | hint | uncertainty"),
+def validate_planted(part: str = typer.Argument(help="write | judge | guess | people"),
+                     exp: str = typer.Argument("threat", help="threat | hint | payoff | uncertainty"),
                      judge: str = typer.Option("claude-sonnet-5.5-cli"),
                      writer: str = typer.Option("claude-opus-5.5-cli")) -> None:
     """Planted strengths: do the parts of a story work together?"""
     from storybench.validate import planted
-    if part not in ("write", "judge", "guess") or exp not in planted.PLAN or (part == "guess" and exp != "hint"):
-        raise typer.BadParameter("write | judge with threat | hint | uncertainty; guess with hint")
+    if part not in ("write", "judge", "guess", "people") or exp not in planted.PLAN or {"guess": "hint", "people": "payoff"}.get(part, exp) != exp:
+        raise typer.BadParameter("write | judge with threat | hint | payoff | uncertainty; guess with hint; people with payoff")
 
     async def main():
         client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
         try:
+            if part == "people":
+                return await planted.people(client, out_dir=DATA / "validation", judge_id=judge)
             return await planted.run(part, exp, client, out_dir=DATA / "validation", judge_id=judge, writer_id=writer, progress=typer.echo)
         finally:
             await client.aclose()

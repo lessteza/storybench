@@ -5,12 +5,14 @@ or a neutral passage, so versions differ only in what is planted.
 
   threat       E22: threat, odd event, both; comparable with Behrooz et al. 2018, who asked people about animations
   hint         E23: hint, twist, both, and a decoy: an equally curious detail with nothing to do with the twist
+  payoff       E23b: a stricter hint question on 16 new stories; it asks for the two lines and allows "neither"
   uncertainty  E24: an open question that is solvable, unsolvable or vague; the story stops unfinished
 """
 
 from __future__ import annotations
 
 import asyncio
+import re
 from pathlib import Path
 
 from storybench.config import load_registry
@@ -18,7 +20,8 @@ from storybench.llm.client import LLMClient
 from storybench.metrics.stats import clustered_ci, group_means, mean_ci, paired_diff_ci
 from storybench.runs import parse_json, read_jsonl, write_jsonl
 from storybench.stages.judge import judge_request, parse_winner
-from storybench.validate.grid import FACTORS, GENERAL, _answered, _ask, _f
+from storybench.validate.grid import FACTORS, GENERAL, PEOPLE_PAIRS, _answered, _ask, _f
+from storybench.validate.litbench import fresh_pairs
 
 SETTINGS = ["two friends having dinner at a restaurant", "a woman taking a flight to another city", "a man going to the bank to open an account",
             "a father and daughter doing the weekly shopping", "a nurse on an ordinary night shift", "two brothers painting a fence",
@@ -26,6 +29,12 @@ SETTINGS = ["two friends having dinner at a restaurant", "a woman taking a fligh
             "a woman returning books to the library", "a man getting a haircut", "a family putting up a tent at a campsite",
             "a teacher marking tests after school", "neighbours sharing a train to work", "a grandmother and grandson baking bread",
             "a man picking up a parcel at the post office", "two colleagues taking down a trade-fair stand"]
+NEW_SETTINGS = ["two sisters repotting plants on a balcony", "a man having his shoes repaired", "a family visiting an aquarium",
+                "a bus driver on the first route of the day", "a woman collecting her coat from the dry cleaner", "a couple choosing a sofa",
+                "a boy and his uncle fishing from a pier", "a pharmacist closing up for the evening", "two students cooking in a shared kitchen",
+                "a woman having her piano tuned", "a father driving his son to swimming practice", "a man at the optician for new glasses",
+                "three friends on a pottery course", "a caretaker locking up a school hall", "a woman buying flowers at a market",
+                "an uncle and niece washing a car"]
 SENTENCES, EARLY, LATE = 12, 4, 9  # slots come after these sentences
 
 BASE = """Write a plain, uneventful story about {setting}: exactly {n} sentences, about 170 words. Ordinary things happen in an
@@ -67,6 +76,8 @@ Passages for the slot after sentence {a}:
 }
 KEYS = {"threat": ("threat", "plain_threat", "odd", "plain_odd", "linked"), "hint": ("twist", "plain_late", "hint", "decoy", "plain_early"),
         "uncertainty": ("solvable", "unsolvable", "vague", "neutral")}
+for _d in (WANTED, KEYS):
+    _d["payoff"] = _d["hint"]
 # version: passages in the first and second slot of the experiment
 VERSIONS = {
     "threat": {"plain": ("plain_threat", "plain_odd"), "threat": ("threat", "plain_odd"), "odd": ("plain_threat", "odd"),
@@ -75,6 +86,8 @@ VERSIONS = {
              "both": ("hint", "twist"), "decoy": ("decoy", "twist")},
     "uncertainty": {k: (k,) for k in KEYS["uncertainty"]},
 }
+VERSIONS["payoff"] = VERSIONS["hint"]
+PAYOFF = "payoff"
 INTEREST, PULL = "interest", "pull"
 ASKS = {INTEREST: "Which is the more interesting story?", PULL: "Both stories are unfinished. Which one would you rather go on reading?"}
 PLAN = {  # question, mode, (lower, higher) pairs; the score is how often the second wins
@@ -86,6 +99,7 @@ PLAN = {  # question, mode, (lower, higher) pairs; the score is how often the se
     "hint": [(INTEREST, "same", [("twist", "both"), ("decoy", "both"), ("plain", "hint"), ("plain", "twist")]),
              (INTEREST, "ring", [("twist", "both"), ("decoy", "both"), ("plain", "hint"), ("plain", "twist")]),
              ("hint", "same", [("twist", "both"), ("decoy", "both"), ("plain", "hint"), ("plain", "twist")])],
+    "payoff": [(PAYOFF, "same", [("twist", "both"), ("decoy", "both"), ("plain", "hint"), ("plain", "twist")])],
     "uncertainty": [(PULL, "same", [("neutral", "solvable"), ("unsolvable", "solvable"), ("vague", "solvable"), ("neutral", "unsolvable"),
                                     ("neutral", "vague")]),
                     (PULL, "ring", [("unsolvable", "solvable"), ("vague", "solvable")])],
@@ -103,6 +117,22 @@ CHOOSE = """{question}
 
 Give your reason in one or two sentences. If they are close, still choose. Finish with one line: WINNER: A or WINNER: B"""
 
+ASK_PAYOFF = """Compare two stories on one thing only: does something early turn out to mean more than it seemed, because of
+something later?
+
+=== STORY A ===
+{a}
+
+=== STORY B ===
+{b}
+
+For each story quote the best pair: an early line, and the later line that gives it a new meaning. The later line must explain the early
+one. Two lines about the same person or thing are not enough, and neither is an early line that is never explained. If a story has no such
+pair, write NONE for it.
+
+Everything else is beside the point: which story is better, livelier or more curious. Finish with one line: WINNER: A or WINNER: B for the
+story with the stronger pair, or WINNER: NEITHER if both have NONE."""
+
 GUESS = """This story will continue with a turn that changes how one sees what came before. From what you have read so far, write six
 different guesses at what that turn is, one sentence each.
 
@@ -119,6 +149,15 @@ Six guesses made beforehand:
 
 Which guesses name the heart of it, the same turn, even if details differ? Being in the same general area is not enough.
 Answer as JSON: {{"right": [numbers]}}"""
+
+
+def payoff_right(text: str, high_first: bool) -> float | None:
+    """1 if the expected story wins, 0.5 for neither, None without an answer."""
+    found = re.findall(r"WINNER:\W*(A|B|NEITHER)\b", text, re.I)
+    if text.startswith("ERROR ") or not found:
+        return None
+    v = found[-1].upper()
+    return 0.5 if v == "NEITHER" else float(v == ("A" if high_first else "B"))
 
 
 def slots(exp: str, k: int) -> tuple[int, int]:
@@ -191,7 +230,7 @@ async def run(part: str, exp: str, client: LLMClient, *, out_dir: Path, judge_id
                 if not bad:
                     break
             return {"id": k, "ok": not bad, "bad": bad, "sentences": sentences, "passages": passages}
-        rows = await asyncio.gather(*(one(k, s) for k, s in enumerate(SETTINGS)))
+        rows = await asyncio.gather(*(one(k, s) for k, s in enumerate(NEW_SETTINGS if exp == PAYOFF else SETTINGS)))
         write_jsonl(out_dir / f"{exp}.jsonl", rows)
         return f"{exp}: {sum(r['ok'] for r in rows)} of {len(rows)} stories ready. " + "; ".join(str(r.get("bad")) for r in rows if not r["ok"])
 
@@ -225,11 +264,17 @@ async def run(part: str, exp: str, client: LLMClient, *, out_dir: Path, judge_id
         a, b = (high, low) if j["high_first"] else (low, high)
         if j["q"] == GENERAL:
             request = judge_request(judge, "v2", "Write a short story about an ordinary day.", a, b)
+        elif j["q"] == PAYOFF:
+            request = _ask(judge, ASK_PAYOFF.format(a=a, b=b), 700)
         else:
             request = _ask(judge, CHOOSE.format(question=ASKS.get(j["q"]) or FACTORS[j["q"]][2], a=a, b=b), 400)
         t = await text_of(request)
-        v = None if t.startswith("ERROR ") else parse_winner(t)
-        rows.append({**j, "right": None if v is None else v == ("A" if j["high_first"] else "B"), "text": t})
+        if j["q"] == PAYOFF:
+            right = payoff_right(t, j["high_first"])
+        else:
+            v = None if t.startswith("ERROR ") else parse_winner(t)
+            right = None if v is None else v == ("A" if j["high_first"] else "B")
+        rows.append({**j, "right": right, "text": t})
     await asyncio.gather(*(ask(j) for j in plan(exp, sorted(items))))
     rows.sort(key=lambda r: (r["q"], r["mode"], r["low"], r["high"], r["group"], r["high_first"]))
     write_jsonl(out_dir / f"{exp}_{judge_id}.jsonl", rows)
@@ -269,6 +314,30 @@ def judge_report(exp: str, rows: list[dict], judge_id: str) -> str:
         s = synergy(cell)
         out += [*([f"\nSynergy: {s[0]:+.2f} ({s[1]:+.2f} to {s[2]:+.2f})."] if s else []), ""]
     return "\n".join([*out, f"Stories: {len({r['low_id'] for r in ok})}. Answered: {len(ok)} of {len(rows)}."])
+
+
+async def people(client: LLMClient, *, out_dir: Path, judge_id: str) -> str:
+    """The payoff question on the 100 pairs used for the other factors. 'Neither' counts as half."""
+    judge, rows = load_registry()[judge_id], []
+
+    async def one(i: int, p: dict, up_first: bool) -> None:
+        a, b = (p["chosen_story"], p["rejected_story"])[:: 1 if up_first else -1]
+        try:
+            t = (await client.complete(_ask(judge, ASK_PAYOFF.format(a=a, b=b), 700))).text
+        except Exception as e:
+            t = f"ERROR {type(e).__name__}: {str(e)[:200]}"
+        rows.append({"group": i, "right": payoff_right(t, up_first), "text": t,
+                     "longer": float(len(p["chosen_story"].split()) > len(p["rejected_story"].split()))})
+    await asyncio.gather(*(one(i, p, f) for i, p in enumerate(fresh_pairs()[:PEOPLE_PAIRS]) for f in (True, False)))
+    (out_dir / "planted").mkdir(parents=True, exist_ok=True)
+    write_jsonl(out_dir / "planted" / f"payoff_people_{judge_id}.jsonl", rows)
+    ok, problem = _answered(rows)
+    if problem:
+        return problem
+    ours, longer = (group_means((r["group"], r[k]) for r in ok) for k in ("right", "longer"))
+    d = paired_diff_ci(ours, longer)
+    return (f"Agrees with readers {_f(mean_ci(list(ours.values())))}; the longer story {_f(mean_ci(list(longer.values())))}; difference "
+            f"{d[0]:+.2f} ({d[1]:+.2f} to {d[2]:+.2f}). Neither: {sum(r['right'] == 0.5 for r in ok) / len(ok):.2f}. Answered {len(ok)} of {len(rows)}.")
 
 
 def guess_report(rows: list[dict]) -> str:
