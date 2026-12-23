@@ -28,6 +28,8 @@ class StandIn:
         elif "WHAT TO WEAKEN" in p:
             f = next(f for f, v in grid.FACTORS.items() if f"WHAT TO WEAKEN: {v[0]}." in p)
             out = json.dumps({"edits": [{"old": MARK[f], "new": "This line carries nothing."}]})
+        elif p.startswith("Copyedit"):
+            out = p.split("story only.\n\n")[1]
         elif "Reword some passages" in p:
             i = re.search(r"Story (\d+) begins here\.", p)[0]
             out = json.dumps({"edits": [{"old": i, "new": i.replace("begins", "starts")}]})
@@ -40,11 +42,11 @@ class StandIn:
         return Completion(out, "stop", None, None, {}, False, {})
 
 
-def play(kind, tmp_path):
+def play(kind, tmp_path, pool="pilot"):
     out = ""
     for part in grid.PARTS:
         out += asyncio.run(grid.run(part, StandIn(kind), out_dir=tmp_path, judge_id="claude-sonnet-5.5-cli",
-                                    editor_id="claude-opus-5.5-cli", n=6, progress=lambda *_: None)) + "\n"
+                                    editor_id="claude-opus-5.5-cli", n=6, pool=pool, progress=lambda *_: None)) + "\n"
     return out
 
 
@@ -66,6 +68,12 @@ def test_a_measure_that_only_sees_good_or_bad_fails(tmp_path):
     out = play("halo", tmp_path)
     assert "**1.00" in out
     assert "| yes |" not in out
+
+
+def test_the_second_pool_works_from_a_copyedited_text(tmp_path, monkeypatch):
+    monkeypatch.setitem(grid.POOLS, "main", (10, 30))
+    out = play("perfect", tmp_path, "main")
+    assert "The human text over its copyedited version" in out and "6 of 6" in out
 
 
 def test_edits_must_match_exactly_once():

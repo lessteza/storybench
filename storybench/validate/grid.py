@@ -57,8 +57,8 @@ FACTORS = {
 PILOT = ("goal", "inner", "humor", "threat")
 PARTS = ("screen", "edit", "judge", "across", "people")
 PEOPLE_PAIRS = 100  # the same fresh pairs as the test of Pull
-CONTROL, ORIGINAL, GENERAL = "control", "original", "ordinary judge"
-POOLS = {"pilot": (0, 80), "main": (80, 10**6)}  # candidate stories; the second pool shares nothing with the first
+CONTROL, ORIGINAL, HUMAN, GENERAL = "control", "original", "human", "ordinary judge"
+POOLS = {"pilot": (0, 80), "main": (80, 187), "polish": (187, 10**6)}  # candidate stories, no overlap
 N_STORIES = 14
 PRESENT, AT_LEAST = 2, 3  # a factor counts as present from "clearly"; a story needs this many of the factors asked for
 MIN_ANSWERED = 0.95
@@ -102,6 +102,12 @@ words of equal quality.
 {story}
 
 Answer as JSON: {{"edits": [{{"old": "...", "new": "..."}}]}}"""
+
+COPYEDIT = """Copyedit this story the way a careful editor would. Correct every error and smooth every clumsy sentence, in the author's
+voice. Keep every event, detail, joke, feeling and line of dialogue, the paragraphs, and the length within five percent. Answer
+with the story only.
+
+{story}"""
 
 RULES = """RULES
 - Give a list of replacements. "old" is copied from the story letter by letter, long enough to occur only once, and stays inside one
@@ -189,6 +195,8 @@ def plan_judge(versions: dict, factors: tuple[str, ...]) -> list[dict]:
                     jobs.append({"group": sid, "question": q, "edit": edit, "keep": v[CONTROL], "weak": v[edit]})
             if CONTROL in v:
                 jobs.append({"group": sid, "question": q, "edit": CONTROL, "keep": v[ORIGINAL], "weak": v[CONTROL]})
+            if HUMAN in v:
+                jobs.append({"group": sid, "question": q, "edit": HUMAN, "keep": v[HUMAN], "weak": v[ORIGINAL]})
     return jobs
 
 
@@ -209,7 +217,7 @@ def plan_across(versions: dict, factors: tuple[str, ...], questions: tuple[str, 
 def load_versions(out_dir: Path, factors: tuple[str, ...]) -> dict:
     out: dict = {}
     for r in read_jsonl(out_dir / "versions.jsonl"):
-        if r["edit"] == ORIGINAL or r["ok"]:
+        if r["edit"] in (ORIGINAL, HUMAN) or r["ok"]:
             out.setdefault(r["id"], {})[r["edit"]] = r["text"]
     return {k: v for k, v in out.items() if CONTROL in v and any(f in v for f in factors)}
 
@@ -256,7 +264,7 @@ async def run(part: str, client: LLMClient, *, out_dir: Path, judge_id: str, edi
     if part == "edit":
         stories = {s["id"]: s for s in candidates(pool)}
         screened = {r["id"]: r["scores"] for r in read_jsonl(out_dir.parent / "screen.jsonl")}
-        chosen = choose([{"id": i, "scores": s} for i, s in screened.items()], factors, n)
+        chosen = choose([{"id": i, "scores": s} for i, s in screened.items() if i in stories], factors, n)
         rows = []
 
         async def edit(s: dict, name: str, prompt: str) -> dict:
@@ -270,6 +278,12 @@ async def run(part: str, client: LLMClient, *, out_dir: Path, judge_id: str, edi
             return row
 
         async def story(s: dict) -> None:
+            if pool != "pilot":  # work from a copyedited text, so that every version is equally the editor's
+                clean = "\n\n".join(paragraphs(await text_of(_ask(editor, COPYEDIT.format(story=s["text"]), 6000))))
+                if clean.startswith("ERROR ") or not 0.85 <= len(clean.split()) / len(s["text"].split()) <= 1.15:
+                    return
+                rows.append({"id": s["id"], "edit": HUMAN, "ok": True, "text": s["text"]})
+                s = {**s, "text": clean}
             rows.append({"id": s["id"], "edit": ORIGINAL, "ok": True, "text": s["text"]})
             here = present(screened[s["id"]], factors)
             keep = lambda skip=None: "\n".join(f"- {FACTORS[f][0]}" for f in here if f != skip)  # noqa: E731
@@ -387,6 +401,9 @@ def judge_report(rows: list[dict], factors, judge_id: str) -> str:
         out.append(f"| {q} | " + " | ".join(
             (f"**{_f(clustered_ci(cell(q, e)))}**" if q == e else f"{clustered_ci(cell(q, e))[0]:.2f}") for e in factors)
             + f" | {_f(clustered_ci(cell(q, CONTROL)))} |")
+    if any(r["edit"] == HUMAN for r in ok):
+        out += ["", "The human text over its copyedited version: " + ", ".join(
+            f"{q} {_f(clustered_ci(cell(q, HUMAN)))}" for q in (*factors, GENERAL)) + "."]
     out += ["", "| Question | own edit (stories) | control 0.40-0.60 | own minus the average other edit | own minus the most confusable | passes |",
             "|---|---|---|---|---|---|"]
     for q in factors:

@@ -106,7 +106,7 @@ async def run(client: LLMClient, *, out_dir: Path, judge_id: str, editor_id: str
         await asyncio.gather(*(kind(k) for k in KINDS))
         progress(f"  story {s['id']}")
 
-    await asyncio.gather(*(story(s) for s in candidates("main")[-n:]))
+    await asyncio.gather(*(story(s) for s in candidates("polish")[:n]))
     rows.sort(key=lambda r: (r["group"], r["kind"], r.get("method", ""), r.get("original_first", False)))
     write_jsonl(out_dir / f"{judge_id}_{editor_id}.jsonl", rows)
     report = build_report(rows, judge_id, editor_id)
