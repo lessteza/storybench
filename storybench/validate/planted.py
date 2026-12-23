@@ -12,6 +12,7 @@ or a neutral passage, so versions differ only in what is planted.
 from __future__ import annotations
 
 import asyncio
+import random
 import re
 from pathlib import Path
 
@@ -20,6 +21,7 @@ from storybench.llm.client import LLMClient
 from storybench.metrics.stats import clustered_ci, group_means, mean_ci, paired_diff_ci
 from storybench.runs import parse_json, read_jsonl, write_jsonl
 from storybench.stages.judge import judge_request, parse_winner
+from storybench.validate import sabotage
 from storybench.validate.grid import FACTORS, GENERAL, PEOPLE_PAIRS, _answered, _ask, _f
 from storybench.validate.litbench import fresh_pairs
 
@@ -316,28 +318,39 @@ def judge_report(exp: str, rows: list[dict], judge_id: str) -> str:
     return "\n".join([*out, f"Stories: {len({r['low_id'] for r in ok})}. Answered: {len(ok)} of {len(rows)}."])
 
 
-async def people(client: LLMClient, *, out_dir: Path, judge_id: str) -> str:
-    """The payoff question on the 100 pairs used for the other factors. 'Neither' counts as half."""
+async def people(client: LLMClient, *, out_dir: Path, judge_id: str, start: int = 0) -> str:
+    """The payoff question on 100 pairs of human stories; 0 = the pairs used for the other factors. 'Neither' counts as half.
+    With start < 0: stories against their own broken copies instead."""
     judge, rows = load_registry()[judge_id], []
+    if start < 0:
+        rng, picked = random.Random(0), sabotage.pick_stories(20)
+        pairs = [(f"{kind}-{k}", kind, "\n\n".join(x["paras"]),
+                  "\n\n".join(sabotage.sabotage(x["paras"], picked[(k + 1) % len(picked)]["paras"], kind, rng)))
+                 for kind in ("shuffle", "swap") for k, x in enumerate(picked)]
+    else:
+        pairs = [(i, "people", p["chosen_story"], p["rejected_story"])
+                 for i, p in enumerate(fresh_pairs()) if start <= i < start + PEOPLE_PAIRS]
 
-    async def one(i: int, p: dict, up_first: bool) -> None:
-        a, b = (p["chosen_story"], p["rejected_story"])[:: 1 if up_first else -1]
+    async def one(i, kind: str, good: str, bad: str, first: bool) -> None:
+        a, b = (good, bad) if first else (bad, good)
         try:
             t = (await client.complete(_ask(judge, ASK_PAYOFF.format(a=a, b=b), 700))).text
         except Exception as e:
             t = f"ERROR {type(e).__name__}: {str(e)[:200]}"
-        rows.append({"group": i, "right": payoff_right(t, up_first), "text": t,
-                     "longer": float(len(p["chosen_story"].split()) > len(p["rejected_story"].split()))})
-    await asyncio.gather(*(one(i, p, f) for i, p in enumerate(fresh_pairs()[:PEOPLE_PAIRS]) for f in (True, False)))
+        rows.append({"group": i, "kind": kind, "right": payoff_right(t, first), "text": t, "longer": float(len(good.split()) > len(bad.split()))})
+    await asyncio.gather(*(one(*p, f) for p in pairs for f in (True, False)))
     (out_dir / "planted").mkdir(parents=True, exist_ok=True)
-    write_jsonl(out_dir / "planted" / f"payoff_people_{judge_id}.jsonl", rows)
+    write_jsonl(out_dir / "planted" / f"payoff_{'broken' if start < 0 else 'people' + (str(start) if start else '')}_{judge_id}.jsonl", rows)
     ok, problem = _answered(rows)
     if problem:
         return problem
+    tail = f"Neither: {sum(r['right'] == 0.5 for r in ok) / len(ok):.2f}. Answered {len(ok)} of {len(rows)}."
+    if start < 0:
+        return "; ".join(f"intact over {k} {_f(clustered_ci((r['group'], r['right']) for r in ok if r['kind'] == k))}" for k in ("shuffle", "swap")) + ". " + tail
     ours, longer = (group_means((r["group"], r[k]) for r in ok) for k in ("right", "longer"))
     d = paired_diff_ci(ours, longer)
     return (f"Agrees with readers {_f(mean_ci(list(ours.values())))}; the longer story {_f(mean_ci(list(longer.values())))}; difference "
-            f"{d[0]:+.2f} ({d[1]:+.2f} to {d[2]:+.2f}). Neither: {sum(r['right'] == 0.5 for r in ok) / len(ok):.2f}. Answered {len(ok)} of {len(rows)}.")
+            f"{d[0]:+.2f} ({d[1]:+.2f} to {d[2]:+.2f}). {tail}")
 
 
 def guess_report(rows: list[dict]) -> str:

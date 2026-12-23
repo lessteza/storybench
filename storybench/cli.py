@@ -370,7 +370,8 @@ def validate_closeness(judge: str = typer.Option("claude-sonnet-5.5-cli"),
 def validate_planted(part: str = typer.Argument(help="write | judge | guess | people"),
                      exp: str = typer.Argument("threat", help="threat | hint | payoff | uncertainty"),
                      judge: str = typer.Option("claude-sonnet-5.5-cli"),
-                     writer: str = typer.Option("claude-opus-5.5-cli")) -> None:
+                     writer: str = typer.Option("claude-opus-5.5-cli"),
+                     start: int = typer.Option(0, help="people: first pair; -1 = broken copies instead")) -> None:
     """Planted strengths: do the parts of a story work together?"""
     from storybench.validate import planted
     if part not in ("write", "judge", "guess", "people") or exp not in planted.PLAN or {"guess": "hint", "people": "payoff"}.get(part, exp) != exp:
@@ -380,7 +381,7 @@ def validate_planted(part: str = typer.Argument(help="write | judge | guess | pe
         client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
         try:
             if part == "people":
-                return await planted.people(client, out_dir=DATA / "validation", judge_id=judge)
+                return await planted.people(client, out_dir=DATA / "validation", judge_id=judge, start=start)
             return await planted.run(part, exp, client, out_dir=DATA / "validation", judge_id=judge, writer_id=writer, progress=typer.echo)
         finally:
             await client.aclose()
