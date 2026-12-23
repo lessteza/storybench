@@ -120,6 +120,13 @@ def continuity(manifest: Path) -> None:
 
 
 @app.command()
+def originality(manifest: Path) -> None:
+    """Which writers tell stories the others do not? (needs at least three writers)"""
+    from storybench.stages.originality import run_originality
+    _run_stage(manifest, run_originality)
+
+
+@app.command()
 def novelty(manifest: Path) -> None:
     """Novelty v0: abstracts, fidelity check, idea clusters, hit rate."""
     from storybench.stages.novelty import run_novelty

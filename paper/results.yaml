@@ -1,6 +1,6 @@
 # Every number the paper prints from data. Intervals are 90%: [mean, low, high].
 # Sources: research/results-*.md for 2026-12-05/06 runs; fresh_litbench and sabotage are from 2026-12-22.
-version: version 3, 23 December 2026
+version: version 4, 23 December 2026
 
 style_swap:
   same_winner: 0.95
@@ -95,3 +95,17 @@ whole:  # research/results-2026-12-23.md; 30 pairs, accepted lines per story; co
   gap: [-0.37, -0.77, 0.03]
   coherence: [4.07, 3.20]
   engagement: [3.90, 3.17]
+
+closeness:  # research/results-2026-12-23.md, E11; Claude Sonnet 5.5; [judge, shared-words rule]
+  people: [[0.80, 0.70, 0.90], [0.71, 0.57, 0.83]]
+  same_prose: [[1.00, 1.00, 1.00], [0.86, 0.78, 0.94]]
+  same_author: [[1.00, 1.00, 1.00], [0.89, 0.81, 0.97]]
+  broken: [[0.98, 0.93, 1.00], [0.50, 0.50, 0.50]]
+  gpt5: [[0.81, 0.74, 0.88], [0.67, 0.59, 0.73]]
+  lead: [0.13, 0.06, 0.21]
+  sameness:  # recomputed from GPT-5 judgments released by Thennal and Hatzel; 44 prompts
+    - [Human, [0.02, 0.01, 0.03], [0.17, 0.12, 0.22]]
+    - [Kimi K2.5, [0.57, 0.55, 0.60], [0.70, 0.64, 0.76]]
+    - [Gemini 3.1 Pro, [0.60, 0.58, 0.63], [0.88, 0.84, 0.92]]
+    - [Claude Opus 4.6, [0.65, 0.62, 0.69], [0.89, 0.85, 0.93]]
+    - [GPT-5.2, [0.66, 0.62, 0.69], [0.95, 0.92, 0.97]]

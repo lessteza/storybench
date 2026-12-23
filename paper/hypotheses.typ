@@ -12,4 +12,5 @@
   [H8], [The benchmark's ranking of current models matches what human readers prefer.], [*Open*], [0.68 on 91 pairs of older models' stories, against 0.59 for picking the longer one. Current models untested.],
   [H9], [Human stories contain more earned surprise than model stories.], [Mixed], [0.73 against 0.69 for the best model by StoryScope's labels. Our own reader finds no human lead (−0.37 lines, interval includes zero).],
   [H10], [Plot holes can be measured in a single story.], [Supported], [Flawed copy scores worse 0.78 of the time. Short stories, one model.],
+  [H11], [A judge can compare plots and ignore prose, so originality can be measured.], [Supported], [Right on 87 of 87 retellings; agrees with people 0.80. Easy rivals, one model.],
   rule)) <hyp>

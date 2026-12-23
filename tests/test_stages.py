@@ -172,3 +172,38 @@ async def test_reader_v2_and_continuity_stages_reach_the_report(tmp_path, monkey
     assert [r["severity"] for r in found] == [4.0, 4.0]
     text = report.build("t")
     assert "accepted_lines" in text and "| w1 | 1.00 (1.00-1.00) | 1.00 | 1 |" in text
+
+
+async def test_originality_stage_ranks_the_odd_writer_and_filters_broken_stories(tmp_path, monkeypatch):
+    import json
+    import re
+    from types import SimpleNamespace
+    from storybench import runs
+    from storybench.config import Manifest
+    from storybench.stages.originality import plan_triplets, report, run_originality, sound_stories
+    monkeypatch.setattr(runs, "DATA", tmp_path)
+    stories = [{"story_id": f"{p}-{w}", "writer": w, "family": w, "prompt_id": p, "sample_idx": 0, "track": "flash",
+                "title": "", "text": "odd tale" if w == "odd" else "usual tale", "words": 2, "status": "ok"}
+               for p in "pq" for w in ("odd", "w1", "w2", "w3")]
+    runs.write_jsonl(runs.run_dir("t") / "stories.jsonl", stories)
+    plan = plan_triplets(stories, 6)
+    assert len(plan) == 12 and all(len({s["writer"] for s in t}) == 3 and len({s["prompt_id"] for s in t}) == 1 for t in plan)
+    counts = [sum(s["story_id"] in (a["story_id"], b["story_id"]) for _, a, b in plan) for s in stories]
+    assert max(counts) - min(counts) <= 1
+
+    class Stub:
+        async def complete(self, request):
+            a = re.search(r"=== STORY A ===\\n(\w+)", json.dumps(request))[1]
+            return SimpleNamespace(text=f"WINNER: {'B' if a == 'odd' else 'A'}")
+    m = Manifest(run_id="t", prompt_set="pilot", originality_judges=["claude-sonnet-5.5-cli"], originality_triplets=6)
+    rows = await run_originality(m, Stub(), progress=lambda *_: None)
+    assert sound_stories("t") is None and "checks not run" in "".join(report(rows))
+    runs.write_jsonl(runs.run_dir("t") / "continuity.jsonl", [
+        {"story_id": s["story_id"], "parsed": True, "severity": 4.0 if s["story_id"] == "p-odd" else 0.0} for s in stories])
+    runs.write_jsonl(runs.run_dir("t") / "judgments.jsonl", [
+        {"story_a": f"{p}-{x}", "story_b": f"{p}-w3", "verdict": "A"} for p in "pq" for x in ("odd", "w1", "w2")])
+    sound = sound_stories("t")
+    assert sound == {"q-odd", "p-w1", "q-w1", "p-w2", "q-w2"}
+    table = [r for r in report(rows, sound) if r.startswith("| ")][1:]
+    assert table[0].startswith("| odd | 0.00 (0.00-0.00), 2 stories | 0.00 (0.00-0.00), 1 stories")
+    assert any(r.startswith("| w3") and r.endswith("| – |") for r in table)

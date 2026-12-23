@@ -178,6 +178,9 @@ def build(run_id: str, prompts: dict | None = None) -> str:
     from storybench.stages.continuity import report as continuity_report
     out += continuity_report(read_jsonl(d / "continuity.jsonl"))
 
+    from storybench.stages.originality import report as originality_report, sound_stories
+    out += originality_report(read_jsonl(d / "originality.jsonl"), sound_stories(run_id))
+
     from storybench.stages.transform import compare_report
     out += compare_report(run_id)
 
@@ -201,7 +204,7 @@ def build(run_id: str, prompts: dict | None = None) -> str:
             out.append("")
 
     # --- D/E. variety and diagnostics -------------------------------------------
-    out += ["## D/E. Variety and diagnostics", ""]
+    out += ["## F. Variety and diagnostics", ""]
     out.append("| Writer | words (mean) | slop per 1k words | stock names | within-prompt overlap | top names |")
     out.append("|---|---|---|---|---|---|")
     for w in writers:

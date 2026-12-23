@@ -43,7 +43,7 @@ A comes first because it is useful without paid models, it is where the evidence
 |---|---|---|
 | **Holds together** | Ask for contradictions, one story at a time, and check that both sides can be quoted | **Ready to use.** Flawed copy scores worse than its twin 0.78 of the time; serious flags on 39% of flawed and 4% of sound stories. Now a pipeline stage: `storybench continuity` |
 | ~~Earned surprise~~ | Reader quotes earlier lines whose meaning changed; a second model checks each | **Dropped as a headline on 23 December.** Never fooled by shuffled stories, but does not follow people's ratings (+0.08), and the human lead vanished once each writer wrote the whole story (-0.37, -0.77 to +0.03). Diagnostic only |
-| **Originality** | "Which of these is this story closer to?" against other models and human stories; corrected for what the prompt forces | Our idea clusters stay as a second view. The closeness question was checked with people by its authors (81%) |
+| **Originality** | "Which of these two is closer to this story?" across writers on one prompt | **Passed its first test** ([results](results-2026-12-23.md)): follows plot over prose 87 of 87 times, agrees with people 0.80 and with GPT-5 0.81. Damaged stories also look original, so it counts only among sound ones. Now a stage: `storybench originality` |
 
 ## What to stop
 
@@ -63,9 +63,9 @@ A comes first because it is useful without paid models, it is where the evidence
 |---|---|---|---|
 | 1. Continuity check on single stories | **done**: 0.78, passed | | |
 | 1b. Earned surprise: human against AI stories, each writing the whole story | **done**: failed, axis dropped ([results](results-2026-12-23.md)) | | |
-| 2. Originality by the closeness question ([plan](plan-2026-12-23.md)). Same-length stories by four labs come with 4,400 GPT-5 judgments, so no stories need writing | here, built, not run | 317 calls per judge | it scores no better than counting shared words |
+| 2. Originality by the closeness question | **done**: passed. GPT judge: laptop | 317 calls per judge | |
 | 3. Package the judge test | **built**: [judge-cards/](../judge-cards/README.md), Claude Sonnet done from saved answers. GPT judge: laptop | 712 calls per judge | judges do not differ on it |
-| 4. Writer table from our own runs (one length for all), with prompt v2 and the continuity stage | laptop, where the stories are | 72 calls for continuity, more for judging | rankings flip between judges |
+| 4. Writer table from our own runs (one length for all), with prompt v2, continuity and originality | laptop, where the stories are | 72 calls for continuity, 180 for originality, more for judging | rankings flip between judges |
 | 5. Current models, hidden prompts | laptop (Codex) and here | plan limits | |
 | 6. People: ~200 pairs on the voting page, including plot-hole pairs | later, when you have time | your friends' time | people also prefer the flawed copies: then continuity is craft, not preference, and we say so |
 

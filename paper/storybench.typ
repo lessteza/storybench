@@ -66,8 +66,9 @@ Each model writes stories for a fixed set of prompts, with the same instruction 
   [Head-to-head quality], [Judges from different model families compare two stories for the same prompt, in both orders. Results are combined with a Bradley–Terry model @bradley1952.], [Main signal],
   [Reinterpretation], [A model reads the story in parts, then says how much the ending changes the meaning of earlier parts, quoting lines as proof. A second model checks each claim and the order of events.], [Diagnostic only],
   [Continuity], [A model looks for contradictions in one story and must quote both passages.], [New, passed its first test],
+  [Originality], [For one prompt, a judge says which of two writers' stories is closer to a third writer's. Rarely being the closer one is original. Read only among sound stories.], [New, passed its first test],
   [Belief tracking], [The reader writes down predictions with probabilities at each break. Surprise is computed from how likely it thought the actual event was.], [Diagnostic only],
-  [Novelty], [Each story is reduced to its central idea by two models. An idea is rare if no other story for that prompt shares it. A _hit_ is rare, not borrowed from a known work, and wins at least half its comparisons.], [Early version],
+  [Idea clusters], [Each story is reduced to its central idea by two models. An idea is rare if no other story for that prompt shares it. A _hit_ is rare, not borrowed from a known work, and wins at least half its comparisons.], [Early version],
   [Diagnostics], [Stock phrases and names, overlap between a model's own stories, length, and machine-checked constraints.], [Reported, not scored])
 
 == Testing the test <testing>
@@ -124,6 +125,10 @@ On the 96 human-written HANNA stories, the verified score has a rank correlation
 
 We keep it as a diagnostic and do not use it in any score. The lesson is that surprise is worthless without a strong test that the story makes sense.
 
+== Can originality be measured? <originality>
+
+#include "originality.typ"
+
 = Results: how do the models compare?
 
 These results are early. They cover #r.cross_test.prompts prompts with two stories per model on each, 72 stories in total, judged with prompt v1 by Claude Sonnet 5.5 and GPT-6.2 Sol.
@@ -154,8 +159,7 @@ In order of how much each would teach us:
 
 + *Ask people.* `storybench vote-page` produces a blind page where readers compare two model-written stories, and `storybench human-report` measures how often each judge agrees with them, next to how often readers agree with each other. About 200 pairs with three readers each would test the central assumption directly, and pairs with plot holes would show whether readers mind them.
 + *Test more judges.* The judge tests are now one command (`storybench judge-test`) with 712 questions, open to any judge. So far only Claude Sonnet 5.5 has taken them. Asking people about the same plot-hole pairs would show whether the judge or the test is wrong.
-+ *Measure originality against people and other models* by asking which of two stories is closer to a third, a question already checked with human readers @samestories.
-+ *Rank current models* on unpublished prompts, all writing to one length. StoryScope's stories cannot be used for this: their median length runs from about 2,600 to 6,500 words depending on the model.
++ *Rank current models* on unpublished prompts, all writing to one length, on three separate scores: holding together, originality among sound stories, and head-to-head wins. Human stories get a row in the same table. StoryScope's stories cannot be used for this: their median length runs from about 2,600 to 6,500 words depending on the model.
 + *Add a third judge family*, and repeat the tests in this paper with the GPT judge on prompt v2.
 
 #include "backmatter.typ"

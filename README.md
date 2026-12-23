@@ -78,6 +78,16 @@ Every test takes `--judge` (or `--reader`, `--model`) with an id from `registry/
 .venv/bin/storybench validate-continuity --model gpt-6.2-sol-codex
 ```
 
+The three story scores on the December stories, judged by both families (needs that run's stories in `data/`):
+
+```bash
+.venv/bin/storybench generate runs/cross-test-v2.yaml      # replays saved stories
+.venv/bin/storybench judge runs/cross-test-v2.yaml
+.venv/bin/storybench continuity runs/cross-test-v2.yaml    # holds together: 72 calls per checker
+.venv/bin/storybench originality runs/cross-test-v2.yaml   # 180 calls per judge
+.venv/bin/storybench report runs/cross-test-v2.yaml
+```
+
 ## Human votes
 
 ```bash

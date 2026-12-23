@@ -203,7 +203,7 @@ def report(run_id: str) -> str:
     if not rows:
         return ""
     summ = sorted(rows[0]["rarity"].keys())
-    out = ["## C. Novelty (v0)", ""]
+    out = ["## D. Idea clusters (v0)", ""]
     # fidelity
     out += ["Fidelity (abstract identifies its own story among all stories for that prompt; chance = 1/pool):", ""]
     for m in summ:
