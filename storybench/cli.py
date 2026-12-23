@@ -367,7 +367,7 @@ def validate_closeness(judge: str = typer.Option("claude-sonnet-5.5-cli"),
 
 
 @app.command("validate-grid")
-def validate_grid(part: str = typer.Argument(help="screen | edit | judge | across"),
+def validate_grid(part: str = typer.Argument(help="screen | edit | judge | across | people"),
                   factors: str = typer.Option("goal,inner,humor,threat"),
                   judge: str = typer.Option("claude-sonnet-5.5-cli"),
                   editor: str = typer.Option("claude-opus-5.5-cli"),

@@ -8,6 +8,7 @@ edited and traces of editing give nothing away.
   edit    write the versions
   judge   weakened against control, same story
   across  weakened story X against control story Y, and the reverse, so the stories' own quality cancels out
+  people  each question on 100 pairs of human stories where readers upvoted one
 """
 
 from __future__ import annotations
@@ -54,7 +55,8 @@ FACTORS = {
                 "Which story means something beyond its events and leaves more of that for the reader to work out?"),
 }
 PILOT = ("goal", "inner", "humor", "threat")
-PARTS = ("screen", "edit", "judge", "across")
+PARTS = ("screen", "edit", "judge", "across", "people")
+PEOPLE_PAIRS = 100  # the same fresh pairs as the test of Pull
 CONTROL, ORIGINAL, GENERAL = "control", "original", "ordinary judge"
 N_SCREEN, N_STORIES = 80, 14
 PRESENT, AT_LEAST = 2, 3  # a factor counts as present from "clearly"; a story needs this many of the factors asked for
@@ -282,6 +284,24 @@ async def run(part: str, client: LLMClient, *, out_dir: Path, judge_id: str, edi
         write_jsonl(out_dir / "versions.jsonl", rows)
         return edit_report(rows, factors)
 
+    if part == "people":
+        rows = []
+
+        async def choice(i: int, p: dict, q: str, up_first: bool) -> None:
+            a, b = (p["chosen_story"], p["rejected_story"])[:: 1 if up_first else -1]
+            text = await text_of(_ask(judge, ASK.format(question=FACTORS[q][2], a=a, b=b), 500))
+            v = None if text.startswith("ERROR ") else parse_winner(text)
+            rows.append({"group": i, "question": q, "keep_first": up_first,
+                         "right": None if v is None else v == ("A" if up_first else "B"),
+                         "longer": len(p["chosen_story"].split()) > len(p["rejected_story"].split()), "text": text})
+        await asyncio.gather(*(choice(i, p, q, first) for i, p in enumerate(fresh_pairs()[:PEOPLE_PAIRS]) for q in factors
+                               for first in (True, False)))
+        rows.sort(key=lambda r: (r["group"], r["question"], r["keep_first"]))
+        write_jsonl(out_dir / f"people_{judge_id}.jsonl", rows)
+        report = people_report(rows, factors, judge_id)
+        (out_dir / f"people_report_{judge_id}.md").write_text(report)
+        return report
+
     versions = load_versions(out_dir, factors)
     prompts = {s["id"]: s["prompt"] for s in candidates()}
     jobs = plan_judge(versions, factors) if part == "judge" else plan_across(versions, factors)
@@ -301,6 +321,28 @@ async def run(part: str, client: LLMClient, *, out_dir: Path, judge_id: str, edi
     report = judge_report(rows, factors, judge_id) if part == "judge" else across_report(rows, factors, judge_id)
     (out_dir / f"{part}_report_{judge_id}.md").write_text(report)
     return report
+
+
+def people_report(rows: list[dict], factors, judge_id: str) -> str:
+    ok, problem = _answered(rows)
+    head = [f"# Factor questions on people's choices: {judge_id}", ""]
+    if problem:
+        return "\n".join([*head, problem])
+    of = {q: group_means((r["group"], r["right"]) for r in ok if r["question"] == q) for q in factors}
+    longer = {r["group"]: r["longer"] for r in ok}
+    out = [*head, "How often the story that has more of the factor is the one readers upvoted.", "",
+           "| Factor | agrees with people | same answer in both orders |", "|---|---|---|"]
+    out += [f"| {q} | {_f(clustered_ci(of[q].items()))} | {sum(v in (0, 1) for v in of[q].values()) / len(of[q]):.2f} |" for q in factors]
+    out += [f"| (the longer story) | {_f(clustered_ci(longer.items()))} | |", "",
+            "How often two factors pick the same story (1.00 = one measure under two names, 0.50 = unrelated):", "",
+            "| | " + " | ".join(factors) + " |", "|---" * (len(factors) + 1) + "|"]
+    for a in factors:
+        same = []
+        for b in factors:
+            both = [g for g in of[a] if of[a][g] in (0, 1) and of[b].get(g) in (0, 1)]
+            same.append("" if a == b else f"{sum(of[a][g] == of[b][g] for g in both) / max(1, len(both)):.2f}")
+        out.append(f"| {a} | " + " | ".join(same) + " |")
+    return "\n".join([*out, "", f"Answered: {len(ok)} of {len(rows)}."])
 
 
 def screen_report(rows: list[dict], factors, n: int) -> str:

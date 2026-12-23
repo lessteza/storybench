@@ -56,6 +56,7 @@ def data(monkeypatch):
 def test_a_measure_that_sees_only_its_own_factor_separates(tmp_path):
     out = play("perfect", tmp_path)
     assert "6 of 6" in out
+    assert "(the longer story) | 1.00" in out
     row = next(l for l in out.splitlines() if l.startswith("| goal | **"))
     assert "**1.00" in row
     assert re.search(r"\| humor \| 1\.00 \(1\.00 to 1\.00\) \|", out)  # different stories
