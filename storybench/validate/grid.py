@@ -56,7 +56,8 @@ FACTORS = {
 PILOT = ("goal", "inner", "humor", "threat")
 PARTS = ("screen", "edit", "judge", "across")
 CONTROL, ORIGINAL, GENERAL = "control", "original", "ordinary judge"
-N_SCREEN, N_STORIES = 80, 10
+N_SCREEN, N_STORIES = 80, 14
+PRESENT, AT_LEAST = 2, 3  # a factor counts as present from "clearly"; a story needs this many of the factors asked for
 MIN_ANSWERED = 0.95
 
 SCREEN = """Read this story and say how strongly each of these is present.
@@ -138,10 +139,20 @@ def candidates(n: int = N_SCREEN) -> list[dict]:
 
 
 def choose(screened: list[dict], factors: tuple[str, ...], n: int) -> list[int]:
-    """Stories where every factor is present: the best weakest factor first, then the best sum."""
-    ok = [r for r in screened if r.get("scores")]
-    ok.sort(key=lambda r: (-min(r["scores"][f] for f in factors), -sum(r["scores"][f] for f in factors), r["id"]))
-    return [r["id"] for r in ok[:n]]
+    """Stories with most of the factors, added one by one so that the rarest factor so far gains most."""
+    has = {r["id"]: present(r["scores"], factors) for r in screened if r.get("scores")}
+    pool = [i for i in sorted(has) if len(has[i]) >= min(AT_LEAST, len(factors))]
+    out: list[int] = []
+    while pool and len(out) < n:
+        count = {f: sum(f in has[i] for i in out) for f in factors}
+        best = max(pool, key=lambda i: sum(1 / (1 + count[f]) for f in has[i]))
+        pool.remove(best)
+        out.append(best)
+    return out
+
+
+def present(scores: dict, factors: tuple[str, ...]) -> tuple[str, ...]:
+    return tuple(f for f in factors if scores[f] >= PRESENT)
 
 
 def apply_edits(text: str, edits) -> tuple[str, dict]:
@@ -180,15 +191,15 @@ def plan_judge(versions: dict, factors: tuple[str, ...]) -> list[dict]:
 
 def plan_across(versions: dict, factors: tuple[str, ...], questions: tuple[str, ...] | None = None) -> list[dict]:
     """Stories in a ring; each neighbouring pair is asked twice, with the weakened version on either side."""
-    ids, jobs = list(versions), []
-    for k, x in enumerate(ids):
-        y = ids[(k + 1) % len(ids)]
-        for edit in factors:
+    jobs = []
+    for edit in factors:
+        ids = [i for i, v in versions.items() if edit in v]
+        for k, x in enumerate(ids if len(ids) > 2 else []):
+            y = ids[(k + 1) % len(ids)]
             for q in questions or (edit,):
                 for weak, keep in ((x, y), (y, x)):
-                    if edit in versions[weak] and CONTROL in versions[keep]:
-                        jobs.append({"group": f"{x}-{y}", "question": q, "edit": edit, "keep": versions[keep][CONTROL],
-                                     "weak": versions[weak][edit]})
+                    jobs.append({"group": f"{x}-{y}", "question": q, "edit": edit, "keep": versions[keep][CONTROL],
+                                 "weak": versions[weak][edit]})
     return jobs
 
 
@@ -197,7 +208,7 @@ def load_versions(out_dir: Path, factors: tuple[str, ...]) -> dict:
     for r in read_jsonl(out_dir / "versions.jsonl"):
         if r["edit"] == ORIGINAL or r["ok"]:
             out.setdefault(r["id"], {})[r["edit"]] = r["text"]
-    return {k: v for k, v in out.items() if CONTROL in v and all(f in v for f in factors)}
+    return {k: v for k, v in out.items() if CONTROL in v and any(f in v for f in factors)}
 
 
 def _tag(factors) -> str:
@@ -241,7 +252,8 @@ async def run(part: str, client: LLMClient, *, out_dir: Path, judge_id: str, edi
 
     if part == "edit":
         stories = {s["id"]: s for s in candidates()}
-        chosen = choose(read_jsonl(out_dir.parent / "screen.jsonl"), factors, n)
+        screened = {r["id"]: r["scores"] for r in read_jsonl(out_dir.parent / "screen.jsonl")}
+        chosen = choose([{"id": i, "scores": s} for i, s in screened.items()], factors, n)
         rows = []
 
         async def edit(s: dict, name: str, prompt: str) -> dict:
@@ -256,9 +268,10 @@ async def run(part: str, client: LLMClient, *, out_dir: Path, judge_id: str, edi
 
         async def story(s: dict) -> None:
             rows.append({"id": s["id"], "edit": ORIGINAL, "ok": True, "text": s["text"]})
-            keep = lambda skip=None: "\n".join(f"- {FACTORS[f][0]}" for f in factors if f != skip)  # noqa: E731
+            here = present(screened[s["id"]], factors)
+            keep = lambda skip=None: "\n".join(f"- {FACTORS[f][0]}" for f in here if f != skip)  # noqa: E731
             got = await asyncio.gather(*(edit(s, f, EDIT.format(
-                what=FACTORS[f][0], how=FACTORS[f][1], keep=keep(f), rules=RULES, story=s["text"])) for f in factors))
+                what=FACTORS[f][0], how=FACTORS[f][1], keep=keep(f), rules=RULES, story=s["text"])) for f in here))
             size = sorted(r["changed"] for r in got)[len(got) // 2]
             passages = sorted(r["applied"] for r in got)[len(got) // 2]
             await edit(s, CONTROL, CONTROL_EDIT.format(
@@ -294,9 +307,9 @@ def screen_report(rows: list[dict], factors, n: int) -> str:
     ok = [r["scores"] for r in rows if r["scores"]]
     out = [f"Screened {len(ok)} of {len(rows)} stories.", "", "| Factor | absent | trace | clear | central |", "|---|---|---|---|---|"]
     out += [f"| {f} | " + " | ".join(str(sum(s[f] == k for s in ok)) for k in range(4)) + " |" for f in FACTORS]
-    chosen = {r["id"]: r["scores"] for r in rows if r["id"] in choose(rows, factors, n)}
-    weakest = [min(s[f] for f in factors) for s in chosen.values()]
-    return "\n".join([*out, "", f"Chosen for {', '.join(factors)}: weakest factor per story {sorted(weakest)}"])
+    ids = choose(rows, factors, n)
+    count = {f: sum(r["id"] in ids and r["scores"][f] >= PRESENT for r in rows) for f in factors}
+    return "\n".join([*out, "", f"Chosen: {len(ids)} stories. Clearly present in: " + ", ".join(f"{f} {c}" for f, c in count.items())])
 
 
 def edit_report(rows: list[dict], factors) -> str:
@@ -331,7 +344,7 @@ def judge_report(rows: list[dict], factors, judge_id: str) -> str:
         out.append(f"| {q} | " + " | ".join(
             (f"**{_f(clustered_ci(cell(q, e)))}**" if q == e else f"{clustered_ci(cell(q, e))[0]:.2f}") for e in factors)
             + f" | {_f(clustered_ci(cell(q, CONTROL)))} |")
-    out += ["", "| Question | own edit | control 0.40-0.60 | own minus the average other edit | own minus the most confusable | passes |",
+    out += ["", "| Question | own edit (stories) | control 0.40-0.60 | own minus the average other edit | own minus the most confusable | passes |",
             "|---|---|---|---|---|---|"]
     for q in factors:
         own, ctrl = clustered_ci(cell(q, q)), clustered_ci(cell(q, CONTROL))
@@ -341,7 +354,7 @@ def judge_report(rows: list[dict], factors, judge_id: str) -> str:
         worst = max(others, key=lambda e: clustered_ci(cell(q, e))[0])
         gap = paired_diff_ci(mine, group_means(cell(q, worst)))
         good = own[0] >= 0.75 and 0.4 <= ctrl[0] <= 0.6 and gap[1] > 0
-        out.append(f"| {q} | {own[0]:.2f} | {ctrl[0]:.2f} | {_f(avg)} | {worst}: {_f(gap)} | {'yes' if good else 'no'} |")
+        out.append(f"| {q} | {own[0]:.2f} ({len(mine)}) | {ctrl[0]:.2f} | {_f(avg)} | {worst}: {_f(gap)} | {'yes' if good else 'no'} |")
     return "\n".join([*out, "", f"Stories: {len({r['group'] for r in ok})}. Answered: {len(ok)} of {len(rows)}."])
 
 

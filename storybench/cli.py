@@ -371,7 +371,7 @@ def validate_grid(part: str = typer.Argument(help="screen | edit | judge | acros
                   factors: str = typer.Option("goal,inner,humor,threat"),
                   judge: str = typer.Option("claude-sonnet-5.5-cli"),
                   editor: str = typer.Option("claude-opus-5.5-cli"),
-                  n: int = typer.Option(10, help="stories")) -> None:
+                  n: int = typer.Option(14, help="stories")) -> None:
     """The factor grid: does each measure see its own factor weakened, and only that?"""
     from storybench.validate import grid
     chosen = tuple(factors.split(","))
