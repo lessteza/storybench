@@ -371,7 +371,8 @@ def validate_grid(part: str = typer.Argument(help="screen | edit | judge | acros
                   factors: str = typer.Option("goal,inner,humor,threat"),
                   judge: str = typer.Option("claude-sonnet-5.5-cli"),
                   editor: str = typer.Option("claude-opus-5.5-cli"),
-                  n: int = typer.Option(14, help="stories")) -> None:
+                  n: int = typer.Option(14, help="stories"),
+                  pool: str = typer.Option("pilot", help="pilot | main: which candidate stories")) -> None:
     """The factor grid: does each measure see its own factor weakened, and only that?"""
     from storybench.validate import grid
     chosen = tuple(factors.split(","))
@@ -382,7 +383,7 @@ def validate_grid(part: str = typer.Argument(help="screen | edit | judge | acros
         client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
         try:
             return await grid.run(part, client, out_dir=DATA / "validation", judge_id=judge, editor_id=editor,
-                                  factors=chosen, n=n)
+                                  factors=chosen, n=n, pool=pool)
         finally:
             await client.aclose()
 

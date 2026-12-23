@@ -58,7 +58,8 @@ PILOT = ("goal", "inner", "humor", "threat")
 PARTS = ("screen", "edit", "judge", "across", "people")
 PEOPLE_PAIRS = 100  # the same fresh pairs as the test of Pull
 CONTROL, ORIGINAL, GENERAL = "control", "original", "ordinary judge"
-N_SCREEN, N_STORIES = 80, 14
+POOLS = {"pilot": (0, 80), "main": (80, 10**6)}  # candidate stories; the second pool shares nothing with the first
+N_STORIES = 14
 PRESENT, AT_LEAST = 2, 3  # a factor counts as present from "clearly"; a story needs this many of the factors asked for
 MIN_ANSWERED = 0.95
 
@@ -130,14 +131,14 @@ def _ask(model, text: str, max_tokens: int, json_mode: bool = False, attempt: in
                          json_mode=json_mode, attempt=attempt)
 
 
-def candidates(n: int = N_SCREEN) -> list[dict]:
+def candidates(pool: str = "pilot") -> list[dict]:
     """Upvoted human stories of 300-650 words; the first 100 fresh prompts are left for the test of Pull."""
     out = []
     for i, p in enumerate(fresh_pairs()):
         if i >= 100 and 300 <= len(p["chosen_story"].split()) <= 650:
             out.append({"id": i, "prompt": p["prompt"].replace("[WP]", "").strip(),
                         "text": "\n\n".join(paragraphs(p["chosen_story"]))})
-    return out[:n]
+    return out[slice(*POOLS[pool])]
 
 
 def choose(screened: list[dict], factors: tuple[str, ...], n: int) -> list[int]:
@@ -218,10 +219,10 @@ def _tag(factors) -> str:
 
 
 async def run(part: str, client: LLMClient, *, out_dir: Path, judge_id: str, editor_id: str,
-              factors: tuple[str, ...] = PILOT, n: int = N_STORIES, progress=print) -> str:
+              factors: tuple[str, ...] = PILOT, n: int = N_STORIES, pool: str = "pilot", progress=print) -> str:
     registry = load_registry()
     judge, editor = registry[judge_id], registry[editor_id]
-    out_dir = out_dir / "grid" / _tag(factors)
+    out_dir = out_dir / "grid" / ("" if pool == "pilot" else pool) / _tag(factors)
     out_dir.mkdir(parents=True, exist_ok=True)
     done = 0
 
@@ -248,12 +249,12 @@ async def run(part: str, client: LLMClient, *, out_dir: Path, judge_id: str, edi
                 return {"id": s["id"], "scores": {k: int(got[k]) for k in FACTORS}}
             except (KeyError, TypeError, ValueError):
                 return {"id": s["id"], "scores": None}
-        rows = await asyncio.gather(*(one(s) for s in candidates()))
+        rows = await asyncio.gather(*(one(s) for s in candidates(pool)))
         write_jsonl(out_dir.parent / "screen.jsonl", rows)
         return screen_report(rows, factors, n)
 
     if part == "edit":
-        stories = {s["id"]: s for s in candidates()}
+        stories = {s["id"]: s for s in candidates(pool)}
         screened = {r["id"]: r["scores"] for r in read_jsonl(out_dir.parent / "screen.jsonl")}
         chosen = choose([{"id": i, "scores": s} for i, s in screened.items()], factors, n)
         rows = []
@@ -303,7 +304,7 @@ async def run(part: str, client: LLMClient, *, out_dir: Path, judge_id: str, edi
         return report
 
     versions = load_versions(out_dir, factors)
-    prompts = {s["id"]: s["prompt"] for s in candidates()}
+    prompts = {s["id"]: s["prompt"] for s in candidates(pool)}
     jobs = plan_judge(versions, factors) if part == "judge" else plan_across(versions, factors)
     rows = []
 
