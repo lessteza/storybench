@@ -1,6 +1,6 @@
 # Every number the paper prints from data. Intervals are 90%: [mean, low, high].
 # Sources: research/results-*.md for 2026-12-05/06 runs; fresh_litbench and sabotage are from 2026-12-22.
-version: version 4, 23 December 2026
+version: version 5, 23 December 2026
 
 style_swap:
   same_winner: 0.95
@@ -109,3 +109,24 @@ closeness:  # research/results-2026-12-23.md, E11; Claude Sonnet 5.5; [judge, sh
     - [Gemini 3.1 Pro, [0.60, 0.58, 0.63], [0.88, 0.84, 0.92]]
     - [Claude Opus 4.6, [0.65, 0.62, 0.69], [0.89, 0.85, 0.93]]
     - [GPT-5.2, [0.66, 0.62, 0.69], [0.95, 0.92, 0.97]]
+
+interest:  # research/results-2026-12-23.md, E13 and E14
+  pull: [0.55, 0.47, 0.63]
+  pull_known: [0.98, 0.95, 1.00]
+  judge: [0.76, 0.69, 0.82]
+  longer: [0.58, 0.50, 0.66]
+  payoff_predictable: [0.10, -0.10, 0.30]
+  payoff_after: [0.04, -0.17, 0.25]
+
+grid:  # E19, 16 stories; columns: goal, inner life, humor, threat, control weakened; then different stories
+  - [Goal and stakes, 1.00, 0.55, 0.44, 0.83, 0.41, [0.70, 0.62, 0.78], "yes"]
+  - [Inner life, 0.83, 1.00, 1.00, 0.47, 0.38, [0.75, 0.64, 0.86], "no"]
+  - [Humor, 0.50, 0.36, 1.00, 0.17, 0.53, [0.72, 0.59, 0.84], "yes"]
+  - [Threat, 0.50, 0.50, 0.38, 0.93, 0.38, [0.63, 0.55, 0.72], "no"]
+  - [Ordinary judge, 0.93, 0.09, 0.81, 0.50, 0.25, null, ""]
+
+humans:  # E21: how often the human story wins, [people, judge, judge minus people]
+  - [New Yorker against three models of 2023, 36, [0.96, 0.93, 0.99], [1.00, 1.00, 1.00], [0.04, 0.01, 0.07]]
+  - [Reddit writers against GPT-4 and Llama 2, 22, [0.37, 0.27, 0.47], [0.89, 0.76, 1.00], [0.52, 0.35, 0.67]]
+  - [Five writers against four models of 2023, 100, [0.46, 0.30, 0.62], [1.00, 1.00, 1.00], [0.54, 0.38, 0.70]]
+new_opus: [0.08, 0.00, 0.25]

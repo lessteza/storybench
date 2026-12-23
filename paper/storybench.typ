@@ -48,7 +48,7 @@ A review of 445 benchmarks found the third gap to be common well beyond stories 
 
 = The idea and the hypotheses
 
-The starting point is research on why stories hold attention. Interest comes from suspense, curiosity and surprise, which depend on the order in which a reader learns things @brewer1982. A surprise is satisfying when it makes sense in hindsight, a property called postdictability @kintsch1980. Readers of mystery endings do prefer those that are less predictable and make more sense afterwards @bissell, and for any single state of mind surprise and coherence trade off, so they can only meet in hindsight @fairplay. Suspense and surprise can both be written down as changes in what a reader believes @ely2015. Creativity research adds that an idea counts as creative only if it is both new and valuable.
+The starting point is research on why stories hold attention. Interest comes from suspense, curiosity and surprise, which depend on the order in which a reader learns things @brewer1982. A surprise is satisfying when it makes sense in hindsight, a property called postdictability @kintsch1980. Readers of mystery endings do prefer those that are less predictable and make more sense afterwards @bissell, and for any single state of mind surprise and coherence trade off, so they can only meet in hindsight @fairplay. Suspense and surprise can both be written down as changes in what a reader believes @ely2015. A second line of work places interest earlier, in the questions a reader forms on the way: contradictions and predictions raise it even before they are resolved @campion2009, and foreshadowing that prompts a prediction can be estimated from the text @behrooz2019. Creativity research adds that an idea counts as creative only if it is both new and valuable.
 
 From this we derive claims that can fail. @hyp lists each with its current status.
 
@@ -67,6 +67,7 @@ Each model writes stories for a fixed set of prompts, with the same instruction 
   [Reinterpretation], [A model reads the story in parts, then says how much the ending changes the meaning of earlier parts, quoting lines as proof. A second model checks each claim and the order of events.], [Diagnostic only],
   [Continuity], [A model looks for contradictions in one story and must quote both passages.], [New, passed its first test],
   [Originality], [For one prompt, a judge says which of two writers' stories is closer to a third writer's. Rarely being the closer one is original. Read only among sound stories.], [New, passed its first test],
+  [Factor questions], [One question per factor, such as "in which story is it clearer what someone wants, and what failing would cost?" Two of four tested factors pass (@factors).], [New, goal and humor only],
   [Belief tracking], [The reader writes down predictions with probabilities at each break. Surprise is computed from how likely it thought the actual event was.], [Diagnostic only],
   [Idea clusters], [Each story is reduced to its central idea by two models. An idea is rare if no other story for that prompt shares it. A _hit_ is rare, not borrowed from a known work, and wins at least half its comparisons.], [Early version],
   [Diagnostics], [Stock phrases and names, overlap between a model's own stories, length, and machine-checked constraints.], [Reported, not scored])
@@ -80,6 +81,7 @@ A metric is used only if it survives checks where the right answer is known in a
 - *Style swap.* Every story is rewritten in flat prose with its content kept. If the ranking holds, the judge was not ranking the prose.
 - *Polish trap.* A deliberately obvious story in beautiful prose faces a real story in plain prose.
 - *Plot holes.* Two near-identical copies of a story, one of which contradicts itself.
+- *Factor grid.* One factor of a story is weakened at a time. A measure must see its own factor and ignore the others.
 - *Swapped roles.* Judges from two families score the same pairs, to see whether either one favours its own family.
 
 All intervals in this paper are 90% intervals. Those marked † were recomputed or first computed with whole pairs or stories as the unit. Judging one pair in both orders gives two answers but little extra evidence, and earlier reports, which counted them separately, gave intervals that were too narrow.
@@ -99,6 +101,8 @@ All intervals in this paper are 90% intervals. Those marked † were recomputed 
 *Style swap.* All 72 stories from the main comparison were rewritten in flat prose by one model and judged again. The same story won in #f2(r.style_swap.same_winner) of 576 judgments, and no writer's win rate moved by more than 0.02 (@swap). A separate model rated how well the content was preserved at 4.43 out of 5.
 
 #figure(image("figures/style_swap.svg", width: 82%), caption: [Win rates before and after all stories were rewritten in plain prose.]) <swap>
+
+*Corrected and reworded copies.* A human story met copies of itself changed by Claude Opus 5.5. With only its errors corrected, the copy won every time (28 of 28 stories). With passages picked by chance reworded and all errors kept, it won 0.57 of the time (0.43–0.70), which is no clear preference. With passages chosen by the editor, in a text already copyedited, the reworded copy won 0.75 (0.62–0.88), although nothing in the story had changed. Between two _different_ stories, corrected errors do not matter: the corrected one wins 0.50 (0.46–0.54).
 
 *Polish trap.* This is a harder test, and the result is weaker. Two models wrote 24 clichés in the best prose they could. The judge should still prefer the real stories told plainly.
 
@@ -125,9 +129,19 @@ On the 96 human-written HANNA stories, the verified score has a rank correlation
 
 We keep it as a diagnostic and do not use it in any score. The lesson is that surprise is worthless without a strong test that the story makes sense.
 
+*Two replacements fail as well.* We built two measures that ask for a choice and not for a feeling. _Pull_ shows the first halves of two stories and asks which one a reader would rather finish. _Payoff_ asks whether the real ending beats the endings a model expected. Both pass where belief tracking failed: Pull prefers an intact half to its shuffled copy #f2(r.interest.pull_known.at(0)) of the time, and Payoff never prefers an ending taken from another story. Neither follows people. Pull picks the upvoted story #ci(r.interest.pull) of the time, less than choosing the longer half, while the ordinary judge reaches #ci(r.interest.judge) on the same 100 pairs. Payoff correlates #ci(r.interest.payoff_after) with how much sense people say an ending makes. Rejecting nonsense is necessary and far from sufficient. A related measure, how hard an ending is to guess, does separate professional from model stories @endings100, but its authors leave open how to tell compelling from erratic.
+
+== Can single factors be measured? <factors>
+
+#include "factors.typ"
+
 == Can originality be measured? <originality>
 
 #include "originality.typ"
+
+== Human writers against models <people>
+
+#include "people.typ"
 
 = Results: how do the models compare?
 
@@ -144,7 +158,7 @@ Two judges that agree can still share the same blind spot. No human has yet comp
 
 = What we cannot claim yet <limits>
 
-+ *Little human evidence on current models.* The one test on model-written stories used models from 2024 and 2025 and gave a thin margin. This is the largest gap. Agreement between judges does not fill it: in one study 25 model judges agreed with each other far more than people did, and only weakly with people's ranking @kyoto.
++ *Little human evidence on current models.* The judge prefers new Opus stories to good human ones without exception (@people), and no reader has checked that. The one test on model-written stories used models from 2024 and 2025 and gave a thin margin. This is the largest gap. Agreement between judges does not fill it: in one study 25 model judges agreed with each other far more than people did, and only weakly with people's ranking @kyoto.
 + *One judge family in the new tests.* Everything since 22 December used Claude models only.
 + *Few prompts.* Six of the 43 prompts carry the model comparison. Results on other kinds of story could differ.
 + *Two model families.* No Google, xAI, Meta or open-weight frontier model has been tested.
@@ -157,7 +171,8 @@ Two judges that agree can still share the same blind spot. No human has yet comp
 
 In order of how much each would teach us:
 
-+ *Ask people.* `storybench vote-page` produces a blind page where readers compare two model-written stories, and `storybench human-report` measures how often each judge agrees with them, next to how often readers agree with each other. About 200 pairs with three readers each would test the central assumption directly, and pairs with plot holes would show whether readers mind them.
++ *Ask people whether they prefer the stories the judge prefers.* `storybench vote-humans` writes a blind page of ten pairs, a human story against one by Claude Opus 5.5. In all ten the judge chose the model. This is the cheapest test that could overturn our results.
++ *Ask more people.* `storybench vote-page` produces a blind page where readers compare two model-written stories, and `storybench human-report` measures how often each judge agrees with them, next to how often readers agree with each other. About 200 pairs with three readers each would test the central assumption directly, and pairs with plot holes would show whether readers mind them.
 + *Test more judges.* The judge tests are now one command (`storybench judge-test`) with 712 questions, open to any judge. So far only Claude Sonnet 5.5 has taken them. Asking people about the same plot-hole pairs would show whether the judge or the test is wrong.
 + *Rank current models* on unpublished prompts, all writing to one length, on three separate scores: holding together, originality among sound stories, and head-to-head wins. Human stories get a row in the same table. StoryScope's stories cannot be used for this: their median length runs from about 2,600 to 6,500 words depending on the model.
 + *Add a third judge family*, and repeat the tests in this paper with the GPT judge on prompt v2.
