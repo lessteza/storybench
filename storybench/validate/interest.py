@@ -35,8 +35,10 @@ PARTS = ("pull-known", "pull-people", "payoff-known", "payoff-people")
 PULL = """Below are the first halves of two stories written for the same prompt. Both break off at the halfway point. You can
 finish only one of them. Which one?
 
-Go by what is still open: is there something you need to find out, does it matter to someone in the story, and can you not
-already see how it will end? Do not go by polish, length, or how much you agree with the story.
+Go by what is still open. A question pulls a reader on when something in the text raises it, when it matters to someone in
+the story, when the answer is not already plain, and when it feels as if the rest of the story could answer it. Confusion is
+not a question: if you simply cannot tell what is going on, there is nothing to read on for. Do not go by polish, length, or
+how much you agree with the story.
 
 === PROMPT ===
 {prompt}
@@ -47,8 +49,8 @@ already see how it will end? Do not go by polish, length, or how much you agree 
 === STORY B, FIRST HALF ===
 {b}
 
-For each story, name in one sentence the question that would make you read on, or say that there is none. Then finish with
-one line: WINNER: A or WINNER: B"""
+For each story, name in one sentence the question that would make you read on and quote the line that raises it, or say that
+there is none. Then finish with one line: WINNER: A or WINNER: B"""
 
 EXPECT = """Here is a story without its ending.
 
