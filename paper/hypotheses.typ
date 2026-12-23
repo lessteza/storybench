@@ -1,5 +1,6 @@
 #let rule = table.hline(stroke: 0.6pt)
 #let thin = table.hline(stroke: 0.3pt + luma(180))
+#show figure: set block(breakable: true)
 #figure(caption: [Hypotheses and where they stand.], table(columns: (auto, 1fr, auto, 1.15fr), rule,
   table.header([], [*Hypothesis*], [*Status*], [*Evidence*]), thin,
   [H1], [A language model judge can match human story preferences about as well as the best published untrained judges.], [Supported], [0.76 on 100 LitBench pairs, and again 0.76 on 100 more with new prompts; published best is 0.73. Human-written stories only.],
@@ -14,6 +15,6 @@
   [H10], [Plot holes can be measured in a single story.], [Supported], [Flawed copy scores worse 0.78 of the time. Short stories, one model.],
   [H11], [A judge can compare plots and ignore prose, so originality can be measured.], [Supported], [Right on 87 of 87 retellings; agrees with people 0.80. Easy rivals, one model.],
   [H12], [Interest can be read from a choice between unfinished stories, or from an ending against the expected ones.], [Rejected], [Pull 0.55 and Payoff 0.04 against people, although both reject nonsense.],
-  [H13], [Single factors of interest can be measured apart from overall quality.], [Partly], [Goal and humor pass the factor grid, inner life and threat narrowly do not. One judge, 16 stories.],
+  [H13], [Single factors of interest can be measured apart from overall quality.], [Partly], [Goal and humor pass the factor grid; only humor also follows readers (0.61). Inner life and threat do not pass. One judge, 16 stories.],
   [H14], [The judge leans towards model writing.], [*Open*], [Not against models of 2023, where it prefers people more than readers do. Against Claude Opus 5.5 the human story wins 0 of 60.],
   rule)) <hyp>

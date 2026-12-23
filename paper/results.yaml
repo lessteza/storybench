@@ -118,6 +118,11 @@ interest:  # research/results-2026-12-23.md, E13 and E14
   payoff_predictable: [0.10, -0.10, 0.30]
   payoff_after: [0.04, -0.17, 0.25]
 
+factor_people:  # E19 step 4, 100 pairs
+  humor: [0.61, 0.54, 0.69]
+  goal: [0.52, 0.43, 0.59]
+  longer: [0.54, 0.46, 0.62]
+
 grid:  # E19, 16 stories; columns: goal, inner life, humor, threat, control weakened; then different stories
   - [Goal and stakes, 1.00, 0.55, 0.44, 0.83, 0.41, [0.70, 0.62, 0.78], "yes"]
   - [Inner life, 0.83, 1.00, 1.00, 0.47, 0.38, [0.75, 0.64, 0.86], "no"]

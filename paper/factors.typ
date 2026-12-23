@@ -14,4 +14,6 @@ Several taxonomies list what makes stories interesting @schank1979 @behrooz2019t
 
 Goal and humor pass (@grid). Inner life reacts just as strongly to weakened humor, since in these stories the jokes are often a character's thoughts, and both it and threat miss the control mark of 0.40 by 0.02. A pilot on 14 other stories had an unfair control, and there no measure passed. Humor rests on eight stories.
 
+*Do the two follow readers?* On 100 pairs of human stories with new prompts, the funnier story is the upvoted one #ci(r.factor_people.humor) of the time and the one with clearer stakes #ci(r.factor_people.goal), against #ci(r.factor_people.longer) for the longer story. So humor can count towards a score, provisionally, since its lead over length is not established and Reddit is kind to jokes. Goal is reported as a description only. The two pick the same story 0.53 of the time, so they are separate measures. Neither beats the ordinary judge (#f2(r.interest.judge.at(0))): they explain a verdict, they do not improve it.
+
 *What the ordinary judge rewards.* The last row shows what "which story is better?" responds to. It punishes a weaker goal and lost humor. It does not punish lost inner life: here it even preferred those versions, though in the pilot it was indifferent.

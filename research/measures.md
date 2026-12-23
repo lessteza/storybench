@@ -25,18 +25,18 @@ C = [the 65 stories](https://github.com/grmarco/the-reader-is-the-metric) writte
 | # | Measure | In | One-sentence question | Edit that should lower it | Human data | Status |
 |---|---|---|---|---|---|---|
 | | **Cognitive** | | | | | |
-| 1 | Open question (Pull) | K21 inference, B19, F26 | Which unfinished story would you read on, because of a line that raises a question? | Answer the question where it is raised | 200 LitBench pairs | built, not run (E13) |
+| 1 | Open question (Pull) | K21 inference, B19, F26 | Which unfinished story would you read on, because of a line that raises a question? | Answer the question where it is raised | 100 LitBench pairs: 0.55 | **dropped** (E13): rejects nonsense, does not follow people |
 | 2 | Hint and payoff | B19, F26 | Does something early turn out to matter later? | Remove the hint, keep the twist | none | designed (E15) |
-| 3 | Surprise that makes sense | S79, H22, N25 | Was the ending hard to guess, and does it fit afterwards? | Replace with the obvious ending; with a random one | E: sense afterwards *r* 0.53, predictable 0.33 | self-rated version dropped; Payoff built, not run (E14) |
+| 3 | Surprise that makes sense | S79, H22, N25 | Was the ending hard to guess, and does it fit afterwards? | Replace with the obvious ending; with a random one | E: sense afterwards *r* 0.53, predictable 0.33 | **dropped** twice: self-rated version, and Payoff (E14) |
 | 4 | Broken expectation | S79, K21 schema violation, N25 | Does an event break how such situations normally go? | Replace the odd event with the usual one | E: *r* 0.37 | new |
 | 5 | Original idea | K21 novelty | Which two stories share an idea? | (compared across stories) | people 0.80 | **passed** (E11) |
-| 6 | Goal and stakes | K21 goal, N25 importance | What does someone want, and what do they lose if they fail? | Delete the want and the cost, keep the events | E: importance *r* 0.50 | new |
+| 6 | Goal and stakes | K21 goal, N25 importance | What does someone want, and what do they lose if they fail? | Delete the want and the cost, keep the events | E: importance *r* 0.50; LitBench 0.52 | **passes the grid; description only** (E19) |
 | 7 | Makes sense | H22, Y24, A14, B19 (coping) | Which two lines contradict each other? | Insert a contradiction | planted | **in use** (continuity 0.78) |
 | 8 | Depth of detail | H22 complexity, Y24 | Do details do work in the story? | Replace specific details with general words | P: *r* 0.19 | new |
 | | **Emotional** | | | | | |
-| 9 | Inner life (empathy) | K21, H22, F26, A14 | Which line lets you feel what a character feels? | Delete thoughts and feelings, keep the events | P: *r* 0.22 | new |
-| 10 | Threat and suspense | S79, B19 instinctive, F26 | Is something bad possible, and is it undecided? | Say early that all ends well | 2018 animations: threat over plain 72% | in E15 |
-| 11 | Humor | K21 | Which line is meant to be funny, and does it work? | Rewrite the joke as a plain statement | C: *r* 0.63 | new |
+| 9 | Inner life (empathy) | K21, H22, F26, A14 | Which line lets you feel what a character feels? | Delete thoughts and feelings, keep the events | P: *r* 0.22 | sees its factor, but answers to humor too (E19) |
+| 10 | Threat and suspense | S79, B19 instinctive, F26 | Is something bad possible, and is it undecided? | Say early that all ends well | 2018 animations: threat over plain 72% | sees its factor, narrowly misses the control (E19) |
+| 11 | Humor | K21 | Which line is meant to be funny, and does it work? | Rewrite the joke as a plain statement | C: *r* 0.63; LitBench 0.61 | **passes all steps, provisional** (E19) |
 | 12 | Emotional movement | K21 external emotions | Does the feeling at the end differ from the start? | Flatten the middle | P: evoked emotion *r* 0.12 | word-count version failed (E12) |
 | 13 | Distinct characters | Y24, F26 | Could you tell who is speaking without the names? | Make everyone speak alike | C: *r* 0.70, but for keeping to given characters | new |
 | 14 | Imagery | A14, Y24 | Which line can you picture? | Replace the image with a summary | none | new |
@@ -76,7 +76,7 @@ the same size that lowers none. The same model makes all versions, so traces of 
 Passing 1-3 makes it a diagnostic ("this model's stories lack stakes"). Only 4 lets it count towards a score. Measures that
 fail 3 together are merged. Before use, a person checks a sample of edits, because an edit may lower two things at once.
 
-**Pilot, if approved:** goal and stakes, inner life, humor, threat. 10 human-written stories that contain each factor; 4 lowered
+**Pilot (run on 23 December, see `plan-2026-12-23c.md` and the results; the final design differs in its control):** goal and stakes, inner life, humor, threat. 10 human-written stories that contain each factor; 4 lowered
 versions plus 1 control = 50 edits; 4 questions x 5 comparisons x 10 stories x 2 orders = 400 judgments; 450 calls. Ten
 stories only show whether the edits work and whether large effects exist.
 **Predictions:** own edit seen: inner life 0.90, humor 0.85, goal 0.75, threat 0.75. Step 3 is the risk: goal and threat
