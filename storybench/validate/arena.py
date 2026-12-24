@@ -1,6 +1,7 @@
 """Votes people gave on Arena between two stories by recent models. (plan: research/plan-2026-12-24.md, E33)
 
-Data: lmarena-ai/arena-human-preference-140k, the seven parquet files as data/external/arena140k/p0..p6.parquet. Texts are never stored in the repository.
+Data: lmarena-ai/arena-human-preference-140k, the seven parquet files as data/external/arena140k/p0..p6.parquet; for E35 also arena-human-preference-100k as
+data/external/arena100k/votes.parquet and leaderboard-dataset as data/external/arena-board/*.parquet. Texts are never stored in the repository.
 """
 
 from __future__ import annotations
@@ -57,15 +58,30 @@ def _file(path: Path) -> list[dict]:
     return out
 
 
+def _file_2024(path: Path) -> list[dict]:
+    import pyarrow.parquet as pq
+    out = []
+    for batch in pq.ParquetFile(path).iter_batches(4000, columns=["question_id", "model_a", "model_b", "winner", "conversation_a", "conversation_b", "language"]):
+        for r in batch.to_pylist():
+            a, b = r["conversation_a"], r["conversation_b"]
+            if r["language"] == "English" and r["winner"] in ("model_a", "model_b") and len(a) == len(b) == 2:
+                prompt, x, y = a[0]["content"], a[1]["content"], b[1]["content"]
+                if usable(prompt, x, y):
+                    first = r["winner"] == "model_a"
+                    out.append({"id": r["question_id"], "prompt": prompt, "good": x if first else y, "bad": y if first else x,
+                                "good_model": r["model_a" if first else "model_b"], "bad_model": r["model_b" if first else "model_a"]})
+    return out
+
+
 def pairs(root: Path) -> list[dict]:
     """Voted pairs, the story people chose first. Read once, then kept next to the data."""
     kept = root / "pairs.json"
     if not kept.exists():
-        kept.write_text(json.dumps(sorted((p for f in sorted(root.glob("p*.parquet")) for p in _file(f)), key=lambda p: p["id"])))
+        kept.write_text(json.dumps(sorted((p for f in sorted(root.glob("*.parquet")) for p in (_file_2024 if f.name == "votes.parquet" else _file)(f)), key=lambda p: p["id"])))
     return json.loads(kept.read_text())
 
 
-async def run(measure: str, client: LLMClient, *, root: Path, out_dir: Path, judge_id: str) -> str:
+async def run(measure: str, client: LLMClient, *, root: Path, out_dir: Path, judge_id: str, year: str = "") -> str:
     model, rows = load_registry()[judge_id], []
 
     def keep(p: dict, **found) -> None:
@@ -103,7 +119,7 @@ async def run(measure: str, client: LLMClient, *, root: Path, out_dir: Path, jud
         await asyncio.gather(*(ask(p, f) for p in pairs(root)
                                for f in ((True, False) if both else (random.Random(f"{measure}-{p['id']}").random() < 0.5,))))
     out_dir.mkdir(parents=True, exist_ok=True)
-    write_jsonl(out_dir / f"arena_{measure}_{judge_id}.jsonl", rows)
+    write_jsonl(out_dir / f"arena{year}_{measure}_{judge_id}.jsonl", rows)
     ok, problem = _answered(rows)
     if problem:
         return f"{measure}: {problem}"
@@ -183,4 +199,71 @@ def compare_judges(out_dir: Path, judge_id: str) -> str:
         for x, y in (("judge", "simple"), ("judge", "rubric"), ("simple", "rubric")):
             d = paired_diff_ci(by[x], by[y])
             out.append(f"- {x} minus {y}: {d[0]:+.2f} ({d[1]:+.2f} to {d[2]:+.2f})")
+    return "\n".join(out)
+
+
+# --- models (E35) -----------------------------------------------------------------------------
+
+BOARDS = {"2024": "2024-10-23", "": "2025-08-07"}  # which published scores belong to which set of votes
+ALIAS = {"gemini-1.5-pro-api-0514": "gemini-1.5-pro-001", "gemini-1.5-flash-api-0514": "gemini-1.5-flash-001", "llama-3.1-405b-instruct": "llama-3.1-405b-instruct-fp8",
+         "amazon.nova-pro-v1:0": "amazon-nova-pro-v1.0", "qwen-max-2025-01-25": "qwen2.5-max"}
+MIN_PAIRS = 10
+
+
+def board(root: Path, date: str) -> dict[str, float]:
+    """People's creative-writing scores of that day, corrected by Arena for length and formatting."""
+    import pyarrow.parquet as pq
+    keep = [("category", "=", "creative_writing"), ("leaderboard_publish_date", "=", date)]
+    return {r["model_name"]: r["rating"] for r in pq.read_table(root / "text_style_control-full.parquet", filters=keep).to_pylist()}
+
+
+def strengths(rows: list[tuple[str, str, float, float]], ridge: float = 1.0) -> dict[str, float]:
+    """rows: (model x, model y, log length ratio x to y, how often x won, 0 to 1). A strength per model with the pull of length taken out."""
+    names = sorted({m for r in rows for m in r[:2]})
+    at = {m: i for i, m in enumerate(names)}
+    x, y = np.zeros((len(rows), len(names) + 1)), np.array([r[3] for r in rows])
+    for i, (a, b, length, _) in enumerate(rows):
+        x[i, at[a]] += 1
+        x[i, at[b]] -= 1
+        x[i, -1] = length
+    w = fit(x, y, ridge)
+    return {m: float(w[at[m]]) for m in names}
+
+
+def models_report(out_dir: Path, board_root: Path, judge_id: str, year: str, draws: int = 1000) -> str:
+    rows = [r for r in read_jsonl(out_dir / f"arena{year}_judge_{judge_id}.jsonl") if r["right"] is not None]
+    score = board(board_root, BOARDS[year])
+    rated = lambda m: score.get(ALIAS.get(m, m))  # noqa: E731
+    val = group_means((r["id"], r["right"]) for r in rows)
+    info = [r for r in {r["id"]: r for r in rows}.values()]
+    count: dict = {}
+    for r in info:
+        for m in (r["good_model"], r["bad_model"]):
+            count[m] = count.get(m, 0) + 1
+    used = [m for m in count if count[m] >= MIN_PAIRS and rated(m) is not None]
+    flip = {r["id"]: i % 2 == 1 for i, r in enumerate(sorted(info, key=lambda r: r["id"]))}
+    said = {"judge": lambda r: val[r["id"]], "longer story": lambda r: r["longer"], "the single votes": lambda r: 1.0}
+
+    def corr(sample: list[dict], pick) -> float:
+        data = [(r["good_model"], r["bad_model"], r["log_length"], pick(r)) for r in sample]
+        if pick is said["longer story"]:  # length must stay in, or nothing is left
+            data = [(a, b, 0.0, v) for a, b, _, v in data]
+        w = strengths([(b, a, -n, 1 - v) if flip[r["id"]] else (a, b, n, v) for r, (a, b, n, v) in zip(sample, data)])
+        here = [m for m in used if m in w]
+        return float(np.corrcoef([w[m] for m in here], [rated(m) for m in here])[0, 1])
+    by: dict = {}
+    for r in info:
+        by.setdefault(r["group"], []).append(r)
+    rng, groups = random.Random(0), sorted(by)
+    samples = [[r for g in rng.choices(groups, k=len(groups)) for r in by[g]] for _ in range(draws)]
+    out = [f"{len(info)} pairs, {len(count)} models, {len(used)} with {MIN_PAIRS} or more pairs and a published score ({BOARDS[year]})."]
+    for name, pick in said.items():
+        rs = sorted(corr(x, pick) for x in samples)
+        out.append(f"- model strengths from {name} against people's scores: r {corr(info, pick):.2f} ({rs[draws // 20]:.2f} to {rs[-draws // 20]:.2f})")
+    for name, near in (("lengths within 1.25", True), ("all pairs", False)):
+        rs = [r for r in info if (not near or abs(r["log_length"]) <= math.log(1.25)) and None not in (rated(r["good_model"]), rated(r["bad_model"]))
+              and rated(r["good_model"]) != rated(r["bad_model"])]
+        up = lambda r, v: v if rated(r["good_model"]) > rated(r["bad_model"]) else 1 - v  # noqa: E731
+        out.append(f"- picks the story of the model people score higher, {name} ({len(rs)}): " + ", ".join(
+            f"{n} {_f(clustered_ci((r['group'], up(r, pick(r))) for r in rs))}" for n, pick in said.items()))
     return "\n".join(out)

@@ -431,19 +431,23 @@ def validate_payoff_checked(part: str = typer.Argument(help="known | people"), j
 
 
 @app.command("validate-arena")
-def validate_arena(measure: str = typer.Argument(help="judge | humor | goal | payoff | arc | simple | rubric | report | compare"), judge: str = typer.Option("claude-sonnet-5.5-cli")) -> None:
+def validate_arena(measure: str = typer.Argument(help="judge | humor | goal | payoff | arc | simple | rubric | report | compare | models"), judge: str = typer.Option("claude-sonnet-5.5-cli"),
+                   year: str = typer.Option("", help="2024 for the older release, else 2025")) -> None:
     """Judge and separate measures against Arena votes on stories by recent models."""
     from storybench.validate import arena
-    if measure not in (*arena.MEASURES, *arena.OTHERS, "report", "compare"):
-        raise typer.BadParameter(f"choose from {', '.join((*arena.MEASURES, *arena.OTHERS))}, report, compare")
+    if measure not in (*arena.MEASURES, *arena.OTHERS, "report", "compare", "models"):
+        raise typer.BadParameter(f"choose from {', '.join((*arena.MEASURES, *arena.OTHERS))}, report, compare, models")
     out = DATA / "validation" / "arena"
+    if measure == "models":
+        return typer.echo(arena.models_report(out, DATA / "external" / "arena-board", judge, year))
     if measure in ("report", "compare"):
         return typer.echo((arena.report if measure == "report" else arena.compare_judges)(out, judge))
 
     async def main():
         client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
         try:
-            return await arena.run(measure, client, root=DATA / "external" / "arena140k", out_dir=out, judge_id=judge)
+            return await arena.run(measure, client, root=DATA / "external" / ("arena100k" if year == "2024" else "arena140k"), out_dir=out,
+                                   judge_id=judge, year=year)
         finally:
             await client.aclose()
 

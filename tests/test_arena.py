@@ -36,3 +36,17 @@ def test_compare_judges(tmp_path):
         write_jsonl(tmp_path / f"arena_{m}_j.jsonl", [{"id": i, "group": str(i), "right": good, "longer": 1.0, "log_length": 0.1 if i < 5 else 0.9} for i in range(10)])
     text = a.compare_judges(tmp_path, "j")
     assert "judge minus simple: +1.00" in text and "lengths within 1.25, 5 pairs" in text and "no choice 1.00" in text
+
+
+def test_strengths_take_length_out():
+    """Model x writes long and wins only because of it; model y is truly better at equal length."""
+    rng = np.random.default_rng(1)
+    true, rows = {"x": 0.0, "y": 1.5, "z": 0.0}, []
+    for _ in range(3000):
+        m, n = rng.choice(list(true), 2, replace=False)
+        length = rng.normal(1.0 * ((m == "x") - (n == "x")), 0.5)
+        rows.append((m, n, length, float(true[m] - true[n] + 2 * length + rng.logistic() > 0)))
+    w = a.strengths(rows)
+    assert w["y"] - w["x"] > 1 and abs(w["x"] - w["z"]) < 0.4
+    no_length = a.strengths([(m, n, 0.0, v) for m, n, _, v in rows])
+    assert no_length["x"] > no_length["z"] + 1
