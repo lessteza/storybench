@@ -430,6 +430,26 @@ def validate_payoff_checked(part: str = typer.Argument(help="known | people"), j
     typer.echo(asyncio.run(main()))
 
 
+@app.command("validate-arena")
+def validate_arena(measure: str = typer.Argument(help="judge | humor | goal | payoff | arc | report"), judge: str = typer.Option("claude-sonnet-5.5-cli")) -> None:
+    """Judge and separate measures against Arena votes on stories by recent models."""
+    from storybench.validate import arena
+    if measure not in (*arena.MEASURES, "report"):
+        raise typer.BadParameter(f"choose from {', '.join(arena.MEASURES)}, report")
+    out = DATA / "validation" / "arena"
+    if measure == "report":
+        return typer.echo(arena.report(out, judge))
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await arena.run(measure, client, root=DATA / "external" / "arena140k", out_dir=out, judge_id=judge)
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
 @app.command("validate-planted")
 def validate_planted(part: str = typer.Argument(help="write | judge | guess | people"),
                      exp: str = typer.Argument("threat", help="threat | hint | payoff | uncertainty"),

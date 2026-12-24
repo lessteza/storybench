@@ -1,0 +1,31 @@
+import numpy as np
+
+from storybench.runs import write_jsonl
+from storybench.validate import arena as a
+
+
+def test_selection():
+    story = "word " * 300
+    assert a.usable("Write a short story about a lighthouse.", story, story)
+    assert not a.usable("Write a poem and a story about a lighthouse.", story, story)
+    assert not a.usable("What is a lighthouse?", story, story)
+    assert not a.usable("Write a short story about a lighthouse.", story, "too short")
+
+
+def test_weights_recover_a_known_rule():
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=(600, 2))
+    y = x @ [2.0, 0.0] + rng.logistic(size=600) > 0
+    x = np.where(y[:, None], x, -x)  # chosen story minus the other
+    p = a.held_out(x, [str(i) for i in range(600)])
+    assert (p > 0.5).mean() > 0.7
+    noise = a.held_out(rng.normal(size=(600, 2)), [str(i) for i in range(600)])
+    assert 0.42 < (noise > 0.5).mean() < 0.58
+
+
+def test_report_shows_a_lean(tmp_path):
+    for m in a.MEASURES:
+        write_jsonl(tmp_path / f"arena_{m}_j.jsonl", [{"id": i, "group": str(i), "right": float(i % 2), "longer": float(i % 2), "log_length": 0.3 if i % 2 else -0.3,
+                                                       "good_model": "claude-x" if i % 2 else "o3", "bad_model": "o3" if i % 2 else "claude-x"} for i in range(40)])
+    text = a.report(tmp_path, "j")
+    assert "picks the longer story: people 0.50" in text and "judge 1.00" in text and "40 pairs" in text

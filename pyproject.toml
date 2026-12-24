@@ -13,7 +13,7 @@ dependencies = [
 
 [project.optional-dependencies]
 paper = ["typst>=0.13", "matplotlib>=3.8"]  # builds paper/storybench.pdf
-validate = ["pyarrow>=16"]  # reads the LitBench parquet file
+validate = ["pyarrow>=16", "numpy>=1.26"]  # reads the LitBench and Arena files, fits weights
 dev = ["pytest>=8", "pytest-asyncio>=0.23"]
 
 [project.scripts]
