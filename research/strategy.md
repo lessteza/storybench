@@ -18,6 +18,7 @@ Two things make that different from what exists.
 
 - Claim rankings of **models over many stories** (families: r 0.80 with people), not verdicts on one close pair (0.54 at equal length).
 - **Control length**: always show the length baseline, compare stories of like length.
+- **Never claim to predict votes better than others**: a simple question and a rubric do as well (0.65, 0.64; ours 0.64, [E34](results-2026-12-24.md)). Claim resistance to polish, tested measures, open failures.
 - Learned weights bring nothing yet. The parts stay a profile beside the verdict, never a sum.
 - What a public vote cannot give: several readers per pair, and human stories against current models.
 

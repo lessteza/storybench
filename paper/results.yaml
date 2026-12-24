@@ -1,6 +1,6 @@
 # Every number the paper prints from data. Intervals are 90%: [mean, low, high].
 # Sources: research/results-*.md for 2026-12-05/06 runs; fresh_litbench and sabotage are from 2026-12-22.
-version: version 8, 24 December 2026
+version: version 9, 24 December 2026
 
 style_swap:
   same_winner: 0.95
@@ -183,3 +183,8 @@ arena:  # 295 pairs, research/results-2026-12-24.md; [question, agreement, minus
   - [Earned change, [0.52, 0.48, 0.57], [-0.10, -0.15, -0.04]]
 arena_even: [0.54, 0.47, 0.62]
 arena_family: [0.80, 0.32, 0.88]
+judges:  # E34; [judge, all pairs, similar length]
+  - ["Ours", [0.64, 0.60, 0.69], [0.54, 0.47, 0.62]]
+  - ["Simple question: which is better?", [0.65, 0.60, 0.69], [0.51, 0.43, 0.59]]
+  - ["Rubric of 13 criteria, each story alone", [0.64, 0.59, 0.68], [0.50, 0.42, 0.58]]
+  - ["Always the longer story", [0.62, 0.57, 0.67], [0.56, 0.47, 0.64]]

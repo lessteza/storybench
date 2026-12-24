@@ -13,6 +13,12 @@ Arena published 135,634 votes from 2025, with the texts @arena140k. By fixed rul
 
 *Nothing beats length.* The judge is better than chance but not clearly better than picking the longer story (@arena). On the 98 pairs of similar length it agrees with the vote #ci(r.arena_even) of the time (looked at afterwards). It is not wavering: on 0.90 of pairs it gives the same answer in both orders.
 
+*The usual judges do no better, and no worse.* We put two common designs to the same pairs with the same model: a simple question and a rubric in the style of other benchmarks, not a copy of one (@judges). The differences from our judge are −0.01 (−0.04 to +0.02) and 0.00 (−0.04 to +0.05). How the judge is asked hardly matters for predicting these votes. What sets our prompt apart is that it falls for polish less often, and votes do not test that.
+
+#figure(caption: [Three ways of judging, one model, the same 295 votes. The right column has the 98 pairs whose lengths are within 1.25 times of each other.], table(columns: (1fr, auto, auto), rule,
+  table.header([*Judge*], [*All pairs*], [*Similar length*]), thin,
+  ..r.judges.map(h => ([#h.at(0)], ci(h.at(1)), ci(h.at(2)))).flatten(), rule)) <judges>
+
 *Models are easier than stories.* Over ten model families, the judge's win rates follow people's: _r_ = #ci(r.arena_family), also looked at afterwards. A ranking built on many stories can hold while a verdict on one close pair does not. The benchmark should claim only the first.
 
 *No sign of favouring its own family.* Where one of the two stories is by Claude (96 pairs), people pick it 0.60 of the time and the judge 0.58.

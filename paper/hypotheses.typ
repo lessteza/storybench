@@ -23,4 +23,5 @@
   [H18], [Whether a character's path is earned can be measured, and readers prefer it.], [Partly], [Measured: yes, 0.94 on planted stories. Preferred: no sign, 0.54 on upvotes. Fails on literary stories.],
   [H19], [The judge agrees with people on recent models better than story length does.], [Not shown], [0.64 against 0.62 on 295 votes. Win rates of model families do agree.],
   [H20], [Separate measures, weighted by votes, improve on the judge.], [Not shown], [0.62 with them, 0.64 without, on held-out pairs.],
+  [H21], [Our judge predicts votes better than a simple question or a rubric.], [Not shown], [0.64 against 0.65 and 0.64 on 295 votes.],
   rule)) <hyp>
