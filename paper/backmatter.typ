@@ -14,6 +14,7 @@ storybench validate-continuity               # plot holes in single stories
 storybench validate-grid judge --pool main   # one factor weakened at a time
 storybench validate-planted judge hint       # hints, twists and decoys in plain stories
 storybench validate-meaning judge arc        # is a character's change earned?
+storybench validate-arena report             # against 295 public votes
 storybench vote-humans                       # blind page: human or model story?
 storybench vote-page runs/cross-test.yaml    # blind page for human readers
 python paper/build.py                        # this document
@@ -32,3 +33,4 @@ python paper/build.py                        # this document
 - *Version 5, 23 December 2026.* Pull and Payoff tested and dropped. The factor grid: goal and humor pass. The judge compared with people on human and model stories, and with corrected and reworded copies. A small overlap between LitBench test sets corrected; no conclusion changes. H12 to H14 added.
 - *Version 6, 23 December 2026.* Five tests from the theory of cognitive and experiential interest: threat and oddity, hint and twist, solvable uncertainty, life themes, personal interest. A payoff question looked good on 100 pairs and failed its confirmation. H15 to H17 added.
 - *Version 7, 23 December 2026.* Character arcs, symbols and takeaways. Earned change passes every test of the instrument but does not predict votes. First trial of learned weights. H18 added.
+- *Version 8, 24 December 2026.* 295 public votes on stories by models of 2025: no measure surely beats length, no sign of favouring Claude, learned weights do not help. Arcs fail on literary stories; takeaways do not predict votes and are dropped. The New Yorker comparison repeated without paragraph breaks. H19 and H20 added.

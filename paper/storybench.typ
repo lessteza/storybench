@@ -152,6 +152,10 @@ We keep it as a diagnostic and do not use it in any score. The lesson is that su
 
 #include "people.typ"
 
+== Votes on recent models <arena-votes>
+
+#include "arena.typ"
+
 = Results: how do the models compare?
 
 These results are early. They cover #r.cross_test.prompts prompts with two stories per model on each, 72 stories in total, judged with prompt v1 by Claude Sonnet 5.5 and GPT-6.2 Sol.
@@ -167,7 +171,7 @@ Two judges that agree can still share the same blind spot. No human has yet comp
 
 = What we cannot claim yet <limits>
 
-+ *Little human evidence on current models.* The judge prefers new Opus stories to good human ones without exception (@people), and no reader has checked that. The one test on model-written stories used models from 2024 and 2025 and gave a thin margin. This is the largest gap. Agreement between judges does not fill it: in one study 25 model judges agreed with each other far more than people did, and only weakly with people's ranking @kyoto.
++ *Little human evidence on current models.* The judge prefers new Opus stories to good human ones without exception (@people), and no reader has checked that. Two sets of votes on model-written stories, up to summer 2025, give the judge no sure lead over picking the longer story (@arena-votes). This is the largest gap. Agreement between judges does not fill it: in one study 25 model judges agreed with each other far more than people did, and only weakly with people's ranking @kyoto.
 + *One judge family in the new tests.* Everything since 22 December used Claude models only.
 + *Few prompts.* Six of the 43 prompts carry the model comparison. Results on other kinds of story could differ.
 + *Two model families.* No Google, xAI, Meta or open-weight frontier model has been tested.

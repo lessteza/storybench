@@ -45,3 +45,10 @@ for f in 892053:Stems 892057:Endings_H 892054:Endings_F 892051:Endings_Z; do
   fetch "https://borealisdata.ca/api/access/datafile/${f%%:*}" $ns/${f#*:}.zip
   [ -d "$ns/${f#*:}" ] || unzip -q "$ns/${f#*:}.zip" -d $ns
 done
+
+# Arena votes of 2025 (prompts CC-BY-4.0). 1.6 GB, so only with ARENA=1
+if [ "${ARENA:-0}" = 1 ]; then
+  for i in 0 1 2 3 4 5 6; do
+    fetch https://huggingface.co/datasets/lmarena-ai/arena-human-preference-140k/resolve/main/data/train-0000$i-of-00007.parquet data/external/arena140k/p$i.parquet
+  done
+fi

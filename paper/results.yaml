@@ -1,6 +1,6 @@
 # Every number the paper prints from data. Intervals are 90%: [mean, low, high].
 # Sources: research/results-*.md for 2026-12-05/06 runs; fresh_litbench and sabotage are from 2026-12-22.
-version: version 7, 23 December 2026
+version: version 8, 24 December 2026
 
 style_swap:
   same_winner: 0.95
@@ -168,6 +168,18 @@ arc:
   ring: [0.94, 0.88, 0.98]
   firm: [0.95, 0.89, 1.00]
   people: [0.54, 0.47, 0.61]
+  experts: [0.43, 0.30, 0.55]
+symbol_experts: [0.64, 0.51, 0.76]
 takeaway:
+  people: [0.46, 0.38, 0.54]
   intact: [0.81, 0.67, 0.94]
   shuffled: [0.69, 0.54, 0.83]
+
+arena:  # 295 pairs, research/results-2026-12-24.md; [question, agreement, minus the longer story]
+  - [Ordinary judge, [0.64, 0.60, 0.69], [0.02, -0.03, 0.07]]
+  - [Humor, [0.63, 0.58, 0.68], [0.01, -0.05, 0.07]]
+  - [Setup and payoff, [0.57, 0.53, 0.61], [-0.05, -0.11, 0.01]]
+  - [Goal and stakes, [0.55, 0.50, 0.60], [-0.07, -0.13, -0.01]]
+  - [Earned change, [0.52, 0.48, 0.57], [-0.10, -0.15, -0.04]]
+arena_even: [0.54, 0.47, 0.62]
+arena_family: [0.80, 0.32, 0.88]

@@ -14,6 +14,13 @@ Two things make that different from what exists.
    wrong. [Judgemark](https://github.com/EQ-bench/Judgemark-v2) already tests creative-writing judges in public, for
    stability and for telling models apart. Ours adds stories with planted faults, where the right answer is known.
 
+## Updated 24 December: what 295 public votes on recent models changed ([E33](results-2026-12-24.md))
+
+- Claim rankings of **models over many stories** (families: r 0.80 with people), not verdicts on one close pair (0.54 at equal length).
+- **Control length**: always show the length baseline, compare stories of like length.
+- Learned weights bring nothing yet. The parts stay a profile beside the verdict, never a sum.
+- What a public vote cannot give: several readers per pair, and human stories against current models.
+
 ## Why not simply a better judge
 
 - Professional readers beat us on human judgment, and Surge AI already pays them.
@@ -47,8 +54,8 @@ The full list of candidate measures and the test each must pass is in [measures.
 | ~~Earned surprise~~ | Reader quotes earlier lines whose meaning changed; a second model checks each | **Dropped as a headline on 23 December.** Never fooled by shuffled stories, but does not follow people's ratings (+0.08), and the human lead vanished once each writer wrote the whole story (-0.37, -0.77 to +0.03). Diagnostic only |
 | **Humor** | "Which story is funnier, going by lines that are meant to be funny and work?" | **Passes the factor grid and agrees with upvotes 0.61.** Provisional: 8 stories in the grid |
 | Goal and stakes | "In which story is it clearer what someone wants, and what failing would cost?" | Passes the grid, does not predict upvotes (0.52). Reported as a description |
-| Earned change | "Whose inner path is better earned?", three lines quoted, order checked by code | Passes every instrument test; does not predict upvotes (0.54). Description ([E28](results-2026-12-23e.md)) |
-| Takeaway | Three readers write one sentence each; do they agree on something that fits this story only? | First tests passed, narrowly on shuffled stories. Votes not yet tried |
+| Earned change | "Whose inner path is better earned?", three lines quoted, order checked by code | Sound on planted stories; does not predict votes (0.54, 0.52) and fails on literary stories (0.43 with experts). Description of short stories only ([E28, E32](results-2026-12-23e.md)) |
+| Takeaway | Three readers write one sentence each; do they agree on something that fits this story only? | Stopped: nearly every story has one; 0.46 on votes |
 | Setup and payoff, both lines quoted | "Does something later give an early line a new meaning?" | **Not scored** ([E27](results-2026-12-23d.md)). Near perfect on planted hints, but fooled by shuffled stories. A second model checking each pair is the next idea |
 | ~~Pull, Payoff~~ | Which half would you finish; does the ending beat the expected one | **Dropped on 23 December.** Reject nonsense, do not follow people |
 | **Originality** | "Which of these two is closer to this story?" across writers on one prompt | **Passed its first test** ([results](results-2026-12-23.md)): follows plot over prose 87 of 87 times, agrees with people 0.80 and with GPT-5 0.81. Damaged stories also look original, so it counts only among sound ones. Now a stage: `storybench originality` |
