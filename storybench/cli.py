@@ -454,6 +454,27 @@ def validate_arena(measure: str = typer.Argument(help="judge | humor | goal | pa
     typer.echo(asyncio.run(main()))
 
 
+@app.command("validate-current")
+def validate_current(root: Path = typer.Argument(help="clone of lechmazur/writing"), part: str = typer.Option("ours", help="theirs | ours | report"),
+                     judge: str = typer.Option("claude-sonnet-5.5-cli")) -> None:
+    """Do model judges rank current models as people do? Another benchmark's stories and ranking, Arena's scores."""
+    from storybench.validate import current
+    board, out = DATA / "external" / "arena-board", DATA / "validation" / "current"
+    if part == "theirs":
+        return typer.echo(current.theirs_report(root, board))
+    if part == "report":
+        return typer.echo(current.report(root, board, out, judge))
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await current.run(client, root=root, board_root=board, out_dir=out, judge_id=judge)
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
 @app.command("validate-planted")
 def validate_planted(part: str = typer.Argument(help="write | judge | guess | people"),
                      exp: str = typer.Argument("threat", help="threat | hint | payoff | uncertainty"),
