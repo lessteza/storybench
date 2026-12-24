@@ -19,10 +19,24 @@ Arena published 135,634 votes from 2025, with the texts @arena140k. By fixed rul
   table.header([*Judge*], [*All pairs*], [*Similar length*]), thin,
   ..r.judges.map(h => ([#h.at(0)], ci(h.at(1)), ci(h.at(2)))).flatten(), rule)) <judges>
 
-*Models are easier than stories.* Over ten model families, the judge's win rates follow people's: _r_ = #ci(r.arena_family), also looked at afterwards. A ranking built on many stories can hold while a verdict on one close pair does not. The benchmark should claim only the first.
-
 *No sign of favouring its own family.* Where one of the two stories is by Claude (96 pairs), people pick it 0.60 of the time and the judge 0.58.
 
 *Learned weights.* We fitted weights for judge, length and the four separate questions on these votes and tested them on held-out pairs. The four questions add nothing we can show: 0.62 with them, 0.64 without. So they stay descriptions.
 
 One anonymous vote per pair cannot tell a weak judge from a matter of taste. In a recent study seven readers of close pairs from GPT-5 and others barely agreed with each other (Krippendorff's alpha 0.07), while a model judge preferred the reasoning model in 59 of 60 pairs @zheng2026.
+
+== Does the judge rank models as people do? <arena-models>
+
+A single vote is mostly taste. Arena also publishes a creative-writing score per model from hundreds to thousands of votes, corrected for length and formatting @arenaboard. We took new pairs, 371 from votes of summer 2024 @arena100k, fixed the rules, and compared.
+
+*Yes, at equal length.* With the pull of length taken out, the judge's strengths for 28 models follow people's scores, _r_ = #ci(r.models_2024.r). Among pairs of similar length it picks the story of the model people score higher #ci(r.models_2024.near) of the time. On these pairs it also beats length against the single votes, by #sci(r.models_2024.over_length).
+
+#figure(caption: [How often each picks the story whose model people score higher in creative writing. The 2024 pairs were the test. The 2025 pairs had been looked at before.], table(columns: (1fr, auto, auto, auto, auto), rule,
+  table.header([], [*2024*], [*similar length*], [*2025*], [*similar length*]), thin,
+  ..r.model_picks.map(h => ([#h.at(0)], ..h.slice(1).map(x => [#f2(x)]))).flatten(), rule)) <picks>
+
+*The judge follows the crowd better than one voter does,* by #sci(r.models_2024.over_voter) over both sets (looked at afterwards). So the low agreement with single votes says as much about single votes as about the judge.
+
+*It is not better than the usual designs here either.* On the 2025 pairs the simple question reaches 0.72 and the rubric 0.74, against 0.72 for ours.
+
+People's scores cover all creative writing, not only stories, and come from visitors of a chat site, not from trained readers.

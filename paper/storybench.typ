@@ -167,11 +167,14 @@ These results are early. They cover #r.cross_test.prompts prompts with two stori
 - *The gap is not caused by the setup.* GPT models ran inside a coding agent and Claude models did not. Giving Claude Opus 5.5 its own agent instructions moved its win rate from 0.07 to 0.16 against a stronger field, far from closing the gap.
 - *Winning and novelty are different things.* Claude Haiku 5.5 wins rarely but produces as many rare ideas as GPT-6.2 Astra. Its hit rate is zero because none of its rare stories also passed the quality bar and the borrowed-idea check.
 
-Two judges that agree can still share the same blind spot. No human has yet compared these stories, so the table shows what current judges prefer, not a settled ranking.
+*People disagree with this ranking.* Arena's creative-writing scores of December 2026 @arenaboard put Claude Opus 5.5 above both GPT-6.2 models (@current). The two are not the same measurement: six prompts, one fixed length, an older judge prompt and medium effort here; all creative writing and higher effort settings there. Until the difference is explained, @models should be read as a trial of the machinery and not as a result about the models.
+
+#tab((1fr, auto, auto, auto), caption: [Current models: people's creative-writing scores on Arena, and the win rate in our pilot.], ([Model], [Arena score], [Corrected for length], [Our win rate]),
+  ..r.current.map(w => ([#w.at(0)], [#w.at(1)], [#w.at(2)], [#f2(w.at(3))])).flatten()) <current>
 
 = What we cannot claim yet <limits>
 
-+ *Little human evidence on current models.* The judge prefers new Opus stories to good human ones without exception (@people), and no reader has checked that. Two sets of votes on model-written stories, up to summer 2025, give the judge no sure lead over picking the longer story (@arena-votes). This is the largest gap. Agreement between judges does not fill it: in one study 25 model judges agreed with each other far more than people did, and only weakly with people's ranking @kyoto.
++ *Little human evidence on current models.* The judge prefers new Opus stories to good human ones without exception (@people), and no reader has checked that. On model-written stories up to summer 2025 the judge ranks models much as people do (@arena-models), but for the newest models our pilot ranking contradicts them (@current). This is the largest gap. Agreement between judges does not fill it: in one study 25 model judges agreed with each other far more than people did, and only weakly with people's ranking @kyoto.
 + *One judge family in the new tests.* Everything since 22 December used Claude models only.
 + *Few prompts.* Six of the 43 prompts carry the model comparison. Results on other kinds of story could differ.
 + *Two model families.* No Google, xAI, Meta or open-weight frontier model has been tested.

@@ -16,7 +16,8 @@ Two things make that different from what exists.
 
 ## Updated 24 December: what 295 public votes on recent models changed ([E33](results-2026-12-24.md))
 
-- Claim rankings of **models over many stories** (families: r 0.80 with people), not verdicts on one close pair (0.54 at equal length).
+- Claim rankings of **models over many stories**: at equal length the judge ranks 28 models of 2024 much as people do (r 0.69, [E35](results-2026-12-24.md)). Never verdicts on one close pair.
+- **Do not show the pilot ranking of current models**: people put Claude Opus 5.5 above GPT-6.2, our pilot the reverse. Explaining this comes first.
 - **Control length**: always show the length baseline, compare stories of like length.
 - **Never claim to predict votes better than others**: a simple question and a rubric do as well (0.65, 0.64; ours 0.64, [E34](results-2026-12-24.md)). Claim resistance to polish, tested measures, open failures.
 - Learned weights bring nothing yet. The parts stay a profile beside the verdict, never a sum.

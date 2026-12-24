@@ -35,3 +35,4 @@ python paper/build.py                        # this document
 - *Version 7, 23 December 2026.* Character arcs, symbols and takeaways. Earned change passes every test of the instrument but does not predict votes. First trial of learned weights. H18 added.
 - *Version 8, 24 December 2026.* 295 public votes on stories by models of 2025: no measure surely beats length, no sign of favouring Claude, learned weights do not help. Arcs fail on literary stories; takeaways do not predict votes and are dropped. The New Yorker comparison repeated without paragraph breaks. H19 and H20 added.
 - *Version 9, 24 December 2026.* Our judge against a simple question and a rubric on the same votes: no difference shown. H21 added.
+- *Version 10, 24 December 2026.* The judge ranks models of 2024 much as people do at equal length (371 new pairs). The pilot ranking of current models contradicts people's scores and is withdrawn as a result. H22 added.
