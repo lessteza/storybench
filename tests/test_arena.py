@@ -29,3 +29,10 @@ def test_report_shows_a_lean(tmp_path):
                                                        "good_model": "claude-x" if i % 2 else "o3", "bad_model": "o3" if i % 2 else "claude-x"} for i in range(40)])
     text = a.report(tmp_path, "j")
     assert "picks the longer story: people 0.50" in text and "judge 1.00" in text and "40 pairs" in text
+
+
+def test_compare_judges(tmp_path):
+    for m, good in (("judge", 1.0), ("simple", 0.0), ("rubric", 0.5)):
+        write_jsonl(tmp_path / f"arena_{m}_j.jsonl", [{"id": i, "group": str(i), "right": good, "longer": 1.0, "log_length": 0.1 if i < 5 else 0.9} for i in range(10)])
+    text = a.compare_judges(tmp_path, "j")
+    assert "judge minus simple: +1.00" in text and "lengths within 1.25, 5 pairs" in text and "no choice 1.00" in text

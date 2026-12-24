@@ -20,6 +20,7 @@ from storybench.metrics.stats import clustered_ci, group_means, mean_ci, paired_
 from storybench.runs import read_jsonl, write_jsonl
 from storybench.stages.judge import parse_winner
 from storybench.validate import meaning, planted
+from storybench.validate.baselines import rubric_overall, rubric_request
 from storybench.validate.faceoff import pairwise_request
 from storybench.validate.grid import FACTORS, _answered, _ask, _f
 
@@ -30,6 +31,7 @@ OTHER = re.compile(r"\b(storyboard|story board|user stor|script|screenplay|promp
                    r"rewrite|edit|improve|translate|review|analy[sz]e|dialogue only|five|three|ideas?|synopsis|plot)\b", re.I)
 PARTS = ("humor", "goal", "payoff", "arc")
 MEASURES = ("judge", *PARTS)
+OTHERS = ("simple", "rubric")  # the two usual judge designs, E34
 words = lambda t: len(t.split())  # noqa: E731
 
 
@@ -66,10 +68,19 @@ def pairs(root: Path) -> list[dict]:
 async def run(measure: str, client: LLMClient, *, root: Path, out_dir: Path, judge_id: str) -> str:
     model, rows = load_registry()[judge_id], []
 
+    def keep(p: dict, **found) -> None:
+        rows.append({"id": p["id"], "group": p["prompt"].strip().lower()[:200], "longer": float(words(p["good"]) > words(p["bad"])), "good_model": p["good_model"],
+                     "bad_model": p["bad_model"], "log_length": math.log(words(p["good"]) / words(p["bad"])), **found})
+
+    async def rate(p: dict) -> None:
+        texts = await asyncio.gather(*(meaning._text(client, rubric_request(model, p["prompt"], p[k])) for k in ("good", "bad")))
+        x, y = (None if t.startswith("ERROR ") else rubric_overall(t) for t in texts)
+        keep(p, right=None if x is None or y is None else 0.5 if x == y else float(x > y), scores=[x, y], text=texts)
+
     async def ask(p: dict, first: bool) -> None:
         a, b = (p["good"], p["bad"]) if first else (p["bad"], p["good"])
-        if measure == "judge":
-            request = pairwise_request(model, "v2", p["prompt"], a, b)
+        if measure in ("judge", "simple"):
+            request = pairwise_request(model, "v2" if measure == "judge" else "generic", p["prompt"], a, b)
         elif measure == "payoff":
             request = _ask(model, planted.ASK_PAYOFF.format(a=a, b=b), 700)
         elif measure == "arc":
@@ -84,9 +95,13 @@ async def run(measure: str, client: LLMClient, *, root: Path, out_dir: Path, jud
         else:
             v = None if t.startswith("ERROR ") else parse_winner(t)
             right = None if v is None else float(v == ("A" if first else "B"))
-        rows.append({"id": p["id"], "group": p["prompt"].strip().lower()[:200], "right": right, "text": t, "longer": float(words(p["good"]) > words(p["bad"])),
-                     "good_first": first, "good_model": p["good_model"], "bad_model": p["bad_model"], "log_length": math.log(words(p["good"]) / words(p["bad"]))})
-    await asyncio.gather(*(ask(p, f) for p in pairs(root) for f in ((True, False) if measure == "judge" else (random.Random(f"{measure}-{p['id']}").random() < 0.5,))))
+        keep(p, right=right, text=t, good_first=first)
+    if measure == "rubric":
+        await asyncio.gather(*(rate(p) for p in pairs(root)))
+    else:
+        both = measure in ("judge", "simple")
+        await asyncio.gather(*(ask(p, f) for p in pairs(root)
+                               for f in ((True, False) if both else (random.Random(f"{measure}-{p['id']}").random() < 0.5,))))
     out_dir.mkdir(parents=True, exist_ok=True)
     write_jsonl(out_dir / f"arena_{measure}_{judge_id}.jsonl", rows)
     ok, problem = _answered(rows)
@@ -152,4 +167,20 @@ def report(out_dir: Path, judge_id: str) -> str:
         d = paired_diff_ci(judge, people)
         out.append(f"- picks {name}: people {_f(mean_ci(list(people.values())))}, judge {_f(mean_ci(list(judge.values())))}, judge minus people "
                    f"{d[0]:+.2f} ({d[1]:+.2f} to {d[2]:+.2f}), {len(rs)} pairs")
+    return "\n".join(out)
+
+
+def compare_judges(out_dir: Path, judge_id: str) -> str:
+    """Our judge, the simple question and the rubric on the same votes (E34)."""
+    data = {m: [r for r in read_jsonl(out_dir / f"arena_{m}_{judge_id}.jsonl") if r["right"] is not None] for m in ("judge", *OTHERS)}
+    out = []
+    for name, near in (("all pairs", False), ("lengths within 1.25", True)):
+        rs = {m: [r for r in v if not near or abs(r["log_length"]) <= math.log(1.25)] for m, v in data.items()}
+        out.append(f"{name}, {len({r['id'] for r in rs['judge']})} pairs; the longer story {_f(clustered_ci((r['group'], r['longer']) for r in rs['judge']))}")
+        out += [f"- {m}: {_f(clustered_ci((r['group'], r['right']) for r in v))}, picks the longer story "
+                f"{np.mean([r['right'] if r['longer'] else 1 - r['right'] for r in v]):.2f}, no choice {np.mean([r['right'] == 0.5 for r in v]):.2f}" for m, v in rs.items()]
+        by = {m: group_means((r["group"], r["right"]) for r in v) for m, v in rs.items()}
+        for x, y in (("judge", "simple"), ("judge", "rubric"), ("simple", "rubric")):
+            d = paired_diff_ci(by[x], by[y])
+            out.append(f"- {x} minus {y}: {d[0]:+.2f} ({d[1]:+.2f} to {d[2]:+.2f})")
     return "\n".join(out)

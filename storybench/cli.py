@@ -431,14 +431,14 @@ def validate_payoff_checked(part: str = typer.Argument(help="known | people"), j
 
 
 @app.command("validate-arena")
-def validate_arena(measure: str = typer.Argument(help="judge | humor | goal | payoff | arc | report"), judge: str = typer.Option("claude-sonnet-5.5-cli")) -> None:
+def validate_arena(measure: str = typer.Argument(help="judge | humor | goal | payoff | arc | simple | rubric | report | compare"), judge: str = typer.Option("claude-sonnet-5.5-cli")) -> None:
     """Judge and separate measures against Arena votes on stories by recent models."""
     from storybench.validate import arena
-    if measure not in (*arena.MEASURES, "report"):
-        raise typer.BadParameter(f"choose from {', '.join(arena.MEASURES)}, report")
+    if measure not in (*arena.MEASURES, *arena.OTHERS, "report", "compare"):
+        raise typer.BadParameter(f"choose from {', '.join((*arena.MEASURES, *arena.OTHERS))}, report, compare")
     out = DATA / "validation" / "arena"
-    if measure == "report":
-        return typer.echo(arena.report(out, judge))
+    if measure in ("report", "compare"):
+        return typer.echo((arena.report if measure == "report" else arena.compare_judges)(out, judge))
 
     async def main():
         client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
