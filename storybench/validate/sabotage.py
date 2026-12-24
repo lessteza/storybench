@@ -30,6 +30,8 @@ def sabotage(paras: list[str], donor: list[str], kind: str, rng: random.Random) 
     cut = len(paras) * 2 // 3
     if kind == "shuffle":
         out = paras[:]
+        if len(set(paras)) < 2:
+            raise ValueError("nothing to shuffle: fewer than two different paragraphs")
         while out == paras:
             rng.shuffle(out)
         return out

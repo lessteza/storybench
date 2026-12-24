@@ -1,8 +1,12 @@
 import asyncio
 import json
+import random
 import re
 
+import pytest
+
 from storybench.validate import meaning as m
+from storybench.validate import sabotage
 
 TEXT = "Anna never once asked for help. The ladder slipped and she hung there alone. She called down to her brother at last."
 GOOD = {"before": "Anna never once asked for help", "cause": "The ladder slipped and she hung there", "after": "She called down to her brother"}
@@ -53,3 +57,11 @@ def test_takeaway_matching_finds_agreement(tmp_path, monkeypatch):
     monkeypatch.setattr(m, "_text", fake)
     report = asyncio.run(m.takeaway(None, out_dir=tmp_path, judge_id=m.READERS[0]))
     assert "intact: readers' sentences matched 1.00" in report and "shuffled: readers' sentences matched 0.00" in report
+
+
+def test_text_without_paragraphs_can_be_shuffled():
+    text = " ".join(f"Sentence number {i} ends here." for i in range(23))
+    b = m.sentence_blocks(text)
+    assert len(b) == 5 and " ".join(b) == text
+    with pytest.raises(ValueError):
+        sabotage.sabotage([text], [], "shuffle", random.Random(0))

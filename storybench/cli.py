@@ -395,7 +395,8 @@ def validate_meaning(part: str = typer.Argument(help="write | judge | people"), 
 @app.command("validate-professional")
 def validate_professional(kind: str = typer.Argument(help="arc | symbol"),
                           reader_root: Path = typer.Argument(help="0_1_datasets_preparation of a clone of grmarco/the-reader-is-the-metric"),
-                          judge: str = typer.Option("claude-sonnet-5.5-cli"), writer: str = typer.Option("claude-opus-5.5-cli")) -> None:
+                          judge: str = typer.Option("claude-sonnet-5.5-cli"), writer: str = typer.Option("claude-opus-5.5-cli"),
+                          flat: bool = typer.Option(False, help="arc: remove paragraph breaks on both sides")) -> None:
     """Arcs and symbols in New Yorker and model stories, against expert writers' answers."""
     from storybench.validate import meaning
     if kind not in ("arc", "symbol"):
@@ -404,7 +405,7 @@ def validate_professional(kind: str = typer.Argument(help="arc | symbol"),
     async def main():
         client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
         try:
-            return await meaning.professional(kind, client, out_dir=DATA / "validation" / "meaning", judge_id=judge, writer_id=writer, root=reader_root)
+            return await meaning.professional(kind, client, out_dir=DATA / "validation" / "meaning", judge_id=judge, writer_id=writer, root=reader_root, flat=flat)
         finally:
             await client.aclose()
 

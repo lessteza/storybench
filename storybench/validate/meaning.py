@@ -12,6 +12,7 @@ import asyncio
 import itertools
 import json
 import random
+import re
 from pathlib import Path
 
 from storybench.config import load_registry
@@ -329,14 +330,20 @@ def expert_pairs(root: Path) -> list[dict]:
     return out
 
 
-async def professional(kind: str, client: LLMClient, *, out_dir: Path, judge_id: str, writer_id: str, root: Path) -> str:
+async def professional(kind: str, client: LLMClient, *, out_dir: Path, judge_id: str, writer_id: str, root: Path,
+                       flat: bool = False) -> str:
+    """flat: no paragraph breaks on either side, human against model only (the human texts were published without breaks)."""
     reg, out, rows = load_registry(), [], []
     model, pairs = reg[judge_id], expert_pairs(root)
+    if flat:
+        pairs = [p for p in pairs if p["x"] == "NewYorker"]
     human = [p for p in pairs if p["x"] == "NewYorker" and p["y"] == "GPT4"]
 
     async def ask(part: str, plot: str, a: str, b: str, first: bool, **extra) -> None:
+        if flat:
+            a, b = (" ".join(t.split()) for t in (a, b))
         one, two = (a, b) if first else (b, a)
-        if part == "judge":
+        if part.endswith("judge"):
             t = await _text(client, pairwise_request(model, "v2", extra["prompt"], one, two))
             v = None if t.startswith("ERROR ") else parse_winner(t)
             right = None if v is None else float(v == ("A" if first else "B"))
@@ -346,8 +353,10 @@ async def professional(kind: str, client: LLMClient, *, out_dir: Path, judge_id:
         rows.append({"part": part, "group": plot, "right": right, "text": t, "longer": float(len(a.split()) > len(b.split())), **extra})
     if kind == "symbol":
         rng = random.Random(0)
-        await asyncio.gather(*(ask("shuffled", p["plot"], p["a"], bad, f) for p in human
-                               for bad in ["\n\n".join(sabotage.sabotage(paragraphs(p["a"]), [], "shuffle", rng))] for f in (True, False)))
+        # these texts have no paragraph breaks: both copies are cut into the same blocks
+        cut = [(p["plot"], sentence_blocks(p["a"])) for p in human]
+        await asyncio.gather(*(ask("shuffled", plot, "\n\n".join(b), bad, f) for plot, b in cut
+                               for bad in ["\n\n".join(sabotage.sabotage(b, [], "shuffle", rng))] for f in (True, False)))
         ok, problem = _answered(rows)
         if problem:
             return problem
@@ -364,13 +373,20 @@ async def professional(kind: str, client: LLMClient, *, out_dir: Path, judge_id:
                 plot=p["prompt"], words=round(len(p["a"].split()), -2))}], max_tokens=16000))
             return p["plot"], p["a"], "" if t.startswith("ERROR ") else "\n\n".join(paragraphs(split_title(t)[1]))
         fresh = [x for x in await asyncio.gather(*(new(p) for p in human)) if x[2]]
-        await asyncio.gather(*(ask("new", *x, f) for x in fresh for f in (True, False)),
+        plots = {p["plot"]: p["prompt"] for p in human}
+        await asyncio.gather(*(ask(part, *x, f, prompt=plots[x[0]]) for x in fresh for part in ("new", "new judge") for f in (True, False)),
                              *(ask(part, p["plot"], p["a"], p["b"], f, x=p["x"], y=p["y"], yes=p["yes"][EXPERT[kind]], prompt=p["prompt"])
                                for p in pairs for part in ("measure", "judge") for f in (True, False)))
     out_dir.mkdir(parents=True, exist_ok=True)
-    write_jsonl(out_dir / f"{kind}_professional_{judge_id}.jsonl", rows)
+    write_jsonl(out_dir / f"{kind}_professional{'_flat' if flat else ''}_{judge_id}.jsonl", rows)
     ok, problem = _answered(rows)
     return "\n".join([*out, problem]) if problem else "\n".join([*out, *expert_report(ok)])
+
+
+def sentence_blocks(text: str, size: int = 5) -> list[str]:
+    """Blocks of sentences, for texts published without paragraph breaks."""
+    parts = re.split(r"(?<=[.!?”\"])\s+(?=[A-Z“\"])", " ".join(text.split()))
+    return [" ".join(parts[i:i + size]) for i in range(0, len(parts), size)]
 
 
 def expert_report(rows: list[dict]) -> list[str]:
@@ -389,7 +405,12 @@ def expert_report(rows: list[dict]) -> list[str]:
             line += ", ordinary judge {}, measure minus judge {:+.2f} ({:+.2f} to {:+.2f})".format(
                 _f(clustered_ci((r["group"], agree(r, "right")) for r in by["judge"])), *paired_diff_ci(ours, judge_)[:3])
         out.append(line + f"; neither {sum(r['right'] == 0.5 for r in by['measure']) / len(by['measure']):.2f}")
-    new = [r for r in rows if r["part"] == "new"]
-    if new:
-        out.append(f"New Yorker over a new model on the same plots: {_f(clustered_ci((r['group'], r['right']) for r in new))}, {len(new) // 2} plots")
+    for name in ("measure", "judge"):
+        rs = [r for r in rows if r["part"] == name and r.get("x") == "NewYorker"]
+        if rs:
+            out.append(f"New Yorker over 2023 models, {name}: {_f(clustered_ci((r['group'], r['right']) for r in rs))}")
+    for name in ("new", "new judge"):
+        new = [r for r in rows if r["part"] == name]
+        if new:
+            out.append(f"New Yorker over a new model on the same plots, {name}: {_f(clustered_ci((r['group'], r['right']) for r in new))}, {len(new) // 2} plots")
     return out
