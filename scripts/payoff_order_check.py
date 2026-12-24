@@ -13,25 +13,8 @@ import sys
 from storybench.config import DATA
 from storybench.metrics.stats import clustered_ci, group_means, mean_ci, paired_diff_ci
 from storybench.validate import sabotage
+from storybench.validate.checked import claimed
 from storybench.validate.litbench import fresh_pairs
-from storybench.validate.reinterp_check import find_pos
-
-
-def halves(answer: str) -> dict:
-    """The part of the answer about each story."""
-    at = [(m.start(), m.group(1)) for m in re.finditer(r"^\W*story ([AB])\b", answer, re.I | re.M)]
-    first = {}
-    for pos, s in at:
-        first.setdefault(s.upper(), pos)
-    end = answer.rfind("WINNER")
-    order = sorted((p, s) for s, p in first.items())
-    return {s: answer[p:(order[i + 1][0] if i + 1 < len(order) else end)] for i, (p, s) in enumerate(order)}
-
-
-def valid(part: str, text: str) -> bool:
-    found = [find_pos(q, text) for q in re.findall(r'["“]([^"”]{12,})["”]', part)]
-    found = [f for f in found if f != -1]
-    return len(found) >= 2 and found[0] < found[1]
 
 
 def score(rows, texts):
@@ -44,8 +27,7 @@ def score(rows, texts):
             out.append((r["group"], 0.5))
             continue
         good_side = w if r["right"] == 1 else "AB".replace(w, "")
-        h = halves(r["text"])
-        ok = {s: valid(h.get(s, ""), good if s == good_side else bad) for s in "AB"}
+        ok = {s: claimed(r["text"], s, good if s == good_side else bad) is not None for s in "AB"}
         w = w if ok["A"] == ok["B"] == True else "A" if ok["A"] else "B" if ok["B"] else None  # noqa: E712
         out.append((r["group"], 0.5 if w is None else float(w == good_side)))
     return out

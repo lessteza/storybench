@@ -392,6 +392,43 @@ def validate_meaning(part: str = typer.Argument(help="write | judge | people"), 
     typer.echo(asyncio.run(main()))
 
 
+@app.command("validate-professional")
+def validate_professional(kind: str = typer.Argument(help="arc | symbol"),
+                          reader_root: Path = typer.Argument(help="0_1_datasets_preparation of a clone of grmarco/the-reader-is-the-metric"),
+                          judge: str = typer.Option("claude-sonnet-5.5-cli"), writer: str = typer.Option("claude-opus-5.5-cli")) -> None:
+    """Arcs and symbols in New Yorker and model stories, against expert writers' answers."""
+    from storybench.validate import meaning
+    if kind not in ("arc", "symbol"):
+        raise typer.BadParameter("arc | symbol")
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await meaning.professional(kind, client, out_dir=DATA / "validation" / "meaning", judge_id=judge, writer_id=writer, root=reader_root)
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
+@app.command("validate-payoff-checked")
+def validate_payoff_checked(part: str = typer.Argument(help="known | people"), judge: str = typer.Option("claude-sonnet-5.5-cli"),
+                            checker: str = typer.Option("claude-opus-5.5-cli")) -> None:
+    """The payoff question, each claimed pair of lines checked by another model. people needs: validate-planted people payoff --start 300"""
+    from storybench.validate import checked
+    if part not in ("known", "people"):
+        raise typer.BadParameter("known | people")
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            return await checked.run(part, client, out_dir=DATA / "validation", judge_id=judge, checker_id=checker)
+        finally:
+            await client.aclose()
+
+    typer.echo(asyncio.run(main()))
+
+
 @app.command("validate-planted")
 def validate_planted(part: str = typer.Argument(help="write | judge | guess | people"),
                      exp: str = typer.Argument("threat", help="threat | hint | payoff | uncertainty"),

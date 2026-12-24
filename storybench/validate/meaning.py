@@ -9,16 +9,21 @@
 from __future__ import annotations
 
 import asyncio
+import itertools
 import json
 import random
 from pathlib import Path
 
 from storybench.config import load_registry
-from storybench.llm.client import LLMClient
+from storybench.llm.client import LLMClient, build_request
 from storybench.metrics.stats import clustered_ci, group_means, mean_ci, paired_diff_ci
-from storybench.runs import parse_json, read_jsonl, write_jsonl
+from storybench.runs import paragraphs, parse_json, read_jsonl, write_jsonl
+from storybench.stages.generate import split_title
+from storybench.stages.judge import parse_winner
 from storybench.validate import planted, sabotage
+from storybench.validate.faceoff import pairwise_request
 from storybench.validate.grid import PEOPLE_PAIRS, _answered, _ask, _f
+from storybench.validate.humans import WRITE
 from storybench.validate.litbench import fresh_pairs
 from storybench.validate.reinterp_check import find_pos
 
@@ -301,3 +306,90 @@ async def takeaway(client: LLMClient, *, out_dir: Path, judge_id: str, pairs: in
     else:
         out.append("Intact minus shuffled: {:+.2f} ({:+.2f} to {:+.2f}).".format(*paired_diff_ci(of["intact"], of["shuffled"])[:3]))
     return "\n".join(out)
+
+
+# --- professional stories (E32) ---------------------------------------------------------------
+
+EXPERT = {"arc": 14, "symbol": 12}  # which of the experts' 14 questions a measure should agree with
+
+
+def expert_pairs(root: Path) -> list[dict]:
+    """All same-plot pairs of the 48 stories, the human story first where there is one, with experts' yes-counts per question."""
+    stories = {s["story_id"]: s for s in json.loads((root / "ttcw/output/ttcw_short_stories.json").read_text())}
+    yes: dict = {}
+    for a in json.loads((root / "ttcw/input/ttcw_annotations.json").read_text()):
+        yes[a["story_id"], a["ttcw_idx"]] = yes.get((a["story_id"], a["ttcw_idx"]), 0) + (a["binary_verdict"] == "Yes")
+    clean = lambda t: "\n\n".join(paragraphs(t))  # noqa: E731
+    out = []
+    for plot in sorted({s.split("_")[0] for s in stories}, key=int):
+        for x, y in itertools.combinations(("NewYorker", "Claude", "GPT3.5", "GPT4"), 2):
+            a, b = f"{plot}_{x}", f"{plot}_{y}"
+            out.append({"plot": plot, "x": x, "y": y, "prompt": stories[a]["plot"], "a": clean(stories[a]["content"]), "b": clean(stories[b]["content"]),
+                        "yes": {q: (yes[a, q], yes[b, q]) for q in EXPERT.values()}})
+    return out
+
+
+async def professional(kind: str, client: LLMClient, *, out_dir: Path, judge_id: str, writer_id: str, root: Path) -> str:
+    reg, out, rows = load_registry(), [], []
+    model, pairs = reg[judge_id], expert_pairs(root)
+    human = [p for p in pairs if p["x"] == "NewYorker" and p["y"] == "GPT4"]
+
+    async def ask(part: str, plot: str, a: str, b: str, first: bool, **extra) -> None:
+        one, two = (a, b) if first else (b, a)
+        if part == "judge":
+            t = await _text(client, pairwise_request(model, "v2", extra["prompt"], one, two))
+            v = None if t.startswith("ERROR ") else parse_winner(t)
+            right = None if v is None else float(v == ("A" if first else "B"))
+        else:
+            t = await _text(client, compare(model, kind, one, two))
+            right = decide(kind, t, one, two, first)
+        rows.append({"part": part, "group": plot, "right": right, "text": t, "longer": float(len(a.split()) > len(b.split())), **extra})
+    if kind == "symbol":
+        rng = random.Random(0)
+        await asyncio.gather(*(ask("shuffled", p["plot"], p["a"], bad, f) for p in human
+                               for bad in ["\n\n".join(sabotage.sabotage(paragraphs(p["a"]), [], "shuffle", rng))] for f in (True, False)))
+        ok, problem = _answered(rows)
+        if problem:
+            return problem
+        said = [r["right"] for r in ok if r["right"] != 0.5]
+        share, won = len(said) / len(ok), sum(said) / max(1, len(said))
+        out.append(f"New Yorker stories over shuffled copies: answered {share:.2f}, right among those {won:.2f}")
+        if share < 0.5 or won < 0.8:
+            return "\n".join([*out, "Stops here, by the rule."])
+        await asyncio.gather(*(ask("measure", p["plot"], p["a"], p["b"], f, x=p["x"], y=p["y"], yes=p["yes"][EXPERT[kind]])
+                               for p in pairs if p["x"] == "NewYorker" for f in (True, False)))
+    else:
+        async def new(p: dict) -> tuple[str, str, str]:
+            t = await _text(client, build_request(reg[writer_id], [{"role": "user", "content": WRITE.format(
+                plot=p["prompt"], words=round(len(p["a"].split()), -2))}], max_tokens=16000))
+            return p["plot"], p["a"], "" if t.startswith("ERROR ") else "\n\n".join(paragraphs(split_title(t)[1]))
+        fresh = [x for x in await asyncio.gather(*(new(p) for p in human)) if x[2]]
+        await asyncio.gather(*(ask("new", *x, f) for x in fresh for f in (True, False)),
+                             *(ask(part, p["plot"], p["a"], p["b"], f, x=p["x"], y=p["y"], yes=p["yes"][EXPERT[kind]], prompt=p["prompt"])
+                               for p in pairs for part in ("measure", "judge") for f in (True, False)))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    write_jsonl(out_dir / f"{kind}_professional_{judge_id}.jsonl", rows)
+    ok, problem = _answered(rows)
+    return "\n".join([*out, problem]) if problem else "\n".join([*out, *expert_report(ok)])
+
+
+def expert_report(rows: list[dict]) -> list[str]:
+    """Does the measure pick the story to which more experts said yes?"""
+    out = []
+    sure = [r for r in rows if r.get("yes") and r["yes"][0] != r["yes"][1]]
+    agree = lambda r, k: r[k] if r["yes"][0] > r["yes"][1] else 1 - r[k]  # noqa: E731
+    for name, keep in (("all pairs", lambda r: True), ("human against model", lambda r: r["x"] == "NewYorker"), ("two models", lambda r: r["x"] != "NewYorker")):
+        by = {part: [r for r in sure if r["part"] == part and keep(r)] for part in ("measure", "judge")}
+        if not by["measure"]:
+            continue
+        line = f"{name}, {len(by['measure']) // 2} pairs: measure agrees with experts {_f(clustered_ci((r['group'], agree(r, 'right')) for r in by['measure']))}"
+        line += f", longer story {_f(clustered_ci((r['group'], agree(r, 'longer')) for r in by['measure']))}"
+        if by["judge"]:
+            ours, judge_ = (group_means((r["group"], agree(r, "right")) for r in by[p]) for p in ("measure", "judge"))
+            line += ", ordinary judge {}, measure minus judge {:+.2f} ({:+.2f} to {:+.2f})".format(
+                _f(clustered_ci((r["group"], agree(r, "right")) for r in by["judge"])), *paired_diff_ci(ours, judge_)[:3])
+        out.append(line + f"; neither {sum(r['right'] == 0.5 for r in by['measure']) / len(by['measure']):.2f}")
+    new = [r for r in rows if r["part"] == "new"]
+    if new:
+        out.append(f"New Yorker over a new model on the same plots: {_f(clustered_ci((r['group'], r['right']) for r in new))}, {len(new) // 2} plots")
+    return out
