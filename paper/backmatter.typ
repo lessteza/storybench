@@ -15,6 +15,7 @@ storybench validate-grid judge --pool main   # one factor weakened at a time
 storybench validate-planted judge hint       # hints, twists and decoys in plain stories
 storybench validate-meaning judge arc        # is a character's change earned?
 storybench validate-arena report             # against 295 public votes
+storybench validate-current CLONE            # current models against people's scores
 storybench vote-humans                       # blind page: human or model story?
 storybench vote-page runs/cross-test.yaml    # blind page for human readers
 python paper/build.py                        # this document
@@ -36,3 +37,4 @@ python paper/build.py                        # this document
 - *Version 8, 24 December 2026.* 295 public votes on stories by models of 2025: no measure surely beats length, no sign of favouring Claude, learned weights do not help. Arcs fail on literary stories; takeaways do not predict votes and are dropped. The New Yorker comparison repeated without paragraph breaks. H19 and H20 added.
 - *Version 9, 24 December 2026.* Our judge against a simple question and a rubric on the same votes: no difference shown. H21 added.
 - *Version 10, 24 December 2026.* The judge ranks models of 2024 much as people do at equal length (371 new pairs). The pilot ranking of current models contradicts people's scores and is withdrawn as a result. H22 added.
+- *Version 11, 24 December 2026.* 23 current models judged on public stories: the judge follows people's scores (0.75), as does another benchmark. Both underrate Google's models.

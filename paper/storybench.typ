@@ -172,12 +172,16 @@ These results are early. They cover #r.cross_test.prompts prompts with two stori
 #tab((1fr, auto, auto, auto), caption: [Current models: people's creative-writing scores on Arena, and the win rate in our pilot.], ([Model], [Arena score], [Corrected for length], [Our win rate]),
   ..r.current.map(w => ([#w.at(0)], [#w.at(1)], [#w.at(2)], [#f2(w.at(3))])).flatten()) <current>
 
+== Current models, judged on public stories <current-models>
+
+#include "current.typ"
+
 = What we cannot claim yet <limits>
 
-+ *Little human evidence on current models.* The judge prefers new Opus stories to good human ones without exception (@people), and no reader has checked that. On model-written stories up to summer 2025 the judge ranks models much as people do (@arena-models), but for the newest models our pilot ranking contradicts them (@current). This is the largest gap. Agreement between judges does not fill it: in one study 25 model judges agreed with each other far more than people did, and only weakly with people's ranking @kyoto.
++ *Little human evidence on current models.* The judge prefers new Opus stories to good human ones without exception (@people), and no reader has checked that. Over many models the judge ranks as people do (@arena-models, @current-models), but it is weak among the best, places Google's models lower than people do, and our pilot ranking contradicts people (@current). This is the largest gap. Agreement between judges does not fill it: in one study 25 model judges agreed with each other far more than people did, and only weakly with people's ranking @kyoto.
 + *One judge family in the new tests.* Everything since 22 December used Claude models only.
 + *Few prompts.* Six of the 43 prompts carry the model comparison. Results on other kinds of story could differ.
-+ *Two model families.* No Google, xAI, Meta or open-weight frontier model has been tested.
++ *Two model families on our own prompts.* The other makers were judged on another benchmark's stories only.
 + *Novelty is relative.* Rarity is measured among 12 stories per prompt from two families. It says nothing yet about novelty compared with human writing, and "borrowed" depends on a model recognising the source.
 + *Popularity is not quality.* LitBench labels are Reddit upvotes. A judge that matched them perfectly would be a good predictor of upvotes.
 + *Short stories only.* Nothing here tests sustained plots, long-range consistency or endings after several thousand words.

@@ -24,5 +24,5 @@
   [H19], [The judge agrees with people on recent models better than story length does.], [Partly], [0.64 against 0.62 on votes of 2025, 0.64 against 0.57 on votes of 2024.],
   [H20], [Separate measures, weighted by votes, improve on the judge.], [Not shown], [0.62 with them, 0.64 without, on held-out pairs.],
   [H21], [Our judge predicts votes better than a simple question or a rubric.], [Not shown], [0.64 against 0.65 and 0.64 on 295 votes.],
-  [H22], [At equal length, the judge ranks models as people do.], [Supported], [_r_ 0.69 over 28 models; 0.71 on pairs of similar length. Models of 2024.],
+  [H22], [At equal length, the judge ranks models as people do.], [Supported], [_r_ 0.69 over 28 models of 2024, 0.75 over 23 current ones. Weak among the best (0.47).],
   rule)) <hyp>
