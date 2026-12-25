@@ -475,6 +475,30 @@ def validate_current(root: Path = typer.Argument(help="clone of lechmazur/writin
     typer.echo(asyncio.run(main()))
 
 
+@app.command("validate-table")
+def validate_table(root: Path = typer.Argument(help="clone of lechmazur/writing"), part: str = typer.Option("all", help="continuity | originality | all | report"),
+                   judge: str = typer.Option("claude-sonnet-5.5-cli"), verifier: str = typer.Option("claude-opus-5.5-cli")) -> None:
+    """Holds together and originality for the models of validate-current: do they add to the overall judge?"""
+    from storybench.validate import current, table
+    board, out = DATA / "external" / "arena-board", DATA / "validation" / "current"
+    models = sorted(current.STORIES)
+
+    async def main():
+        client = LLMClient(Cache(DATA / "cache.sqlite"), api_key())
+        try:
+            if part in ("continuity", "all"):
+                await table.run_continuity(client, root=root, models=models, out_dir=out, checker=judge, verifier=verifier)
+            if part in ("originality", "all"):
+                await table.run_originality(client, root=root, models=models, out_dir=out, judge=judge)
+        finally:
+            await client.aclose()
+
+    if part != "report":
+        asyncio.run(main())
+    if part in ("all", "report"):
+        typer.echo(table.report(root, board, out, judge))
+
+
 @app.command("validate-planted")
 def validate_planted(part: str = typer.Argument(help="write | judge | guess | people"),
                      exp: str = typer.Argument("threat", help="threat | hint | payoff | uncertainty"),
