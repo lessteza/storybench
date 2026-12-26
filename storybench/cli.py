@@ -476,7 +476,7 @@ def validate_current(root: Path = typer.Argument(help="clone of lechmazur/writin
 
 
 @app.command("validate-table")
-def validate_table(root: Path = typer.Argument(help="clone of lechmazur/writing"), part: str = typer.Option("all", help="continuity | originality | all | report"),
+def validate_table(root: Path = typer.Argument(help="clone of lechmazur/writing"), part: str = typer.Option("all", help="continuity | originality | all | report | placebo | fresh"),
                    judge: str = typer.Option("claude-sonnet-5.5-cli"), verifier: str = typer.Option("claude-opus-5.5-cli")) -> None:
     """Holds together and originality for the models of validate-current: do they add to the overall judge?"""
     from storybench.validate import current, table
@@ -490,6 +490,11 @@ def validate_table(root: Path = typer.Argument(help="clone of lechmazur/writing"
                 await table.run_continuity(client, root=root, models=models, out_dir=out, checker=judge, verifier=verifier)
             if part in ("originality", "all"):
                 await table.run_originality(client, root=root, models=models, out_dir=out, judge=judge)
+            if part == "placebo":
+                await table.run_placebo(client, root=root, out_dir=out, judge=judge)
+            if part == "fresh":
+                await table.run_continuity(client, root=root, models=models, out_dir=out, checker=judge, verifier=None,
+                                           start=table.BRIEFS, name="table_continuity_fresh")
         finally:
             await client.aclose()
 
@@ -497,6 +502,10 @@ def validate_table(root: Path = typer.Argument(help="clone of lechmazur/writing"
         asyncio.run(main())
     if part in ("all", "report"):
         typer.echo(table.report(root, board, out, judge))
+    if part == "placebo":
+        typer.echo(table.placebo_report(out, judge))
+    if part == "fresh":
+        typer.echo(table.fresh_report(out, judge))
 
 
 @app.command("validate-planted")

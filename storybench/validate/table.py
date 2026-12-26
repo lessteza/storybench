@@ -47,9 +47,9 @@ def maker(model: str) -> str:
     return "google" if model.startswith("gem") else model.split("-")[0].rstrip("0123456789.")
 
 
-def pick_briefs(root: Path, models: list[str], n: int = BRIEFS, total: int = 400) -> list[int]:
+def pick_briefs(root: Path, models: list[str], n: int = BRIEFS, total: int = 400, start: int = 0) -> list[int]:
     order = random.Random(0).sample(range(total), total)
-    return [k for k in order if all((root / "stories_wc" / m / f"story_wc_{k}.txt").exists() for m in models)][:n]
+    return [k for k in order if all((root / "stories_wc" / m / f"story_wc_{k}.txt").exists() for m in models)][start:start + n]
 
 
 def triplets(models: list[str], brief: int, n: int = TRIPLETS) -> list[tuple[str, str, str]]:
@@ -66,7 +66,8 @@ def triplets(models: list[str], brief: int, n: int = TRIPLETS) -> list[tuple[str
     return out
 
 
-async def run_continuity(client: LLMClient, *, root: Path, models: list[str], out_dir: Path, checker: str, verifier: str) -> None:
+async def run_continuity(client: LLMClient, *, root: Path, models: list[str], out_dir: Path, checker: str, verifier: str | None,
+                         start: int = 0, name: str = "table_continuity") -> None:
     reg, rows = load_registry(), []
 
     async def one(m: str, k: int) -> None:
@@ -76,16 +77,16 @@ async def run_continuity(client: LLMClient, *, root: Path, models: list[str], ou
             row |= await check(client, reg[checker], text)
         except Exception as e:
             row |= {"parsed": False, "error": f"{type(e).__name__}: {str(e)[:200]}"}
-        if row.get("parsed") and row["severity"] >= SERIOUS:
+        if verifier and row.get("parsed") and row["severity"] >= SERIOUS:
             worst = max(row["errors"], key=lambda e: e["severity"])
             req = build_request(reg[verifier], [{"role": "user", "content": VERIFY.format(
                 story=text, first=worst["first"], second=worst["second"], why=worst.get("why", ""))}], max_tokens=400, temperature=0, seed=0, json_mode=True)
             v = str((parse_json(await meaning._text(client, req)) or {}).get("verdict", "")).lower()
             row["verified"] = v if v in VERDICTS else None
         rows.append(row)
-    await asyncio.gather(*(one(m, k) for k in pick_briefs(root, models) for m in models))
+    await asyncio.gather(*(one(m, k) for k in pick_briefs(root, models, start=start) for m in models))
     out_dir.mkdir(parents=True, exist_ok=True)
-    write_jsonl(out_dir / "table_continuity.jsonl", sorted(rows, key=lambda r: (r["brief"], r["model"])))
+    write_jsonl(out_dir / f"{name}.jsonl", sorted(rows, key=lambda r: (r["brief"], r["model"])))
 
 
 async def run_originality(client: LLMClient, *, root: Path, models: list[str], out_dir: Path, judge: str) -> None:
@@ -100,6 +101,69 @@ async def run_originality(client: LLMClient, *, root: Path, models: list[str], o
     await asyncio.gather(*(one(k, *t) for k in pick_briefs(root, models)[:ORIGINAL_BRIEFS] for t in triplets(models, k)))
     out_dir.mkdir(parents=True, exist_ok=True)
     write_jsonl(out_dir / "table_originality.jsonl", sorted(rows, key=lambda r: (r["brief"], r["ref"], r["a"], r["b"])))
+
+
+def third(strength: dict[str, float]) -> tuple[set[str], set[str]]:
+    order = sorted(strength, key=lambda m: (strength[m], m))
+    n = len(order) // 3
+    return set(order[-n:]), set(order[:n])
+
+
+def own_strengths(out_dir: Path, judge_id: str) -> dict[str, float]:
+    judged = [r for r in read_jsonl(out_dir / f"current_{judge_id}.jsonl") if r["right"] is not None]
+    return arena.strengths([(r["a"], r["b"], r["log_length"], r["right"]) for r in judged])
+
+
+async def run_placebo(client: LLMClient, *, root: Path, out_dir: Path, judge: str) -> None:
+    """The same questions with the reference model's story for another brief: no plot is shared by design."""
+    model, rows, w = load_registry()[judge], [], own_strengths(out_dir, judge)
+    strong, weak = third(w)
+    real = [r for r in read_jsonl(out_dir / "table_originality.jsonl") if r["ref"] in strong | weak]
+    briefs = pick_briefs(root, sorted(w))[:ORIGINAL_BRIEFS]
+    after = dict(zip(briefs, briefs[1:] + briefs[:1]))
+
+    async def one(r: dict) -> None:
+        texts = {"ref": current.story(root, r["ref"], after[r["brief"]]), **{s: current.story(root, r[s], r["brief"]) for s in "ab"}}
+        t = await meaning._text(client, closeness.request(model, texts))
+        rows.append({**{k: r[k] for k in ("brief", "ref", "a", "b")}, "ref_brief": after[r["brief"]], "real": r["verdict"],
+                     "verdict": None if t.startswith("ERROR ") else parse_winner(t), "text": t})
+    await asyncio.gather(*(one(r) for r in real))
+    write_jsonl(out_dir / "table_placebo.jsonl", sorted(rows, key=lambda r: (r["brief"], r["ref"], r["a"], r["b"])))
+
+
+def placebo_report(out_dir: Path, judge_id: str) -> str:
+    rows = read_jsonl(out_dir / "table_placebo.jsonl")
+    ok = [r for r in rows if r["verdict"] and r["real"]]
+    if len(ok) < 0.95 * len(rows):
+        return f"Placebo not scored: only {len(ok)} of {len(rows)} answered. Run it again."
+    w = own_strengths(out_dir, judge_id)
+    out = [f"Placebo: {len(ok)} of {len(rows)} answered. How often the stronger candidate is called closer:"]
+    for label, group in zip(("strong references", "weak references"), third(w)):
+        rs = [r for r in ok if r["ref"] in group]
+        hit = lambda r, key: float((r[key] == "A") == (w[r["a"]] > w[r["b"]]))  # noqa: E731
+        cells = [clustered_ci((r["brief"], f(r)) for r in rs) for f in (lambda r: hit(r, "real"), lambda r: hit(r, "verdict"), lambda r: hit(r, "real") - hit(r, "verdict"))]
+        out.append(f"- {label} ({len(rs)}): " + ", ".join("{} {:.2f} ({:.2f} to {:.2f})".format(n, *v) for n, v in zip(("real", "placebo", "difference"), cells)))
+    rates = [means([(r[s], r["brief"], float(r[key] == s.upper())) for r in ok for s in "ab"]) for key in ("real", "verdict")]
+    ms = sorted(rates[0])
+    out.append(f"- by model, r with strength: real {current.r_of([rates[0][m] for m in ms], [w[m] for m in ms]):.2f}, placebo {current.r_of([rates[1][m] for m in ms], [w[m] for m in ms]):.2f}")
+    return "\n".join(out)
+
+
+def fresh_report(out_dir: Path, judge_id: str) -> str:
+    first, rows = read_jsonl(out_dir / "table_continuity.jsonl"), read_jsonl(out_dir / "table_continuity_fresh.jsonl")
+    ok = [r for r in rows if r.get("parsed")]
+    if len(ok) < 0.95 * len(rows):
+        return f"Fresh stories not scored: only {len(ok)} of {len(rows)} answered. Run it again."
+    w = own_strengths(out_dir, judge_id)
+    names, out = sorted(w), [f"Fresh stories: {len(ok)} of {len(rows)} answered."]
+    old = means([(r["model"], r["brief"], r["severity"]) for r in first if r.get("parsed")])
+    for label, value in (("mean severity", lambda r: r["severity"]), ("(second) serious share", lambda r: float(r["severity"] >= SERIOUS))):
+        items = [(r["model"], r["brief"], value(r)) for r in ok]
+        s, rel = means(items), reliability(items)
+        r = current.r_of([s[m] for m in names], [w[m] for m in names])
+        out.append(f"- {label}: reliability {rel:.2f}, r with judge {r:+.2f}, corrected {r / math.sqrt(max(rel, 0.05)):+.2f}, "
+                   f"r with mean severity of the first 40 briefs {current.r_of([s[m] for m in names], [old[m] for m in names]):.2f}")
+    return "\n".join(out)
 
 
 Items = list[tuple[str, int, float]]  # model, brief, value

@@ -27,3 +27,17 @@ def test_partial_removes_a_shared_cause():
     z = [rng.gauss(0, 1) for _ in range(500)]
     x, y = ([v + rng.gauss(0, 0.5) for v in z] for _ in range(2))
     assert current.r_of(x, y) > 0.7 and abs(t.partial(x, y, z)) < 0.15
+
+
+def test_fresh_briefs_do_not_repeat(tmp_path):
+    for k in range(400):
+        f = tmp_path / "stories_wc" / "m" / f"story_wc_{k}.txt"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("x")
+    old, new = t.pick_briefs(tmp_path, ["m"]), t.pick_briefs(tmp_path, ["m"], start=t.BRIEFS)
+    assert len(old) == len(new) == t.BRIEFS and not set(old) & set(new)
+
+
+def test_third():
+    strong, weak = t.third({f"m{i}": i for i in range(23)})
+    assert len(strong) == len(weak) == 7 and "m22" in strong and "m0" in weak
