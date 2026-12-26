@@ -23,3 +23,5 @@ It passes. The judge follows the plot and not the prose: it was right on all 87 
   ..c.sameness.map(s => ([#s.at(0)], ci(s.at(1)), ci(s.at(2)))).flatten(), rule)) <sameness>
 
 @sameness shows what such a measure can say. The four models write stories close to each other's, and people do not. GPT-5.2 also repeats itself most. Three cautions: GPT-5 was asked about tone and style as well as plot, so some of the human distance may be prose; the models are an older generation; and nobody checked these stories for soundness.
+
+*Later result.* The question works for finding a retold plot, as tested here. It failed when used to rank 23 writers whose stories all differ (@more-scores), so the numbers in @sameness should not be read as originality either until they pass the same placebo.

@@ -13,7 +13,7 @@
   [H8], [The benchmark's ranking of current models matches what human readers prefer.], [*Open*], [0.68 on 91 pairs of older models' stories, against 0.59 for picking the longer one. Current models untested.],
   [H9], [Human stories contain more earned surprise than model stories.], [Mixed], [0.73 against 0.69 for the best model by StoryScope's labels. Our own reader finds no human lead (−0.37 lines, interval includes zero).],
   [H10], [Plot holes can be measured in a single story.], [Supported], [Flawed copy scores worse 0.78 of the time. Short stories, one model.],
-  [H11], [A judge can compare plots and ignore prose, so originality can be measured.], [Supported], [Right on 87 of 87 retellings; agrees with people 0.80. Easy rivals, one model.],
+  [H11], [A judge can compare plots and ignore prose, so originality can be measured.], [Rejected], [Right on 87 of 87 retellings, but the score fails a placebo when it ranks 23 models (0.05, 0.10 needed).],
   [H12], [Interest can be read from a choice between unfinished stories, or from an ending against the expected ones.], [Rejected], [Pull 0.55 and Payoff 0.04 against people, although both reject nonsense.],
   [H13], [Single factors of interest can be measured apart from overall quality.], [Partly], [Goal and humor pass the factor grid; only humor also follows readers (0.61). Inner life and threat do not pass. One judge, 16 stories.],
   [H14], [The judge leans towards model writing.], [*Open*], [Not against models of 2023, where it prefers people more than readers do. Against Claude Opus 5.5 the human story wins 0 of 60.],
@@ -25,4 +25,5 @@
   [H20], [Separate measures, weighted by votes, improve on the judge.], [Not shown], [0.62 with them, 0.64 without, on held-out pairs.],
   [H21], [Our judge predicts votes better than a simple question or a rubric.], [Not shown], [0.64 against 0.65 and 0.64 on 295 votes.],
   [H22], [At equal length, the judge ranks models as people do.], [Supported], [_r_ 0.69 over 28 models of 2024, 0.75 over 23 current ones. Weak among the best (0.47).],
+  [H23], [Holding together can be scored apart from overall quality.], [Supported], [On fresh stories: reliability 0.87, correlation with the judge −0.79. Narrow pass.],
   rule)) <hyp>

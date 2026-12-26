@@ -29,9 +29,9 @@ C = [the 65 stories](https://github.com/grmarco/the-reader-is-the-metric) writte
 | 2 | Hint and payoff | B19, F26 | Does something early turn out to matter later? | Remove the hint, keep the twist | LitBench 0.69, then 0.65 | **not scored** (E23, E27): near perfect on planted hints, fooled by shuffled stories, no sure lead over length. A second model as checker helps, not enough (E31) |
 | 3 | Surprise that makes sense | S79, H22, N25 | Was the ending hard to guess, and does it fit afterwards? | Replace with the obvious ending; with a random one | E: sense afterwards *r* 0.53, predictable 0.33 | **dropped** twice: self-rated version, and Payoff (E14) |
 | 4 | Broken expectation | S79, K21 schema violation, N25 | Does an event break how such situations normally go? | Replace the odd event with the usual one | E: *r* 0.37; 2018 animations 0.55 | sees its factor, but the judge overrates oddity for itself (E22) |
-| 5 | Original idea | K21 novelty | Which two stories share an idea? | (compared across stories) | people 0.80 | **passed** (E11) |
+| 5 | Original idea | K21 novelty | Which two stories share an idea? | (compared across stories) | people 0.80 | passed E11, **fails its placebo** when ranking writers (E38); repair untested |
 | 6 | Goal and stakes | K21 goal, N25 importance | What does someone want, and what do they lose if they fail? | Delete the want and the cost, keep the events | E: importance *r* 0.50; LitBench 0.52 | **passes the grid; description only** (E19); Arena 0.55, below length (E33) |
-| 7 | Makes sense | H22, Y24, A14, B19 (coping) | Which two lines contradict each other? | Insert a contradiction | planted | **in use** (continuity 0.78) |
+| 7 | Makes sense | H22, Y24, A14, B19 (coping) | Which two lines contradict each other? | Insert a contradiction | planted | **in use** (continuity 0.78; mean severity on 23 models, E38) |
 | 8 | Depth of detail | H22 complexity, Y24 | Do details do work in the story? | Replace specific details with general words | P: *r* 0.19 | new |
 | | **Emotional** | | | | | |
 | 9 | Inner life (empathy) | K21, H22, F26, A14 | Which line lets you feel what a character feels? | Delete thoughts and feelings, keep the events | P: *r* 0.22 | sees its factor, but answers to humor too (E19) |

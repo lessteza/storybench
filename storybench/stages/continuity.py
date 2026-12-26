@@ -84,16 +84,17 @@ def report(rows: list[dict]) -> list[str]:
     if not rows:
         return []
     ok = [r for r in rows if r.get("parsed")]
-    out = ["## C. Holds together", "", "Share of stories with a serious contradiction, quoted from both sides (lower is "
+    out = ["## C. Holds together", "", "The score is the mean severity of each story's worst contradiction, quoted from both sides (lower is "
            "better; 90% intervals resample prompts). The check misses many holes, so compare writers, not single stories.", ""]
     for c in sorted({r["checker"] for r in rows}):
-        out += [f"### Checker: {c}", "", "| Writer | Serious contradiction | Any contradiction | Stories | Mean words |",
-                "|---|---|---|---|---|"]
+        out += [f"### Checker: {c}", "", "| Writer | Mean severity (0-5) | Serious contradiction | Any contradiction | Stories | Mean words |",
+                "|---|---|---|---|---|---|"]
         for w in sorted({r["writer"] for r in rows}):
             rs = [r for r in ok if r["checker"] == c and r["writer"] == w]
             if rs:
                 m, lo, hi = clustered_ci((r["prompt_id"], r["severity"] >= SERIOUS) for r in rs)
-                out.append(f"| {w} | {m:.2f} ({lo:.2f}-{hi:.2f}) | {sum(r['severity'] > 0 for r in rs) / len(rs):.2f} | "
+                severity = "{:.2f} ({:.2f}-{:.2f})".format(*clustered_ci((r["prompt_id"], r["severity"]) for r in rs))
+                out.append(f"| {w} | {severity} | {m:.2f} ({lo:.2f}-{hi:.2f}) | {sum(r['severity'] > 0 for r in rs) / len(rs):.2f} | "
                            f"{len(rs)} | {sum(r['words'] for r in rs) / len(rs):.0f} |")
         out.append("")
     return out + [f"- {len(rows) - len(ok)} of {len(rows)} checks failed or were unreadable.", ""]

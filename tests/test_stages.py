@@ -171,7 +171,7 @@ async def test_reader_v2_and_continuity_stages_reach_the_report(tmp_path, monkey
     found = await run_continuity(m, Stub(), progress=lambda *_: None)
     assert [r["severity"] for r in found] == [4.0, 4.0]
     text = report.build("t")
-    assert "accepted_lines" in text and "| w1 | 1.00 (1.00-1.00) | 1.00 | 1 |" in text
+    assert "accepted_lines" in text and "| w1 | 4.00 (4.00-4.00) | 1.00 (1.00-1.00) | 1.00 | 1 |" in text
 
 
 async def test_originality_stage_ranks_the_odd_writer_and_filters_broken_stories(tmp_path, monkeypatch):

@@ -83,7 +83,9 @@ def report(rows: list[dict], sound: set[str] | None = None) -> list[str]:
     out = ["## E. Originality", "", "How often a writer's story is the one closer to a third writer's story for the same prompt "
            "(lower is more original; 0.50 is average for this pool; 90% intervals resample prompts). Broken stories also look "
            "unlike others, so read the last column: only stories with no serious contradiction that win at least half their "
-           "comparisons. The number depends on who else is in the pool.", ""]
+           "comparisons. The number depends on who else is in the pool.", "",
+           "**Do not rank writers by this.** It failed a placebo: the stronger writer is called closer even when the reference "
+           "answers another prompt (E38, research/results-2026-12-26.md).", ""]
     for judge in sorted({r["judge"] for r in rows}):
         out += [f"### Judge: {judge}", "", "| Writer | Closer to others, all stories | Closer to others, sound stories |", "|---|---|---|"]
         picks: dict[str, list[tuple[str, str, bool]]] = defaultdict(list)

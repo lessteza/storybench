@@ -266,7 +266,7 @@ def test_continuity_report_compares_writers():
     rows = [{"checker": "c", "writer": w, "prompt_id": p, "severity": s, "words": 100, "parsed": True}
             for w, s in (("good", 0.0), ("bad", 4.0)) for p in ("a", "b")]
     text = "\n".join(report([*rows, {"checker": "c", "writer": "good", "prompt_id": "c", "words": 9, "error": "x"}]))
-    assert "| good | 0.00" in text and "| bad | 1.00" in text and "1 of 5 checks failed" in text
+    assert "| good | 0.00 (0.00-0.00) | 0.00" in text and "| bad | 4.00 (4.00-4.00) | 1.00" in text and "1 of 5 checks failed" in text
 
 
 def test_whole_story_report_pairs_human_with_ai():

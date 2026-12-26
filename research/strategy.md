@@ -9,6 +9,7 @@ Based on the second literature review (`related-work.md`) and experiments E3-E10
 Two things make that different from what exists.
 
 1. **It measures what a story does in separate parts.** Does it hold together? Would another writer have told it anyway?
+   (The originality score failed its placebo on 26 December and is out until repaired, [E38](results-2026-12-26.md).)
    (A third, whether the ending changes what you already read, failed its tests and was dropped.) Readers' preference is reported beside them, not instead of them.
 2. **It publishes its own failures.** Every measure carries a card: the tests it was given, what it scored, what it gets
    wrong. [Judgemark](https://github.com/EQ-bench/Judgemark-v2) already tests creative-writing judges in public, for
@@ -53,7 +54,7 @@ The full list of candidate measures and the test each must pass is in [measures.
 
 | Measure | How | Status |
 |---|---|---|
-| **Holds together** | Ask for contradictions, one story at a time, and check that both sides can be quoted | **Ready to use.** Flawed copy scores worse than its twin 0.78 of the time; serious flags on 39% of flawed and 4% of sound stories. Now a pipeline stage: `storybench continuity` |
+| **Holds together** | Ask for contradictions, one story at a time, and check that both sides can be quoted | **Ready to use.** Flawed copy scores worse than its twin 0.78 of the time; serious flags on 39% of flawed and 4% of sound stories. Now a pipeline stage: `storybench continuity`. On 23 current models the mean severity passes on fresh stories: reliability 0.87, corrected r with the judge -0.79 ([E38](results-2026-12-26.md)) |
 | ~~Earned surprise~~ | Reader quotes earlier lines whose meaning changed; a second model checks each | **Dropped as a headline on 23 December.** Never fooled by shuffled stories, but does not follow people's ratings (+0.08), and the human lead vanished once each writer wrote the whole story (-0.37, -0.77 to +0.03). Diagnostic only |
 | **Humor** | "Which story is funnier, going by lines that are meant to be funny and work?" | **Passes the factor grid and agrees with upvotes 0.61.** Provisional: 8 stories in the grid |
 | Goal and stakes | "In which story is it clearer what someone wants, and what failing would cost?" | Passes the grid, does not predict upvotes (0.52). Reported as a description |
@@ -61,7 +62,7 @@ The full list of candidate measures and the test each must pass is in [measures.
 | Takeaway | Three readers write one sentence each; do they agree on something that fits this story only? | Stopped: nearly every story has one; 0.46 on votes |
 | Setup and payoff, both lines quoted | "Does something later give an early line a new meaning?" | **Not scored** ([E27](results-2026-12-23d.md)). Near perfect on planted hints, but fooled by shuffled stories. A second model checking each pair is the next idea |
 | ~~Pull, Payoff~~ | Which half would you finish; does the ending beat the expected one | **Dropped on 23 December.** Reject nonsense, do not follow people |
-| **Originality** | "Which of these two is closer to this story?" across writers on one prompt | **Passed its first test** ([results](results-2026-12-23.md)): follows plot over prose 87 of 87 times, agrees with people 0.80 and with GPT-5 0.81. Damaged stories also look original, so it counts only among sound ones. Now a stage: `storybench originality` |
+| ~~Originality~~ | "Which of these two is closer to this story?" across writers on one prompt | **Withdrawn 26 December.** Finds a retold plot (87 of 87), but when it ranks writers the stronger one is called closer even against a reference for another brief ([E38](results-2026-12-26.md)). Repair: real minus placebo, untested |
 
 ## What to stop
 
@@ -81,7 +82,7 @@ The full list of candidate measures and the test each must pass is in [measures.
 |---|---|---|---|
 | 1. Continuity check on single stories | **done**: 0.78, passed | | |
 | 1b. Earned surprise: human against AI stories, each writing the whole story | **done**: failed, axis dropped ([results](results-2026-12-23.md)) | | |
-| 2. Originality by the closeness question | **done**: passed. GPT judge: laptop | 317 calls per judge | |
+| 2. Originality by the closeness question | passed its first test, then **failed a placebo** when ranking 23 writers. Next: a repaired score, real minus placebo, on fresh briefs | about 1,100 calls | the repaired score is unreliable or follows strength |
 | 3. Package the judge test | **built**: [judge-cards/](../judge-cards/README.md), Claude Sonnet done from saved answers. GPT judge: laptop | 712 calls per judge | judges do not differ on it |
 | 4. Writer table from our own runs (one length for all), with prompt v2, continuity and originality | laptop, where the stories are | 72 calls for continuity, 180 for originality, more for judging | rankings flip between judges |
 | 5. Current models, hidden prompts | laptop (Codex) and here | plan limits | |

@@ -65,8 +65,8 @@ Each model writes stories for a fixed set of prompts, with the same instruction 
 #tab((auto, 1fr, auto), caption: [What is measured.], ([Axis], [How], [Role today]),
   [Head-to-head quality], [Judges from different model families compare two stories for the same prompt, in both orders. Results are combined with a Bradley–Terry model @bradley1952.], [Main signal],
   [Reinterpretation], [A model reads the story in parts, then says how much the ending changes the meaning of earlier parts, quoting lines as proof. A second model checks each claim and the order of events.], [Diagnostic only],
-  [Continuity], [A model looks for contradictions in one story and must quote both passages.], [New, passed its first test],
-  [Originality], [For one prompt, a judge says which of two writers' stories is closer to a third writer's. Rarely being the closer one is original. Read only among sound stories.], [New, passed its first test],
+  [Continuity], [A model looks for contradictions in one story and must quote both passages.], [Passed two tests; score is the mean severity (@more-scores)],
+  [Originality], [For one prompt, a judge says which of two writers' stories is closer to a third writer's. Rarely being the closer one was meant to be original.], [Withdrawn: fails a placebo (@more-scores)],
   [Factor questions], [One question per factor, such as "in which story is it clearer what someone wants, and what failing would cost?" Two of four tested factors pass (@factors).], [New, goal and humor only],
   [Belief tracking], [The reader writes down predictions with probabilities at each break. Surprise is computed from how likely it thought the actual event was.], [Diagnostic only],
   [Idea clusters], [Each story is reduced to its central idea by two models. An idea is rare if no other story for that prompt shares it. A _hit_ is rare, not borrowed from a known work, and wins at least half its comparisons.], [Early version],
@@ -176,6 +176,10 @@ These results are early. They cover #r.cross_test.prompts prompts with two stori
 
 #include "current.typ"
 
+== Two more scores on the same stories <more-scores>
+
+#include "holds.typ"
+
 = What we cannot claim yet <limits>
 
 + *Little human evidence on current models.* The judge prefers new Opus stories to good human ones without exception (@people), and no reader has checked that. Over many models the judge ranks as people do (@arena-models, @current-models), but it is weak among the best, places Google's models lower than people do, and our pilot ranking contradicts people (@current). This is the largest gap. Agreement between judges does not fill it: in one study 25 model judges agreed with each other far more than people did, and only weakly with people's ranking @kyoto.
@@ -194,7 +198,7 @@ In order of how much each would teach us:
 + *Ask people whether they prefer the stories the judge prefers.* `storybench vote-humans` writes a blind page of ten pairs, a human story against one by Claude Opus 5.5. In all ten the judge chose the model. This is the cheapest test that could overturn our results.
 + *Ask more people.* `storybench vote-page` produces a blind page where readers compare two model-written stories, and `storybench human-report` measures how often each judge agrees with them, next to how often readers agree with each other. About 200 pairs with three readers each would test the central assumption directly, and pairs with plot holes would show whether readers mind them.
 + *Test more judges.* The judge tests are now one command (`storybench judge-test`) with 712 questions, open to any judge. So far only Claude Sonnet 5.5 has taken them. Asking people about the same plot-hole pairs would show whether the judge or the test is wrong.
-+ *Rank current models* on unpublished prompts, all writing to one length, on three separate scores: holding together, originality among sound stories, and head-to-head wins. Human stories get a row in the same table. StoryScope's stories cannot be used for this: their median length runs from about 2,600 to 6,500 words depending on the model.
++ *Rank current models* on unpublished prompts, all writing to one length, on separate scores: holding together, head-to-head wins, and originality if a repaired version passes. Human stories get a row in the same table. StoryScope's stories cannot be used for this: their median length runs from about 2,600 to 6,500 words depending on the model.
 + *Add a third judge family*, and repeat the tests in this paper with the GPT judge on prompt v2.
 
 #include "backmatter.typ"
