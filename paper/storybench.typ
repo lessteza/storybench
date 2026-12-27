@@ -164,6 +164,11 @@ We keep it as a diagnostic and do not use it in any score. The lesson is that su
 #include "trajectory.typ"
 #pagebreak(weak: true)
 
+== Who gains, what is still possible and who keeps reading? <routes>
+
+#include "routes.typ"
+#pagebreak(weak: true)
+
 == Human writers against models <people>
 
 #include "people.typ"
@@ -209,8 +214,8 @@ These results are early. They cover #r.cross_test.prompts prompts with two stori
 
 = What comes next
 
-+ *Keep both consequences.* Record what happens immediately and what lasts. On fresh stories, test whether this reduces mistaken plot matches while preserving genuine ones.
-+ *Separate an attempt from a deadline.* Use the same setback with and without time for another try. Ask whether the attempt failed, whether another route exists and how likely the larger goal now looks.
++ *Hold the opening constant.* Compare two continuations after the same opening. Check whether both models want to read on after the same turn. Repeat with voice held constant.
++ *Allow an unknown future.* When a lasting effect is missing, separate incomplete evidence from a different outcome. Test this on pairs with known endings hidden or restored.
 + *Test more judges.* The 712 questions in `storybench judge-test` can expose differences between judges. Repeat the 23-model comparison with an independent judge family.
 + *Check the predictions with readers when possible.* Blind comparisons of stories by current models, human stories and copies with plot holes can answer questions about taste that planted changes alone cannot settle.
 

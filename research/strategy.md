@@ -1,6 +1,32 @@
 # Where story-bench should go
 
-## 27 December 2026 · Separate attempts from outcomes
+## 27 December 2026 · What a passage adds
+
+[E54–56](results-2026-12-27d.md) are complete. Keep E42–56 frozen. The controlled tests
+of consequences and remaining routes passed. Our rule for choosing the next passage failed.
+Keep interest and originality outside the rankings.
+
+**E57, proposed. Hold the opening fixed.** Opus and Codex agreed on continuation 77.3% of
+the time. A score based on desire, uncertainty and supported changes in the odds predicted
+43.4% of the Opus choices. The models may share a preference for an opening, premise or voice.
+Give each pair exactly the same opening. Vary the next passage while preserving length and
+voice. Compare a development that eliminates one way forward with an equally vivid event
+that leaves the options unchanged. Ask independent readers which version they would keep
+reading, with the option to put both down. Swap sides and check that each manipulation
+worked before interpreting preferences. A model preference is still a hypothesis about
+human interest. A future comparison with real continuation decisions remains important.
+
+**E58, proposed. Hide a known consequence.** In 97 of 320 human stories the reader supplied
+no lasting effect. Requiring that field produced a sparse test. Take fresh known retellings
+and near misses, remove the ending, then compare judgments with and without the missing
+evidence in separate contexts. Allow a verdict of insufficient information and report its
+frequency separately from disagreement. Check that a withheld outcome never looks like proof
+of originality. Keep the actor, recipient and cost explicit.
+
+Set new thresholds before either experiment. The [handoff](../HANDOFF.md) records the private
+cache and replay steps. No user testing is needed for these two proposed controls.
+
+## Earlier strategy · 27 December 2026 · Separate attempts from outcomes
 
 The [cross-model tests and vote check](results-2026-12-27c.md) are complete. Keep E42–53 frozen.
 Neither new signal passed the public vote check. Keep both out of model rankings. The promising

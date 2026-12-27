@@ -1,6 +1,6 @@
 # Every number the paper prints from data. Intervals are 90%: [mean, low, high].
 # Sources: research/results-*.md for 2026-12-05/06 runs; fresh_litbench and sabotage are from 2026-12-22.
-version: version 15, 27 December 2026
+version: version 16, 27 December 2026
 
 style_swap:
   same_winner: 0.95
@@ -324,3 +324,22 @@ trajectory:
     - [More raw movement, 31, 1, 32, 49.2%, 39.1–59.4%]
     - [Longer story, 32, 2, 30, 51.6%, 41.4–62.5%]
     - [Earlier story, 0, 0, 64, 0%, By design]
+
+# E54–56. See research/results-2026-12-27d.md and research/routes.md.
+routes:
+  plots:
+    - [Retelling accepted, 16/16, 16/16]
+    - [False match after changing the lasting result, 0/16, 0/16]
+    - [False match after changing who gained or lost, 9/16, 2/16]
+    - [Entire set correct, 7/16, 14/16]
+  progress:
+    - [A second try, 16/16, 88.2%]
+    - [Confirmed alternative, 16/16, 94.1%]
+    - [Uncertain alternative, 16/16, 37.8%]
+    - [All routes exhausted, 0/16, 0.0%]
+    - [Confirmed alternative after the deadline, 2/16, 10.3%]
+    - [Uncertain alternative after the deadline, 1/16, 1.6%]
+  choices:
+    - [Formula and Opus, 29.7%, 43.8%, 45.3%, 54.7%, 43.4% (35.2–51.6)]
+    - [Formula and Codex, 43.8%, 51.6%, 50.0%, 51.6%, 49.2% (39.5–59.4)]
+    - [Opus and Codex, 68.8%, 79.7%, 82.8%, 78.1%, 77.3% (71.1–83.2)]
