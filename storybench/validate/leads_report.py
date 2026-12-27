@@ -20,6 +20,10 @@ def length_ok(row, fields):
 def score63(rows, checks, preferences):
     if preferences.keys() != MODELS.keys():
         raise ValueError("Expected both E63 readers")
+    return score_mysteries(rows, checks, preferences)
+
+
+def score_mysteries(rows, checks, preferences):
     checked(checks, {"lean", "unknown", *PATHS}, 32)
     checked(rows, {"opening", "favored", "rival", "clue", "action", *PATHS}, 32)
     for choices in preferences.values():
@@ -66,7 +70,13 @@ def tabulate(rows, ids):
 def score64(recipients, calls):
     if recipients.keys() != MODELS.keys() or calls.keys() != MODELS.keys():
         raise ValueError("Expected both E64 readers")
-    for name in MODELS:
+    return score_roles(recipients, calls)
+
+
+def score_roles(recipients, calls):
+    if not recipients or recipients.keys() != calls.keys():
+        raise ValueError("Comparison and interpretation readers must agree")
+    for name in recipients:
         checked(recipients[name], set(OUTCOMES), 24)
         checked(calls[name], {(a, b) for a in ROLES for b in OUTCOMES}, 24)
     writers = source_writers()

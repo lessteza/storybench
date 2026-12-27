@@ -97,9 +97,13 @@ async def check63(study, rows):
                 **{k: out[i][k]["effect"] for k in PATHS}} for i in rows}
 
 
+def recipient_items(transplant):
+    return {i: {t: {"story": joined(row, t), "later_result": BRIEFS[i][3]} for t in OUTCOMES}
+            for i, row in transplant.items()}
+
+
 async def check64(study, transplant):
-    tasks = {i: {t: {"story": joined(row, t), "later_result": BRIEFS[i][3]} for t in OUTCOMES}
-             for i, row in transplant.items()}
+    tasks = recipient_items(transplant)
     readings = await both(study, "recipient", lambda name: tasks, WHO, Recipient, 12)
     return labels(readings, "who")
 
