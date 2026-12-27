@@ -1,12 +1,12 @@
 # story-bench
 
 [Read the illustrated research update and project overview](reports/index.html). Open the file
-in a browser to read it offline. See [page 18 of the paper](paper/storybench.pdf#page=18)
+in a browser to read it offline. See [page 19 of the paper](paper/storybench.pdf#page=19)
 for the 23-model comparison and [the research strategy](research/strategy.md) for next steps.
 
 We test whether a benchmark can tell when a story holds a reader's interest or takes an original turn.
 The [judge test](judge-cards/README.md) and the continuity check are usable now. Interest and originality
-remain research questions. See the [blind tests](research/results-2026-12-27b.md),
+remain research questions. See [longer stories and votes](research/results-2026-12-27c.md), [blind tests](research/results-2026-12-27b.md),
 [reader data and repetition studies](research/results-2026-12-27.md) and the
 [original design](DESIGN.md).
 

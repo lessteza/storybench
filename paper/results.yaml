@@ -1,6 +1,6 @@
 # Every number the paper prints from data. Intervals are 90%: [mean, low, high].
 # Sources: research/results-*.md for 2026-12-05/06 runs; fresh_litbench and sabotage are from 2026-12-22.
-version: version 14, 27 December 2026
+version: version 15, 27 December 2026
 
 style_swap:
   same_winner: 0.95
@@ -300,3 +300,27 @@ turns:
   complete: 24/24
   evidence: 94/96
   help_points: [58.3, 41.7, 75.0]
+
+# E51–53. See research/results-2026-12-27c.md and research/trajectory.md.
+trajectory:
+  plots: {families: 16, correct: 12, median: 345, exact: 61, accepted: 14, false_hits: 2, same: 3, other: 0}
+  goals:
+    aligned: 6
+    joint: 3
+    cleared: 16
+    failed: 7
+    open_both: 6
+    lost_both: 3
+    direction: 16
+    final: 14
+    controls:
+      - [Success over unrelated surprise, 13/16, 16/16]
+      - [Success over lucky break, 15/16, 16/16]
+      - [Original order over reversed middle, 9/16, 14/16]
+  votes:
+    - [Fewer full plot matches, 1, 63, 0, 50.8%, 50.0–52.3%]
+    - [More supported movement, 35, 0, 29, 54.7%, 45.3–65.6%]
+    - [Fewer shared plot elements, 10, 40, 14, 46.9%, 40.6–53.1%]
+    - [More raw movement, 31, 1, 32, 49.2%, 39.1–59.4%]
+    - [Longer story, 32, 2, 30, 51.6%, 41.4–62.5%]
+    - [Earlier story, 0, 0, 64, 0%, By design]

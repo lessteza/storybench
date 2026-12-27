@@ -1,6 +1,6 @@
 = Reproducing this
 
-Code, prompts and result summaries are in the repository. Model calls through the benchmark client are cached by request. The blind reading tests in @turns replay local packets and responses. Stories and raw judgments are not published.
+Code, prompts and result summaries are in the repository. Model calls through the benchmark client are cached by request. The blind reading tests in @turns and @trajectory replay local packets and responses. Stories and raw judgments stay private.
 
 #block(fill: luma(246), inset: 9pt, radius: 3pt, width: 100%)[
 #set text(8.8pt)
@@ -25,6 +25,7 @@ storybench validate-passages reader-link     # three different human readers
 storybench validate-passages plot-fit        # hold out prompts across both releases
 storybench validate-turns report             # E47–48 from saved blind packets
 storybench validate-turns report --implicit  # E49–50 from a separate set
+python -m storybench.validate.trajectory report   # E51–53 from saved packets and LitBench
 storybench vote-humans                       # blind page: human or model story?
 storybench vote-page runs/cross-test.yaml    # blind page for human readers
 python paper/build.py                        # this document
@@ -50,3 +51,4 @@ python paper/build.py                        # this document
 - *Version 12, 26 December 2026.* Two more scores on 23 current models. Holds together passes on 920 fresh stories, narrowly. Originality fails a placebo and is withdrawn; H11 rejected, H23 added.
 - *Version 13, 27 December 2026.* E42–46 test subject order, surprise across readers and repeated material across samples. A repetition signal survives in summaries, but style confounds plot similarity. H24 and H25 added.
 - *Version 14, 27 December 2026.* E47–50 test decisions, motives, consequences and open questions in new microfiction. Separate writing and reading sessions use a single model family.
+- *Version 15, 27 December 2026.* E51–53 separate writers from readers across model families, distinguish an immediate hurdle from a larger goal and check two predictions against Reddit votes.

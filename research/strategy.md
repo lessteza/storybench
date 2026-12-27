@@ -1,6 +1,31 @@
 # Where story-bench should go
 
-## 27 December 2026 · Next after the two blind rounds
+## 27 December 2026 · Separate attempts from outcomes
+
+The [cross-model tests and vote check](results-2026-12-27c.md) are complete. Keep E42–53 frozen.
+Neither new signal passed the public vote check. Keep both out of model rankings. The promising
+part of the work is that we can isolate specific distinctions and test where the reader loses them.
+
+**E54, proposed. When does a plot end?** E51 just passed, with 12/16 families correct. A summary
+that preserved the immediate benefit could omit a larger loss. Ask for both the immediate and
+lasting effects of the same choice, including who bears the cost. On fresh stories compare one
+consequence with two. Keep difficult retellings and change only the later consequence in one
+control. Count missing choices. E53 found just one strict match in 256 comparisons. Test a larger
+pool of reference stories before asking whether readers care about rare repeats.
+
+**E55, proposed. Can they try again?** In E52 the reader always put the goal's chances higher
+after success than after failure, but only 3/16 families passed. Hold the failed attempt fixed.
+Independently vary a deadline and the availability of another route. Record whether this attempt
+worked, whether any route remains, and how likely the final goal looks. Keep the question the
+reader chose even when it differs from the key. Compare with a separate group given the writer's
+question. This can run before user testing. Set thresholds and decide which alternate readings
+count before scoring.
+
+**Reader check.** The next transfer test needs a different outcome. The LitBench training
+release selects pairs by both upvotes and posting order. Prefer a fresh set with direct judgments
+of wanting to keep reading, preferably at a stopping point. Do not tune on these 64 pairs.
+
+## Earlier strategy · 27 December 2026 · After the two blind rounds
 
 **Repetition is ready to test on stories written independently.** In [E47 and E49](results-2026-12-27b.md)
 a model could recognize a repeated choice across settings, and reject changed motives or consequences,
