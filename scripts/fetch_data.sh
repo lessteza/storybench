@@ -14,6 +14,11 @@ fetch() {  # url destination
 
 fetch https://huggingface.co/datasets/SAA-Lab/LitBench-Test-Release/resolve/main/data/train-00000-of-00001.parquet \
   data/external/litbench/test-release.parquet
+if [ "${1:-}" = trajectory ]; then
+  fetch https://huggingface.co/datasets/SAA-Lab/LitBench-Train/resolve/079a36dd2d56185f76cf466a08a05dda146795dd/data/train-00000-of-00001.parquet \
+    data/external/litbench/train.parquet
+  exit 0
+fi
 if [ "${1:-}" = passages ]; then
   encoder=https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/1110a243fdf4706b3f48f1d95db1a4f5529b4d41
   fetch "$encoder/onnx/model.onnx" data/external/minilm/model.onnx

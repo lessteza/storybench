@@ -128,6 +128,14 @@ with the complete sets, replay each round independently.
 .venv/bin/storybench validate-turns report --implicit  # E49–50, individual matches and implicit questions
 ```
 
+The [E51–53 guide](research/trajectory.md) covers longer stories, changes in the chance of reaching
+a goal and an independent sample of Reddit votes. With the saved packets and both LitBench files,
+replay all three without model calls.
+
+```bash
+.venv/bin/python -m storybench.validate.trajectory report
+```
+
 ## Human votes
 
 ```bash
