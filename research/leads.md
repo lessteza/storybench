@@ -61,7 +61,7 @@ On the original checkout use `bash scripts/replay_leads.sh all`. As well
 as the public inputs, this needs the [TwiceTold files](https://huggingface.co/datasets/rishanthrajendhran/TwiceTold)
 (CC BY-NC-SA 4.0), both [LitBench](https://huggingface.co/datasets/SAA-Lab/LitBench-Train)
 files, the [E51–53](trajectory.md) and [E54](routes.md) packets, plus
-`leads`, `rewrites`, `loopback` and `pivot` under `data/validation/`.
+`leads`, `rewrites`, `loopback`, `pivot` and `sufficiency` under `data/validation/`.
 E72 and E73 compare anonymous texts using the frozen MiniLM encoder from
 [the earlier studies](results-2026-12-27.md). Missing packets cause a
 failure. No replay attempts to generate a replacement.
@@ -76,13 +76,21 @@ failure. No replay attempts to generate a replacement.
 | [E70](plan-2026-12-27q.md) | `d39d404` | E66 panel | `panels report` |
 | [E71](plan-2026-12-27r.md) | `d9221f3` | E66 panel | `held_chapters report` |
 | [E72](plan-2026-12-27s.md) | `6cbad5d` | E51, E53 and E54 texts and individual accounts | `library report` |
-| [E73](plan-2026-12-27t.md) | `4fce544` | E72 ranking and a subset of judgments | `verify_library report` |
+| [E73](plan-2026-12-27t.md) | `4fce544` | E72 ranking and a subset of judgments | `verify_library report`, then `verify_library coverage` |
 | [E74](plan-2026-12-27u.md) | `264a341` | `narrative predict`, locked in `c40a45a` | `narrative report` |
 | [E75](plan-2026-12-27v.md) | `ae37587` | E74 summaries and aspect marks | `thirds report` |
 | [E76](plan-2026-12-27w.md) | `48a5518` | Input digest in `0658d2d`, `pivot read` | `pivot report` |
 | [E77](plan-2026-12-27x.md) | `d45c392` | Two published samples, numeric ratings | `installments report` |
+| [E78](plan-2026-12-27y.md) | `b5ff5c2` | Question split in `3d2f7d3`, `sufficiency read` | `sufficiency report`, then `sufficiency cues` |
 
 Use `.venv/bin/python -m storybench.validate.` before each named module.
+The later E73 coverage check keeps `results.json` intact and writes
+`coverage.json`. It counts verdicts after removing each planted story.
+To check the five accepted first hits, sort each row of the E72 scores
+without column `3*i`, highest score first. Among accepted first hits
+the candidate is the E51 independent answer on
+three rows, an E51 near miss on one and an E54 changed recipient on one.
+
 The original subscription phases send story inputs to signed-in providers.
 They are **outside the replay commands**. E63–65 used Opus 5.5 and GPT-6.2
 Sol at medium effort. Of 174 accepted packets, 78 came from Opus and 96
@@ -91,12 +99,16 @@ the replacement was accepted. All checks and scored decisions used the
 first response. A separate comparison against the local SQLite caches
 verified every one of these packets. No paid API or new Google runs.
 
-E69 and E76 use only the installed local Gemma 4 12B model via Ollama,
+E69, E76 and E78 use only the installed local Gemma 4 12B model via Ollama,
 pinned by name and digest. The pilot is part of E69 and is never sampled
 twice. Only live collection touches the loopback service. The saved
 responses allow a complete replay on a computer without Ollama.
 Guards reject model switches, remote tags, invalid JSON, active reasoning
 and evidence of truncation. No fallback or model download is enabled.
+The three runs contain 95, 28 and 21 new packets respectively, with eight
+judgments each. E78 also reuses nine earlier packets. Its later wording
+diagnostics in `a564c10` produce `cues.json` separately from the original
+questions. The fixed word lists are in `sufficiency.py`.
 
 E67 started collecting openings. One writer sometimes returned two
 passages in place of names and omitted the two extra fields. We kept the
@@ -118,5 +130,10 @@ to fill missing cells.
 | E63–64 manifest | `9e54c0d91436fe08c550c9691deede858192dc5bd61b15d83e404fd29ed9031a` |
 | E65 blocks | `10d43755b5a3b88885b8bafa27d3ed29dcdde9f7d783ff1c9dc97f0926a62cd9` |
 | E65 manifest | `322f6166648334b088bfb4dc129d1b6ae4de74280dc2c47d9c532f63dc5953be` |
+| E69 manifest | `48c18cea206081e41781f7f66b007fe449d828d7414d8ab26a188273827f7e9f` |
 | E72 accounts and stories | `d5ff490065ae6cb4ab1c7ad51c1b6ac483b51295e4c235ccacbad3f111978d66` |
 | E76 scenes | `d834a15e63ddc7b5d743010d07fd60685a0658ac01a5cec252826f7b28e91316` |
+| E76 manifest | `13a3bc67bc5f12f2f55618a9ced4742407a789b35266f2c1c9fe12eba36d3f07` |
+| E78 stories and consequences | `33cd8d9ce9d291a7184b1e29ee6b1d9babe1d2c4f8fc666164713179a6ee5773` |
+| E78 questions | `6480bcf2909a53dfc13c2d6e4a6018b4321e2cd0fdff323c779dd4fab9ce0f40` |
+| E78 manifest | `27dabd711fa0431795d75b2b3a77f1349106f552e536fbb61a241b12fe45d8a5` |

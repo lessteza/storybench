@@ -1,6 +1,6 @@
 = Reproducing this
 
-Code, prompts and result summaries are in the repository. See `research/leads.md` for E63–77. Run `bash scripts/replay_leads.sh public` with the public data. Blind tests also need private packets. Stories and judgments stay local.
+Code, prompts and result summaries are in the repository. See `research/leads.md` for E63–78. Run `bash scripts/replay_leads.sh public` with the public data. Blind tests also need private packets. The repository excludes raw stories and judgments.
 
 #block(fill: luma(246), inset: 9pt, radius: 3pt, width: 100%)[
 #set text(8.8pt)

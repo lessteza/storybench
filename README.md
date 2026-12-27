@@ -158,7 +158,9 @@ cliffhanger rated continuing higher and enjoyment lower than readers who saw the
 protagonist win. One sample cleared the full test. The [chapter panel](reports/index.html#readers)
 and [352-story search](reports/index.html#library) let you vary the number of readers
 or search results. [Pages 18–19](paper/storybench.pdf#page=18) summarize this round.
-The [E63–77 guide](research/leads.md) lists dependencies, data sources and the
+In a [separate local test](reports/index.html#local-reader) Gemma knew who
+could help in 63/64 versions of 16 scenes but picked that person's continuation only 67/128 times.
+The [E63–78 guide](research/leads.md) lists dependencies, data sources and the
 separate offline replay with private packets.
 
 ```bash

@@ -449,9 +449,15 @@ footer {background:#edf1e8;border-top:1px solid var(--rule);padding:25px 0}
 #readers .dynamic,#library .dynamic {min-height:4.9em}
 #readers .panel {align-items:center}
 #cliffhanger .track {--target:50%}
+#local-reader .meter {grid-template-columns:minmax(115px,1fr) minmax(60px,1fr) 64px}
+@media (max-width:550px) {#local-reader .meter {grid-template-columns:minmax(100px,1fr) minmax(45px,.72fr) 54px}}
 #cliffhanger .view-set button {min-height:38px}
 @media print {#cliffhanger .figure-title span::before {content:'Study 1 · 202 readers. '}}
 #cliffhanger .dynamic {min-height:5.8em}
+#hidden-cost .dynamic {min-height:5.3em}
+#hidden-cost .view-set button {padding-inline:9px;font-size:13px}
+@media (max-width:550px) {#hidden-cost .view-set button:nth-child(-n+3) {flex:1 1 26%}}
+@media print {#hidden-cost .figure-title span::before {content:'Opus. '} #hidden-cost .dynamic {min-height:0}}
 @media (max-width: 550px) {#cliffhanger .view-set {gap:4px} #cliffhanger .view-set button {font-size:12px;padding-inline:5px}}
 #readers .meter b,#library .meter b {font-variant-numeric:tabular-nums}
 #evidence .meter,#fieldwork .meter,#previous .meter {grid-template-columns:minmax(120px,1fr) minmax(86px,1.1fr) 56px}
@@ -475,7 +481,9 @@ footer {background:#edf1e8;border-top:1px solid var(--rule);padding:25px 0}
  #evidence .meter,#fieldwork .meter,#previous .meter,#readers .meter {grid-template-columns:120px 1fr 45px;font-size:12px;gap:8px}
  #readers .panel {align-items:start}
  #cliffhanger .dynamic {min-height:0}
- #fieldwork .panel {margin-top:7px;padding-top:7px}
+ #fieldwork .panel {margin-top:6px;padding-top:6px}
+ #fieldwork .meter {grid-template-columns:168px 1fr 54px}
+ #fieldwork .caption {padding-top:6px}
  #fieldwork .panel h3 {font-size:17px;max-width:none}
  #fieldwork .copy p,#fieldwork .caption,#fieldwork .figure-title span {font-size:11.4px;line-height:1.28;margin-top:5px}
  #fieldwork .meter {padding-block:2px}
@@ -563,7 +571,7 @@ footer {background:#edf1e8;border-top:1px solid var(--rule);padding:25px 0}
 
  <section id="readers" class="section wrap" aria-labelledby="readers-title">
   <div class="row-head">
-   <div><div class="eyebrow">E66 &nbsp; / &nbsp; 49 readers, 27 chapters</div><h2 id="readers-title">Which chapters held their interest?</h2></div>
+   <div><div class="eyebrow">E66 and E70 &nbsp; / &nbsp; 49 readers, 27 chapters</div><h2 id="readers-title">Which chapters held their interest?</h2></div>
   </div>
   <div class="panel">
    <div class="copy">
@@ -593,7 +601,7 @@ footer {background:#edf1e8;border-top:1px solid var(--rule);padding:25px 0}
 
  <section class="section wrap" id="evidence" aria-labelledby="evidence-title" data-tabs="cliffhanger">
   <div class="row-head">
-   <div><div class="eyebrow">E77, E64 and E72–73 &nbsp; / &nbsp; Evidence</div><h2 id="evidence-title">Behind the results</h2></div>
+   <div><div class="eyebrow">E64, E69, E72–73 and E77–78 &nbsp; / &nbsp; Evidence</div><h2 id="evidence-title">Behind the results</h2></div>
    <div class="tabs" role="tablist" aria-label="Behind the results">
     <button type="button" role="tab" id="tab-cliffhanger" aria-controls="cliffhanger">Read on</button>
     <button type="button" role="tab" id="tab-hidden-cost" aria-controls="hidden-cost">Endings</button>
@@ -625,18 +633,28 @@ footer {background:#edf1e8;border-top:1px solid var(--rule);padding:25px 0}
   </article>
   <article id="hidden-cost" class="panel" role="tabpanel" aria-labelledby="tab-hidden-cost" tabindex="0">
    <div class="copy">
-    <div class="eyebrow">E64 &nbsp; / &nbsp; 24 pairs of settings</div>
-    <h3>A decision can help one person and cost another.</h3>
+    <div class="eyebrow">E64, E69 and E78 &nbsp; / &nbsp; 24 pairs of settings</div>
+    <h3>When should a reader say “I can’t tell”?</h3>
     <p>A choice recurs in a new setting. One story names the colleague who gains or loses. The other leaves a clue in a later action, or leaves the result open.</p>
-    <p>We changed who was affected in the first story. Both readers caught every change. Opus withheld judgment on one true match. <strong>Both left every unresolved case open.</strong></p>
+    <p>Opus and Codex left all 48 unresolved cases open. In a separate test with smaller batches and different settings, <strong>Gemma left just one open</strong>.</p>
     <a class="out" href="../research/results-2026-12-27f.md">Read the comparison <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
    </div>
    <figure>
-    <figcaption class="figure-title">Correct decisions by kind of ending<span>Two models each compared 48 examples of each kind.</span></figcaption>
-    <div class="meter"><span>Same person</span><div class="track " style="--v:98.95833333333333%" aria-hidden="true"></div><b>95/96</b></div>
-    <div class="meter"><span>Different person</span><div class="track " style="--v:100.0%" aria-hidden="true"></div><b>96/96</b></div>
-    <div class="meter"><span>Left open</span><div class="track " style="--v:100.0%" aria-hidden="true"></div><b>96/96</b></div>
-    <p class="caption">Each family had six comparisons. A single error meant the whole family missed. Clear rules in these short stories make the test unusually forgiving.</p>
+    <figcaption class="figure-title">Correct decisions by kind of ending<span>Opus, Codex and Gemma compared whole stories. In two follow-ups we assumed only the recipient could change.</span></figcaption>
+    <div class="view-set" role="group" aria-label="Compare readers and two ways to ask Gemma">
+     <button type="button" aria-pressed="true">Opus</button>
+     <button type="button" aria-pressed="false">Codex</button>
+     <button type="button" aria-pressed="false">Gemma</button>
+     <button type="button" aria-pressed="false">Gemma · roles</button>
+     <button type="button" aria-pressed="false">Gemma · roles + check</button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+    <div class="meter" data-widths="97.91666666666666,100.0,64.58333333333334,79.16666666666666,79.16666666666666" data-display="47/48,48/48,31/48,38/48,38/48"><span>Same person</span><div class="track " style="--v:97.91666666666666%" aria-hidden="true"></div><b>47/48</b></div>
+    <div class="meter" data-widths="100.0,100.0,56.25,79.16666666666666,79.16666666666666" data-display="48/48,48/48,27/48,38/48,38/48"><span>Different person</span><div class="track " style="--v:100.0%" aria-hidden="true"></div><b>48/48</b></div>
+    <div class="meter" data-widths="100.0,100.0,2.083333333333333,45.83333333333333,100.0" data-display="48/48,48/48,1/48,22/48,48/48"><span>Left open</span><div class="track " style="--v:100.0%" aria-hidden="true"></div><b>48/48</b></div>
+    <p class="caption dynamic" data-notes="Opus got all six comparisons right in 23/24 sets. It withheld judgment on one true match.|Codex got all six right in 24/24 sets. Clear rules and only two possible recipients made these cases relatively easy.|Gemma got all six right in 0/24 sets. It called 38 of the unresolved pairs different and nine a match.|6/24 sets correct. We told Gemma which consequence to look for and asked who received it in each story separately. We compared only those roles.|15/24 sets correct. We also asked if each story gave enough evidence to tell. A “no” kept the pair open. Choosing the right person was still hard.">Opus got all six comparisons right in 23/24 sets. It withheld judgment on one true match.</p>
+    </div>
+    <p class="caption">Asked only if the story settled the question, Gemma got 120/120 right. Word counts alone got 112/120. Even with the extra check, Gemma got 15 sets fully right. We needed 18.</p>
    </figure>
   </article>
   <article id="library" class="panel" role="tabpanel" aria-labelledby="tab-library" tabindex="0">
@@ -660,7 +678,7 @@ footer {background:#edf1e8;border-top:1px solid var(--rule);padding:25px 0}
     <div class="meter" data-widths="9.375,34.375,43.75,56.25,68.75" data-display="3/32,11/32,14/32,18/32,22/32"><span>Full text found it</span><div class="track silver" style="--v:56.25%" aria-hidden="true"></div><b>18/32</b></div>
     <div class="meter" data-widths="18.75,78.125,78.125,81.25,90.625" data-display="6/32,25/32,25/32,26/32,29/32"><span>Summary found it</span><div class="track " style="--v:81.25%" aria-hidden="true"></div><b>26/32</b></div>
     <div class="meter" data-widths="15.625,65.625,65.625,65.625,65.625" data-display="5/32,21/32,21/32,21/32,21/32"><span>Confirmed return</span><div class="track " style="--v:65.625%" aria-hidden="true"></div><b>21/32</b></div>
-    <p class="caption dynamic" data-notes="Six retellings ranked first. The reader rejected one, leaving five confirmed returns.|Checking up to 3 candidates confirms 21 retellings. Missing comparisons leave 1 more undecided. A related story can come first.|Checking up to 5 candidates confirms 21 retellings. Missing comparisons leave 1 more undecided. A related story can come first.|Checking up to 10 candidates confirms 21 retellings. Missing comparisons leave 2 more undecided. A related story can come first.|Checking up to 20 candidates confirms 21 retellings. Missing comparisons leave 3 more undecided. A related story can come first.">Checking up to 10 candidates confirms 21 retellings. Missing comparisons leave 2 more undecided. A related story can come first.</p>
+    <p class="caption dynamic" data-notes="Six retellings ranked first. Five were accepted. Without the retelling, the reader accepted five alternatives, rejected 22 and had no recorded verdict on five.|We recovered 21 retellings, possibly 22. With the retelling removed, five searches still return a story. Missing judgments leave 27 searches undecided.|Checking up to 5 candidates confirms 21 retellings. Missing comparisons leave 1 more undecided. A related story can come first.|Checking up to 10 candidates confirms 21 retellings. Missing comparisons leave 2 more undecided. A related story can come first.|Checking up to 20 candidates confirms 21 retellings. Missing comparisons leave 3 more undecided. A related story can come first.">Checking up to 10 candidates confirms 21 retellings. Missing comparisons leave 2 more undecided. A related story can come first.</p>
     </div>
     <p class="caption">At ten we needed eight confirmed returns on each set. We got seven on longer stories and fourteen on shorter ones.</p>
    </figure>
@@ -692,7 +710,7 @@ footer {background:#edf1e8;border-top:1px solid var(--rule);padding:25px 0}
     <div class="meter"><span>Correction over dismissal</span><div class="track " style="--v:96.875%" aria-hidden="true"></div><b>96.9%</b></div>
     <div class="meter"><span>Support over new puzzle</span><div class="track " style="--v:91.40625%" aria-hidden="true"></div><b>91.4%</b></div>
     <div class="meter"><span>Correction over new puzzle</span><div class="track " style="--v:82.8125%" aria-hidden="true"></div><b>82.8%</b></div>
-    <p class="caption">Support strengthens the first explanation. A correction favors a rival. The new puzzle leaves the first one hanging. All stories count, including the nine disputed cases.</p>
+    <p class="caption">Support strengthens the first explanation. A correction favors a rival. All cases count. In a separate test Gemma correctly classified all four moves in only one story.</p>
    </figure>
   </article>
   <article id="rewrites" class="panel" role="tabpanel" aria-labelledby="tab-rewrites" tabindex="0">
@@ -729,15 +747,18 @@ footer {background:#edf1e8;border-top:1px solid var(--rule);padding:25px 0}
   </article>
   <article id="local-reader" class="panel" role="tabpanel" aria-labelledby="tab-local-reader" tabindex="0">
    <div class="copy">
-    <div class="eyebrow">E69 and E76 &nbsp; / &nbsp; In progress</div>
-    <h3>Would another model choose the same passage?</h3>
-    <p>A local reader is testing how clues and later costs change a story. Its readings stay on the Mac.</p>
-    <p>A separate test swaps the names of two people. Does the reader follow the person who can help?</p>
-    <a class="out" href="../research/results-2026-12-27f.md">Check progress <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <div class="eyebrow">E76 &nbsp; / &nbsp; 16 new scenes</div>
+    <h3>Would you follow whoever holds the key?</h3>
+    <p>A character needs help. Two strangers each have a secret. Only one can help. We swapped their names in the job descriptions and kept both next passages unchanged.</p>
+    <p>Gemma usually knew who could help. It chose the clue about that person <strong>52.3%</strong> of the time. In no scene did it follow that person across every swap.</p>
+    <a class="out" href="../research/results-2026-12-27f.md">Read the local test <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
    </div>
    <figure>
-    <figcaption class="figure-title">What would make you switch?<span>One role determines who can help with an urgent goal. The same two next passages appear after every version.</span></figcaption>
-    <p class="caption">The two local studies have their own criteria. They cannot supply the missing subscription readings.</p>
+    <figcaption class="figure-title">Knowing the role and choosing the story<span>Gemma answered the two factual questions separately before choosing between passages.</span></figcaption>
+    <div class="meter"><span>Who can help</span><div class="track " style="--v:98.4375%" aria-hidden="true"></div><b>63/64</b></div>
+    <div class="meter"><span>Who the clue concerns</span><div class="track " style="--v:96.875%" aria-hidden="true"></div><b>31/32</b></div>
+    <div class="meter"><span>Followed the helper</span><div class="track low" style="--v:52.34375%" aria-hidden="true"></div><b>67/128</b></div>
+    <p class="caption">Choosing the same passage every time scores 50%. The 90% interval for following the person who could help was 48.4–56.3%. These choices belong to one local model.</p>
    </figure>
   </article>
  </section>
@@ -1090,13 +1111,13 @@ footer {background:#edf1e8;border-top:1px solid var(--rule);padding:25px 0}
  </div>
 </section>
 <section id="next" class="why wrap" aria-labelledby="next-title">
- <div><div class="eyebrow" id="next-title">Reading on &nbsp; / &nbsp; Next test</div><h3>Would you actually turn the page?</h3><p>Look for a second public study that records a real choice to continue. A rating after the chapter cannot tell us who would have stopped.</p></div>
- <div><div class="eyebrow">Repetition &nbsp; / &nbsp; Next test</div><h3>Can the search say “no match”?</h3><p>Sometimes the retelling should be missing from the library. Check the top three candidates in both cases and count how often a near miss gets through.</p></div>
+ <div><div class="eyebrow" id="next-title">Reading on &nbsp; / &nbsp; Next test</div><h3>Would you actually turn the page?</h3><p>Look for a study across several stories that records a real choice to continue. A rating after the chapter cannot tell us who would have stopped.</p></div>
+ <div><div class="eyebrow">Repetition &nbsp; / &nbsp; Next test</div><h3>Can the search say “no match”?</h3><p>When we removed the retelling, five searches still returned a story. Two were planted near misses. Three were independent answers to the same prompt. Test new cases with all three candidates checked.</p></div>
 </section>
 </main>
 <footer>
  <div class="wrap foot">
-  <span>StoryBench &nbsp;·&nbsp; Through E77 &nbsp;·&nbsp; 27 Dec 2026</span>
+  <span>StoryBench &nbsp;·&nbsp; Through E78 &nbsp;·&nbsp; 27 Dec 2026</span>
   <div class="sources">
    <a href="../paper/storybench.pdf#page=18">Paper, pp. 18–19 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
    <a href="../research/results-2026-12-27f.md">Latest results <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -1192,7 +1213,7 @@ function makeChart(id, initial) {
     restore() { select(prior); }
   };
 }
-const charts = [makeChart('cliffhanger',0),makeChart('readers',4), makeChart('library',3)];
+const charts = [makeChart('hidden-cost',0),makeChart('cliffhanger',0),makeChart('readers',4), makeChart('library',3)];
 const chooseReader = switchView('#clues', i => {
   for (const row of all('[data-shares]')) {
     const value = Number(row.dataset.shares.split(',')[i]);
