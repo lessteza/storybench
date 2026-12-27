@@ -5,15 +5,13 @@
 #set par(spacing: 0.84em)
 #show figure: set block(above: 1.15em, below: 1.15em)
 
-*E64. Identifying an implied consequence.* Two writers placed the same decision in different settings. The first named who gained or lost. The second let a later action identify either colleague or left the matter open. Crossing these endings gave six comparisons per family.
-
-Both readers got all 72 recipient checks right. Codex then got all six comparisons right in 24/24 families and Opus in 23/24. The exact 90% lower bound for 24/24 is 88.3%. Both withheld judgment on all 48 open cases. The rules were unusually explicit.
+*E64. Who gained or lost?* Two writers placed the same decision in different settings. One named the colleague who gained or lost. The other used a later action to identify that person or left it open. Both readers passed all 72 recipient checks. Codex got all six comparisons right in 24/24 families (exact 90% lower bound 88.3%) and Opus in 23/24. Both withheld judgment on all 48 open cases.
 
 *E69 and E78.* Under different settings Gemma left only 1/48 open. Assuming only the recipient could change, we then compared roles separately. Asking also whether each story gave enough evidence raised fully correct sets from 6 to 15, below 18. Gemma answered this narrower question correctly 120/120 times. A word classifier trained on the other families got 112/120.
 
-*E65. Human rewrites.* TwiceTold @twicetold links 50 originals with human stories written from their outlines. Without a rival candidate, requiring agreement on all five details from @routes gave 43 matches for Opus (90% interval 76–94%) and 24 for Codex (36–60%). Both had to reach 35. They agreed on 56% of linked pairs. A writer working from an outline can change consequential details.
+*E79. Same ending, different rule.* We swapped room labels in an earlier access rule. Gemma knew whether the ending settled the question in 96/96 versions. Matching room names suffices. It identified the recipient in 23/24 cases when the entrant received the benefit or duty and 9/24 when the other person did.
 
-We grouped the 50 links into 25 disjoint pairs of links and crossed them. Both readers rejected all 50 controls. These were easy. Word overlap ranks a linked pair above a crossed one 97.7% of the time.
+*E65. Human rewrites.* TwiceTold @twicetold links 50 originals with human rewrites of their outlines. Requiring all five details from @routes gave 43 matches for Opus (90% interval 76–94%) and 24 for Codex (36–60%). Both needed 35. Rewrites can change consequential details. Both rejected all 50 crossed pairs. Word overlap alone ranked a linked pair above a crossed one 97.7% of the time.
 
 *E72. Finding a candidate.* Search 96 variants from @trajectory and @routes plus 256 human stories for 32 retellings. We compared full texts, shared words and earlier Codex accounts. For accounts we averaged MiniLM cosines for action, motive and consequence, scoring missing fields as zero.
 
@@ -21,7 +19,7 @@ We grouped the 50 links into 25 disjoint pairs of links and crossed them. Both r
   table.header([*Maximum candidates*], [*1*], [*3*], [*5*], [*10*], [*20*]), thin,
   ..r.index.map(row => row.map(x => [#x])).flatten(), rule))
 
-The gain over full text at ten was 25 points (90% query interval +6.3 to +43.8). The search missed 27/32 and recovered only ten of sixteen longer stories. It ranked a retelling above every designed near miss in just 8/32 families.
+The gain over full text at ten was 25 points (90% query interval +6.3 to +43.8). We found 26/32, one below target, including only ten of sixteen longer stories. The retelling outranked every designed near miss in just 8/32 families.
 
 *E73. Checking the list.* Earlier judgments guaranteed 21 returns within ten candidates, with two more possible. Seven longer stories and fourteen shorter ones were guaranteed, against eight required per set. Removing each target later left five accepted alternatives within three candidates, including two designed near misses. The other 27 searches lacked enough judgments to tell if any story would be accepted.
 

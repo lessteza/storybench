@@ -2,7 +2,7 @@
 
 ## 27 December 2026 · What to predict, what to verify
 
-[E63–78](results-2026-12-27f.md) gave two distinct leads. People can enjoy
+[E63–79](results-2026-12-27f.md) gave two distinct leads. People can enjoy
 an ending yet have little wish to read another installment. A search can
 recognize a related plot yet miss who benefits. Keep the two research
 questions separate from the published model comparison.
@@ -30,12 +30,15 @@ and a shared consequence deserve separate verdicts. Allow the reader
 to return no match or insufficient evidence. Establish which other
 references could also be legitimate matches before counting errors.
 
-**Was the evidence sufficient?** E78's separate yes/no question worked
-on every example, but a word classifier got 112/120. For a harder test
-use the very same ending twice. Change a rule earlier in the story so
-that the ending identifies the recipient in one version and leaves it
-open in the other. Balance names and collective words. Require both
-versions right and compare against a classifier blind to the rule.
+**Was the evidence sufficient?** E78's separate question worked on every
+example, but word counts got 112/120. [E79](../reports/index.html#market)
+kept those counts and the endings identical. Gemma still detected
+sufficient evidence in every case. Matching location names also worked.
+It named the recipient correctly 23/24 times under a direct rule and
+9/24 by exclusion. Next swap who the rule admits within each story.
+Include several ways to express a restriction, some with the same location
+mentioned in both sentences. Score the existence of evidence, the
+recipient and correct switches separately.
 
 Keep the existing scores frozen. [E67–68](plan-2026-12-27o.md) need separate
 subscription readings and remain open. The older missing Gemini readings

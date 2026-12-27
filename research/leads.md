@@ -61,7 +61,7 @@ On the original checkout use `bash scripts/replay_leads.sh all`. As well
 as the public inputs, this needs the [TwiceTold files](https://huggingface.co/datasets/rishanthrajendhran/TwiceTold)
 (CC BY-NC-SA 4.0), both [LitBench](https://huggingface.co/datasets/SAA-Lab/LitBench-Train)
 files, the [E51–53](trajectory.md) and [E54](routes.md) packets, plus
-`leads`, `rewrites`, `loopback`, `pivot` and `sufficiency` under `data/validation/`.
+`leads`, `rewrites`, `loopback`, `pivot`, `sufficiency` and `rule_swap` under `data/validation/`.
 E72 and E73 compare anonymous texts using the frozen MiniLM encoder from
 [the earlier studies](results-2026-12-27.md). Missing packets cause a
 failure. No replay attempts to generate a replacement.
@@ -82,6 +82,7 @@ failure. No replay attempts to generate a replacement.
 | [E76](plan-2026-12-27w.md) | `48a5518` | Input digest in `0658d2d`, `pivot read` | `pivot report` |
 | [E77](plan-2026-12-27x.md) | `d45c392` | Two published samples, numeric ratings | `installments report` |
 | [E78](plan-2026-12-27y.md) | `b5ff5c2` | Question split in `3d2f7d3`, `sufficiency read` | `sufficiency report`, then `sufficiency cues` |
+| [E79](plan-2026-12-27z.md) | `0799b39` | Input digest in `993948e`, `rule_swap read` | `rule_swap report` |
 
 Use `.venv/bin/python -m storybench.validate.` before each named module.
 The later E73 coverage check keeps `results.json` intact and writes
@@ -99,16 +100,19 @@ the replacement was accepted. All checks and scored decisions used the
 first response. A separate comparison against the local SQLite caches
 verified every one of these packets. No paid API or new Google runs.
 
-E69, E76 and E78 use only the installed local Gemma 4 12B model via Ollama,
+E69, E76, E78 and E79 use only the installed local Gemma 4 12B model via Ollama,
 pinned by name and digest. The pilot is part of E69 and is never sampled
 twice. Only live collection touches the loopback service. The saved
 responses allow a complete replay on a computer without Ollama.
 Guards reject model switches, remote tags, invalid JSON, active reasoning
 and evidence of truncation. No fallback or model download is enabled.
-The three runs contain 95, 28 and 21 new packets respectively, with eight
+The four runs contain 95, 28, 21 and 24 new packets respectively, with eight
 judgments each. E78 also reuses nine earlier packets. Its later wording
 diagnostics in `a564c10` produce `cues.json` separately from the original
 questions. The fixed word lists are in `sufficiency.py`.
+E79 uses the exact same two questions with new scenes. The
+[night market](../reports/index.html#market) illustrates the change of
+rule using a separate example. It is outside the test set.
 
 E67 started collecting openings. One writer sometimes returned two
 passages in place of names and omitted the two extra fields. We kept the
@@ -137,3 +141,6 @@ to fill missing cells.
 | E78 stories and consequences | `33cd8d9ce9d291a7184b1e29ee6b1d9babe1d2c4f8fc666164713179a6ee5773` |
 | E78 questions | `6480bcf2909a53dfc13c2d6e4a6018b4321e2cd0fdff323c779dd4fab9ce0f40` |
 | E78 manifest | `27dabd711fa0431795d75b2b3a77f1349106f552e536fbb61a241b12fe45d8a5` |
+| E79 scene details | `57814627c67b5280e85d2d32564659330a37041ffcb008b645804d1515d7a7b4` |
+| E79 all versions | `742951bd52d8cb4b4cd8456561e2d075fb968f27f6b8079b257715fc57f97e58` |
+| E79 manifest | `c9c82402d98442e15097016e58eed1336e0bdca82230fc33156b3b2a6f75f2a4` |
