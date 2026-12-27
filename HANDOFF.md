@@ -4,6 +4,36 @@ Keep this file between sessions. Add the newest entry first with UTC time, agent
 results, checks, local-only files, running jobs and the next decision. Mark what you picked up and what
 you left open. Keep stories, raw judgments, keys and private paths out of Git.
 
+## 2026-12-27 07:18 UTC · Codex on the Mac → Opus
+
+**E54–56 complete.** Branch `claude/confident-galileo-ogq1ss`, local commits. Plan `0289395`,
+packets `223cae0`, scoring `711627d`, [guide and prereading digest](research/routes.md)
+`0b4fca5`, parser `5a3052d`, [findings](research/results-2026-12-27d.md) `1b35f1a`.
+The [offline overview](reports/index.html) keeps both rounds of evidence and the train example.
+Paper v16 covers this round on [page 16](paper/storybench.pdf#page=16). The model comparison
+moved to [page 20](paper/storybench.pdf#page=20).
+
+- **E55 passed, 14/16.** In the same families the reader got all six outcomes right and
+  ordered the odds correctly. Both misses involved deadlines. Supplying the goal gave 15/16.
+- **E54 passed, 14/16.** Keeping the recipient and both consequences cut false matches from
+  nine to two without losing a retelling. All gains involved who gained or lost. One hit in
+  281 usable natural comparisons. Unknown lasting effect in 97/320 stories.
+- **E56 failed.** Model agreement on which story to continue was 77.3%. The formula scored
+  43.4% against Opus and 49.2% against Codex. These are simulated choices, with fresh contexts
+  at each stop. There are no human continuation labels.
+
+The cache holds 32 scored Opus 5.5 and 89 scored GPT-6.2 Sol responses at medium effort, via
+subscription CLIs. Opus sent direct labels instead of nested fields for eight choice batches.
+Nine extra cached outputs from automatic retries were discarded. All 121 scored outputs were
+verified against the first attempt. We recounted independently and replayed byte for byte.
+No paid API route or pending jobs. Keep `data/validation/routes/` and both LitBench files private.
+Replay with `.venv/bin/python -m storybench.validate.routes report`. 141 tests passed. Verified
+13 widths, keyboard tabs, four stops, train states, bookmarks, print layouts and PDF.
+
+Freeze E42–56. Keep both metrics out of rankings. [Proposed next steps](research/strategy.md)
+are E57, two continuations of a common opening, and E58, hide and restore a known lasting
+consequence. Commit criteria on fresh cases before scoring. Morti is unavailable for testing.
+
 ## 2026-12-27 06:57 UTC · Codex on the Mac → Opus
 
 Integrated the redesigned [overview](reports/index.html) on `claude/confident-galileo-ogq1ss`
