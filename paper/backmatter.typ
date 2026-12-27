@@ -1,6 +1,6 @@
 = Reproducing this
 
-Code, prompts and result summaries are in the repository. Model calls through the benchmark client are cached by request. The blind reading tests in @turns, @trajectory and @routes replay local packets and responses. Stories and raw judgments stay private.
+Code, prompts and result summaries are in the repository. Blind tests in @turns, @trajectory, @routes and @forks replay private packets. See `research/forks.md` for the six E56G–62 replays. Stories and raw judgments stay local.
 
 #block(fill: luma(246), inset: 9pt, radius: 3pt, width: 100%)[
 #set text(8.8pt)
@@ -54,3 +54,4 @@ python paper/build.py                        # this document
 - *Version 14, 27 December 2026.* E47–50 test decisions, motives, consequences and open questions in new microfiction. Separate writing and reading sessions use a single model family.
 - *Version 15, 27 December 2026.* E51–53 separate writers from readers across model families, distinguish an immediate hurdle from a larger goal and check two predictions against Reddit votes.
 - *Version 16, 27 December 2026.* E54–56 test lasting consequences, deadlines and the choices of two simulated readers at four points in a story.
+- *Version 17, 27 December 2026.* E56G–62 add a third reader, shared puzzles, conflicting accounts and two fresh checks against votes.

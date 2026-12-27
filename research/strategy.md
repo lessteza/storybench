@@ -1,6 +1,36 @@
 # Where story-bench should go
 
-## 27 December 2026 · What a passage adds
+## 27 December 2026 · How long does a clue keep working?
+
+[E56G–62](results-2026-12-27e.md) found a clear controlled preference.
+After the very same surprise, a clue beat an answer 111 times in 128 readings.
+Pausing without giving a clue split 64–64. On independent human stories,
+the character-question score predicted 56.6% of Opus's continuation decisions.
+One of two models cleared the target against public votes on a fresh sample.
+We still have no direct evidence about human continuation at the cutoff.
+
+**E63, proposed. Give the clue a cost.** Start with fresh settings and
+independent writers. Offer one clue that will pay off and an equally plausible
+one that leads nowhere. Include an earned correction of a misleading clue.
+Keep the shared earlier text identical up to the point where the reader
+can tell the difference. Ask for choices both before and after the evidence
+comes in. Verify what the reader thinks the clue implies. A method that
+rewards an endless stream of loose ends could make a worse story.
+
+**E64, proposed. Make the ending implicit.** In E59 both models followed
+explicit testimony even when two rival outcomes remained visible. Write
+independent retellings with the decisive fact implied by a later action.
+Include matched cases where both outcomes remain possible and cases where
+a different person clearly gains. Keep separate counts for correct
+abstentions, false differences and missed matches. Check the interpretation
+of each implicit outcome independently before using it as an answer key.
+
+Keep E42–62 results frozen. Set thresholds before new stories. Only the
+[documented missing Gemini readings](forks.md) belong to the earlier studies.
+Preserve interim reports when those become available. The [handoff](../HANDOFF.md)
+lists what is on disk. No human testing is needed for either proposed control.
+
+## Earlier strategy · 27 December 2026 · What a passage adds
 
 [E54–56](results-2026-12-27d.md) are complete. Keep E42–56 frozen. The controlled tests
 of consequences and remaining routes passed. Our rule for choosing the next passage failed.

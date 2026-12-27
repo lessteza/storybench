@@ -1,12 +1,13 @@
 # story-bench
 
 [Read the illustrated research update and project overview](reports/index.html). Open the file
-in a browser to read it offline. See [page 20 of the paper](paper/storybench.pdf#page=20)
+in a browser to read it offline. See [page 21 of the paper](paper/storybench.pdf#page=21)
 for the 23-model comparison and [the research strategy](research/strategy.md) for next steps.
 
 We test whether a benchmark can tell when a story holds a reader's interest or takes an original turn.
 The [judge test](judge-cards/README.md) and the continuity check are usable now. Interest and originality
-remain research questions. See [consequences, deadlines and reading on](research/results-2026-12-27d.md),
+remain research questions. See [clues, conflicting endings and public votes](research/results-2026-12-27e.md),
+[consequences, deadlines and reading on](research/results-2026-12-27d.md),
 [longer stories and votes](research/results-2026-12-27c.md), [blind tests](research/results-2026-12-27b.md),
 [reader data and repetition studies](research/results-2026-12-27.md) and the
 [original design](DESIGN.md).
@@ -143,6 +144,13 @@ choice to keep reading. Replay the next round with its own saved packets.
 ```bash
 .venv/bin/python -m storybench.validate.routes report
 ```
+
+The [E56G–62 guide](research/forks.md) gives the six offline replays, source requirements
+and pending Gemini checks. In the [same-mystery test](reports/index.html#clues), two AI readers
+chose a clue over an immediate answer 111 times in 128 decisions. A delay alone split evenly.
+On new human-written excerpts the question score missed its target. See the
+[study notes](research/results-2026-12-27e.md) or [page 17](paper/storybench.pdf#page=17).
+The interactive [third ticket](reports/index.html#platform) illustrates the distinction.
 
 ## Human votes
 

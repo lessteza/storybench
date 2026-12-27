@@ -1,6 +1,16 @@
 # Every number the paper prints from data. Intervals are 90%: [mean, low, high].
 # Sources: research/results-*.md for 2026-12-05/06 runs; fresh_litbench and sabotage are from 2026-12-22.
-version: version 16, 27 December 2026
+version: version 17, 27 December 2026
+
+# E56G–62. See research/results-2026-12-27e.md and research/forks.md.
+forks:
+  mystery:
+    - [Clue over answer, 49/64, 62/64, "86.7% (79.7–93.0)", "85.9%"]
+    - [Pause over answer, 27/64, 37/64, "50.0% (38.3–61.7)", "81.3%"]
+    - [Clue over pause, 59/64, 64/64, "96.1% (93.0–99.2)", "95.3%"]
+  votes:
+    - [Opus, "62.5% (56.1–68.8)", "250/256", "83.2%", "+9.8 (+0.2 to +19.5)"]
+    - [Codex, "56.8% (50.4–63.3)", "249/256", "85.5%", "+4.1 (−5.7 to +14.3)"]
 
 style_swap:
   same_winner: 0.95

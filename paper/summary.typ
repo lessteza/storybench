@@ -6,7 +6,7 @@
 
 *What holds up.* On human-labelled pairs of human stories, our judge prompt agrees with readers 0.76 of the time, twice. It prefers intact stories to badly broken ones 0.97 of the time. Rankings survive rewriting every story in plain prose. The judge can also tell which of two stories has a plot closer to a third, right on all 87 retellings we tried. Whether a story holds together can be scored for 23 current models, reliably and partly apart from overall quality. Two single factors, humor and stakes, can be measured apart from overall quality; humor also follows readers' choices.
 
-*Interest and novelty remain open.* Our originality score failed a placebo. A reader recognized repeated choices (@turns, @trajectory). Tracking who benefited cut false matches from nine to two. A reader could also tell when a failed attempt left a goal within reach. Two simulated readers agreed on what to keep reading 77% of the time, but a rule based on desire and changing prospects predicted only 43% of the primary reader's choices (@routes).
+*Interest and novelty remain open.* Our originality score failed a placebo. Tracking who benefited cut false matches from nine to two (@routes). Two simulated readers chose a clue over an immediate explanation 111 times in 128 decisions. A delay alone split evenly. A question score predicted only 56.6% of choices on independent fiction. One of two readers cleared our threshold against public votes (@forks).
 
 *Other limits.* The judge falls for a polished cliché about one time in three. A copyedit alone lifts a story from 0.50 to 0.62. Our measure of earned surprise rejects shuffled stories but fails against people's ratings of endings. We dropped it as a headline measure.
 
