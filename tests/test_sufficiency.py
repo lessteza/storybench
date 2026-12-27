@@ -41,3 +41,26 @@ def test_direction_matters_and_missing_cells_stop_scoring():
     del flags[0]["source", "maker"]
     with pytest.raises(ValueError):
         s.report(left, right, flags)
+
+
+def test_surface_cues_look_at_repeated_names_and_collective_language():
+    left, right = {}, {}
+    for i, rare in enumerate(("red", "blue", "gold")):
+        left[i] = {"scene": "The door faced Jo and Kim.", "maker": "Jo " + rare, "peer": "Kim " + rare}
+        right[i] = left[i] | {"open": "Jo and Kim both " + rare}
+    out = s.shortcuts(left, right)
+    assert out["open"] == {"n": 3, "one_name": 3, "no_collective": 3, "words": 3}
+    assert out["explicit"] == out["implied"]
+    assert out["implied"]["one_name"] == out["implied"]["no_collective"] == 6
+    with pytest.raises(ValueError):
+        s.shortcuts(left, {0: right[0]})
+
+
+def test_no_other_versions_of_a_held_out_family_enter_word_counts():
+    # With the other endings leaked, four identical instances signal the answer.
+    # Holding out the whole family leaves no known words. A tie means open.
+    left = {i: {"scene": "Two names", "maker": k, "peer": k} for i, k in enumerate(("red", "blue"))}
+    right = {i: row | {"open": ["gold", "green"][i]} for i, row in left.items()}
+    out = s.shortcuts(left, right)
+    assert out["open"]["words"] == 2
+    assert out["explicit"]["words"] == out["implied"]["words"] == 0

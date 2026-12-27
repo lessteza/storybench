@@ -32,4 +32,5 @@ if [ "${1:-public}" = all ]; then
   replay_study loopback report
   replay_study pivot report
   replay_study sufficiency report
+  replay_study sufficiency cues
 fi

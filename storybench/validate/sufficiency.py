@@ -3,6 +3,8 @@
 import argparse
 import asyncio
 import json
+import math
+import re
 from collections import Counter
 from statistics import fmean
 from typing import Literal
@@ -70,6 +72,53 @@ def report(explicit, implied, flags):
             "unfiltered": classify(explicit, implied), "filtered": classify(explicit, implied, flags)}
 
 
+def words(text):
+    return re.findall(r"[A-Za-z]+", text.lower())
+
+
+def single_name(scene, ending):
+    """Rough name proxy. Does exactly one capitalized word recur across the break?"""
+    def candidates(text):
+        return set(re.findall(r"\b[A-Z][a-z]+\b", text)) - {"The", "An", "And", "Then", "At", "In", "On"}
+    return len(candidates(scene) & candidates(ending)) == 1
+
+
+def token_scores(train):
+    """Multinomial naive Bayes, equal class priors, add one, no out-of-vocabulary words."""
+    bags = {label: Counter() for label in (True, False)}
+    for settled, tokens in train:
+        bags[settled].update(tokens)
+    yes, no = bags[True], bags[False]
+    vocab = yes.keys() | no.keys()
+    y, n = yes.total()+len(vocab), no.total()+len(vocab)
+    return {t: math.log((yes[t]+1)/y) - math.log((no[t]+1)/n) for t in vocab}
+
+
+def shortcuts(source, other):
+    """Post-hoc wording controls. Never show another ending in the held-out family."""
+    if set(source) != set(other) or len(source) < 2:
+        raise ValueError("Expected matching sets of families")
+    collective = set("both neither two their them they each together pair either".split())
+    rows = []
+    for i in sorted(source):
+        for group, story, keys in (("explicit", source[i], leads.ROLES), ("implied", other[i], leads.OUTCOMES)):
+            for k in keys:
+                label = "open" if k == "open" else group
+                rows.append((i, label, story["scene"], story[k], words(story[k])))
+    results = {g: Counter() for g in ("explicit", "implied", "open")}
+    for held in sorted(source):
+        scores = token_scores((g != "open", w) for i, g, _, _, w in rows if i != held)
+        for i, group, scene, ending, tokens in rows:
+            if i != held:
+                continue
+            guesses = {"one_name": single_name(scene, ending),
+                       "no_collective": collective.isdisjoint(tokens),
+                       "words": math.fsum(scores.get(t, 0) for t in tokens) > 0}
+            results[group].update({k: int(v == (group != "open")) for k, v in guesses.items()})
+            results[group]["n"] += 1
+    return {k: dict(v) for k, v in results.items()}
+
+
 async def run(phase):
     earlier = loopback.LocalStudy(live=False)
     current = loopback.LocalStudy(live=phase == "read", root=ROOT)
@@ -85,7 +134,7 @@ async def run(phase):
                                       "new_questions": digest([leads.WHO, PROMPT])}, create=current.live)
         explicit = await current.batch("explicit", left, leads.WHO, leads.Recipient, size=8)
         flags = await current.batch("enough", both, PROMPT, Evidence, size=8)
-        if phase == "report":
+        if phase != "read":
             def labels(data, field):
                 return {i: {k: v[field] for k, v in row.items()} for i, row in data.items()}
             prior = json.loads((loopback.ROOT / "results.json").read_text(), object_pairs_hook=unique)
@@ -93,7 +142,10 @@ async def run(phase):
             if prior["roles"][loopback.NAME]["recipient_counts"] != result["unfiltered"]["recipient_counts"]:
                 raise ValueError("Different original recipient checks")
             result["packets"] = digest([current.manifest, earlier.manifest])
-            frozen(ROOT / "results.json", result, create=True)
+            frozen(ROOT / "results.json", result, create=phase == "report")
+            if phase == "cues":
+                result = shortcuts(source, other)
+                frozen(ROOT / "cues.json", result, create=True)
             print(json.dumps(result, indent=2))
     finally:
         await current.close()
@@ -101,5 +153,5 @@ async def run(phase):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("phase", choices=("read", "report"))
+    parser.add_argument("phase", choices=("read", "report", "cues"))
     asyncio.run(run(parser.parse_args().phase))
