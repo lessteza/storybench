@@ -12,6 +12,13 @@ fetch() {  # url destination
   echo "fetched $2"
 }
 
+if [ "${1:-}" = cliffhangers ]; then
+  # Schibler, Hahn & Green, OSF f4kv5. E77 verifies both released CSV digests.
+  fetch https://osf.io/download/h7ztw/ data/external/cliffhangers/study1_data.csv
+  fetch https://osf.io/download/xkq2y/ data/external/cliffhangers/study2_data.csv
+  exit 0
+fi
+
 if [ "${1:-}" = narrative ]; then
   # SemEval 2026 Task 4. Wikipedia summaries CC BY-SA 4.0, labels CC0.
   release=https://raw.githubusercontent.com/narrative-similarity-task/narrative-similarity-dataset/ef7375dd08172c804ffa6706aa94d003e59f5015/test/labels
