@@ -122,3 +122,50 @@ def test_replay_with_perfect_synthetic_responses(root, monkeypatch):
         assert result[experiment]["all_six"]["count"]["all"] == 24
         assert result[experiment]["pass"]
     assert result["plot"]["hard"]["cosine"]["mean"] == 0.5
+
+
+def test_implicit_design_keeps_the_author_question_separate(root, monkeypatch):
+    for w in "ab":
+        path = root / w / "plot.json"
+        plots = [{"source": p["source"], **{arm: arm for arm in turns.turns_report.SINGLE}}
+                 for p in json.loads(path.read_text())]
+        path.write_text(json.dumps(plots))
+    turns.run("prepare", root, implicit=True)
+    plots = turns.load(root, "plot", implicit=True)
+    payoffs = turns.load(root, "payoff", implicit=True)
+    inputs, keys = turns.packets(plots, payoffs, {f: "reader?" for f in payoffs}, implicit=True)
+    seen = {}
+    for name, packet in inputs.items():
+        out = {}
+        for token, item in packet["items"].items():
+            k = keys[name, token]
+            if token.startswith("p"):
+                assert set(item) == {"source", "candidate"} and item["candidate"] == k["arm"]
+                out[token] = "M" if k["arm"].endswith("_same") else "D"
+            elif token[0] in "rg":
+                assert set(item) == {"lines", "question"}
+                assert item["question"] == ("reader?" if token[0] == "r" else "intended?")
+                family_arm = k["family"], k["arm"]
+                assert seen.setdefault(family_arm, item["lines"]) == item["lines"]
+                out[token] = k["answer"] + "".join(map(str, k["evidence"]))
+            elif name == "align":
+                out[token] = "X" if k["family"] == "a01" else "S"
+            else:
+                out[token] = "reader?"
+        (root / f"answers/{name}.json").write_text(json.dumps(out))
+    assert len(seen) == 144
+    turns.run("deal", root, implicit=True)
+    monkeypatch.setattr(turns.passages, "vectors", lambda it: ((t, np.ones((1, 2))) for t in it))
+    result = turns.run("report", root, implicit=True)
+    assert result["plot"]["all_six"]["count"]["all"] == 24
+    assert result["given"]["all_six"]["count"]["all"] == 24
+    assert result["payoff"]["all_six"]["count"]["all"] == 23
+    assert result["given_minus_reader"]["mean"] == pytest.approx(1/24)
+
+
+@pytest.mark.parametrize("cue", ["Did it work?", "She wondered", "Whether she could", "If only"])
+def test_implicit_opening_check(root, cue):
+    path = root / "a/payoff.json"
+    path.write_text(path.read_text().replace("opening a 0", cue))
+    with pytest.raises(ValueError, match="Explicit question cue"):
+        turns.load(root, "payoff", implicit=True)

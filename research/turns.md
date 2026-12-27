@@ -47,3 +47,19 @@ ambiguous or wrong. Report disputed cases without changing the scores.
 
 The CLI keeps keys out of the blind packets. On a shared machine readers need to respect the
 one-file restriction. The CLI does not enforce access controls.
+
+## Harder round with one candidate and an implicit question
+
+For [E49–50](plan-2026-12-27e.md) add `--implicit` to **every** command. This selects a separate
+study directory at `data/validation/implicit` unless overridden with `--root`.
+
+- In `plot.json`, supply seven strings per family, one `source` and six separate candidates.
+  Cross `near_` and `far_` with `same`, `motive` and `result`. A match preserves choice, motive and
+  consequence. A foil changes just the named element. Aim for 28–45 words each.
+- In `payoff.json` keep the same fields. Imply the concern in the 20–40 word opening. Exclude
+  question marks and the words “if”, “whether” and “wondered”. Include an incidental line that
+  shares language with the ending. Retain cases regardless of how much the words overlap.
+- Readers of the six read packets now answer M for match or D for difference on the plot items.
+  Payoff codes stay the same. Send `given1.json` through `given6.json` to six additional isolated
+  readers using the same procedure. These packets include the author's question. Their results
+  are diagnostic only. Keep the primary reader's questions and scores intact.

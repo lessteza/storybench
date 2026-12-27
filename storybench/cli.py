@@ -596,13 +596,15 @@ def validate_humans(reader_root: Path = typer.Argument(help="0_1_datasets_prepar
 
 @app.command("validate-turns")
 def validate_turns(stage: str = typer.Argument(help="prepare | deal | report"),
-                   root: Path = typer.Option(DATA / "validation" / "turns", help="Private study directory")) -> None:
-    """Prepare or score the E47–48 blind plot and payoff tests. Never contacts a model."""
+                   root: Path | None = typer.Option(None, help="Private study directory"),
+                   implicit: bool = typer.Option(False, "--implicit", help="Single match and implicit openings (E49–50)")) -> None:
+    """Prepare or score blind plot and payoff tests. Never contacts a model."""
     import json
 
     from storybench.validate import turns
 
-    typer.echo(json.dumps(turns.run(stage, root), indent=2))
+    root = root or DATA / "validation" / ("implicit" if implicit else "turns")
+    typer.echo(json.dumps(turns.run(stage, root, implicit=implicit), indent=2))
 
 
 @app.command("validate-passages")

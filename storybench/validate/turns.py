@@ -1,4 +1,4 @@
-"""E47–48. Prepare blind readings and replay a frozen set. No network or model calls."""
+"""E47–50. Prepare blind readings and replay a frozen set. No network or model calls."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from storybench.validate import closeness, passages
+from storybench.validate import turns_report
 from storybench.validate.turns_report import PAYOFF, PLOT
 
 OPEN = ("Read each opening. Write ONE short, positive yes/no question about the central uncertainty "
@@ -20,12 +21,17 @@ OPEN = ("Read each opening. Write ONE short, positive yes/no question about the 
 ALIGN = ("Compare the intended and reader questions given only the opening. Return S for the same "
          "binary question, R for the same question with opposite polarity or X if either answer could "
          "differ for substantive reasons. Allow ordinary paraphrases. Return a JSON object mapping ids to codes.")
+READING = ("For each reading item answer its question from the five lines. Give Y or N only if established "
+           "by the story, followed by exactly two distinct supporting line numbers (1 to 5, in ascending "
+           "order). Give U alone if the story leaves it open. No guesses. Return one JSON object mapping "
+           "every id to its code.")
 READ = ("Treat items independently. For each plot item, which candidate preserves the source character's "
         "decisive choice, motive and resulting consequence? Compare what people do and why, even if the "
-        "setting and language change. Give A or B. For each reading item answer its question from the "
-        "five lines. Give Y or N only if established by the story, followed by exactly two distinct "
-        "supporting line numbers (1 to 5, in ascending order). Give U alone if the story leaves it open. "
-        "No guesses. Return one JSON object mapping every id to its code.")
+        "setting and language change. Give A or B. " + READING)
+SINGLE_READ = ("Treat items independently. For each plot item decide whether the candidate preserves "
+               "the source character's decisive choice, motive and resulting consequence. Require all "
+               "three to match in function. The setting, names and language can change. Give M for a "
+               "match and D for a difference. " + READING)
 
 
 class Strict(BaseModel):
@@ -45,6 +51,16 @@ class Plot(Strict):
     far_other: Voices
 
 
+class Single(Strict):
+    source: str
+    near_same: str
+    far_same: str
+    near_motive: str
+    far_motive: str
+    near_result: str
+    far_result: str
+
+
 class Payoff(Strict):
     opening: str
     middle: list[str] = Field(min_length=3, max_length=3)
@@ -58,8 +74,8 @@ class Payoff(Strict):
     clue: int = Field(ge=1, le=3)
 
 
-def load(root: Path, study: str) -> dict:
-    cls = {"plot": Plot, "payoff": Payoff}[study]
+def load(root: Path, study: str, *, implicit: bool = False) -> dict:
+    cls = {"plot": Single if implicit else Plot, "payoff": Payoff}[study]
     records = {}
     seen = set()
     for writer in ("a", "b"):
@@ -74,6 +90,10 @@ def load(root: Path, study: str) -> dict:
             family = f"{writer}{i + 1:02}"
             if study == "payoff":
                 texts = [r.opening, *r.middle, r.irrelevant, r.end, r.flip, r.unresolved, r.neutral, r.question]
+                if implicit and re.search(r"\?|\b(whether|if|wondered)\b", r.opening, re.I):
+                    raise ValueError(f"Explicit question cue in {family}")
+            elif implicit:
+                texts = list(r.model_dump().values())
             else:
                 texts = [r.source] + [s for k, v in r.model_dump().items() if k != "source" for s in v.values()]
             if any(not s.strip() or len(s.splitlines()) != 1 for s in texts) or len(set(texts)) != len(texts):
@@ -131,9 +151,9 @@ def assignments(families: list[str], arms: tuple[str, ...], rng: random.Random):
                 yield (i + j) % 6, family, arm, sides[i], literary
 
 
-def packets(plots: dict, payoffs: dict, questions: dict) -> tuple[dict, dict]:
+def packets(plots: dict, payoffs: dict, questions: dict, *, implicit: bool = False) -> tuple[dict, dict]:
     """Keep all family labels, writer IDs, treatments and answer keys out of reader packets."""
-    rng = random.Random(47)
+    rng = random.Random(49 if implicit else 47)
     inputs, keys = {}, {}
     for name, instructions in (("open", OPEN), ("align", ALIGN)):
         items = {}
@@ -148,9 +168,15 @@ def packets(plots: dict, payoffs: dict, questions: dict) -> tuple[dict, dict]:
         inputs[name] = {"instructions": instructions, "items": items}
 
     batches = [[] for _ in range(6)]
-    for b, f, arm, side, voice in assignments(list(plots), PLOT, rng):
-        key = dict(family=f, arm=arm, side=side, literary=voice)
-        batches[b].append(("p", plot_item(plots[f], arm, side, voice), key))
+    arms = turns_report.SINGLE if implicit else PLOT
+    for b, f, arm, side, voice in assignments(list(plots), arms, rng):
+        if implicit:
+            item = {"source": plots[f].source, "candidate": getattr(plots[f], arm)}
+            key = dict(family=f, arm=arm)
+        else:
+            item = plot_item(plots[f], arm, side, voice)
+            key = dict(family=f, arm=arm, side=side, literary=voice)
+        batches[b].append(("p", item, key))
     for b, f, arm, _, _ in assignments(list(payoffs), PAYOFF, rng):
         lines, answer, evidence = reading(payoffs[f], arm)
         key = dict(family=f, arm=arm, answer=answer, evidence=evidence)
@@ -163,7 +189,16 @@ def packets(plots: dict, payoffs: dict, questions: dict) -> tuple[dict, dict]:
             token = f"{prefix}{i + 1}{len(items)+1:02}"
             items[token] = item
             keys[name, token] = key
-        inputs[name] = {"instructions": READ, "items": items}
+        inputs[name] = {"instructions": SINGLE_READ if implicit else READ, "items": items}
+        if implicit:
+            # The diagnostic reader never sees the question elicited from the opening.
+            given = {}
+            rows = [row for row in batch if row[0] == "r"]
+            for j, (_, item, key) in enumerate(rng.sample(rows, len(rows)), 1):
+                token = f"g{i+1}{j:02}"
+                given[token] = dict(item, question=payoffs[key["family"]].question)
+                keys[f"given{i+1}", token] = key
+            inputs[f"given{i+1}"] = {"instructions": READING, "items": given}
     return inputs, keys
 
 
@@ -197,7 +232,7 @@ def answers(root: Path, name: str, packet: dict) -> dict:
         elif name == "align":
             valid = s in ("S", "R", "X")
         elif token.startswith("p"):
-            valid = s in ("A", "B")
+            valid = s in (("M", "D") if "candidate" in packet["items"][token] else ("A", "B"))
         else:
             valid = isinstance(s, str) and (s == "U" or
                     (re.fullmatch("[YN][1-5][1-5]", s) and s[1] < s[2]))
@@ -244,15 +279,22 @@ def score_payoff(item: dict, key: dict, response: str, alignment: str) -> dict:
                 clue=evidence if target != "U" else None)
 
 
-def run(stage: str, root: Path) -> dict:
+def score_single(item: dict, key: dict, pick: str, vectors: dict) -> dict:
+    source, other = item["source"], item["candidate"]
+    return dict(family=key["family"], arm=key["arm"], judge=(pick == "M") == key["arm"].endswith("_same"),
+                words=closeness.overlap(source, other), cosine=float(vectors[source] @ vectors[other]))
+
+
+def run(stage: str, root: Path, *, implicit: bool = False) -> dict:
     """Prepare openings, deal after question commitment, then check all inputs before scoring."""
     if stage not in {"prepare", "deal", "report"}:
         raise ValueError("Use prepare, deal or report")
-    plots, payoffs = load(root, "plot"), load(root, "payoff")
+    plots = load(root, "plot", implicit=implicit)
+    payoffs = load(root, "payoff", implicit=implicit)
     source_hash = digest({s: {f: r.model_dump() for f, r in data.items()}
                           for s, data in (("plot", plots), ("payoff", payoffs))})
     frozen(root / "source.json", source_hash, create=stage == "prepare")
-    inputs, keys = packets(plots, payoffs, {})
+    inputs, keys = packets(plots, payoffs, {}, implicit=implicit)
     blind = root / "blind"
     frozen(blind / "open.json", inputs["open"], create=stage == "prepare")
     if stage == "prepare":
@@ -261,26 +303,32 @@ def run(stage: str, root: Path) -> dict:
 
     opened = answers(root, "open", inputs["open"])
     questions = {keys["open", t]["family"]: q for t, q in opened.items()}
-    inputs, keys = packets(plots, payoffs, questions)
+    inputs, keys = packets(plots, payoffs, questions, implicit=implicit)
     for name, packet in inputs.items():
         frozen(blind / f"{name}.json", packet, create=stage == "deal")
     if stage == "deal":
         return {"packets": digest(inputs), "counts": {n: len(p["items"]) for n, p in inputs.items()}}
-
-    from storybench.validate import turns_report
 
     raw = {name: answers(root, name, p) for name, p in inputs.items()}
     alignment = {keys["align", t]["family"]: a for t, a in raw["align"].items()}
     texts = (s for p in inputs.values() for t, item in p["items"].items() if t.startswith("p")
              for s in item.values())
     vectors = {t: passages.unit(v.mean(axis=0, dtype=float)) for t, v in passages.vectors(texts)}
-    plot, payoff = [], []
-    for name in (n for n in inputs if n.startswith("read")):
+    plot, payoff, given = [], [], []
+    compare = score_single if implicit else score_plot
+    for name in (n for n in inputs if n.startswith(("read", "given"))):
         for t, item in inputs[name]["items"].items():
             key, answer = keys[name, t], raw[name][t]
             if t.startswith("p"):
-                plot.append(score_plot(item, key, answer, vectors))
+                plot.append(compare(item, key, answer, vectors))
+            elif t.startswith("g"):
+                given.append(score_payoff(item, key, answer, "S"))
             else:
                 payoff.append(score_payoff(item, key, answer, alignment[key["family"]]))
-    return {"source": source_hash, "packets": digest(inputs), "responses": digest(raw),
-            "plot": turns_report.plot(plot), "payoff": turns_report.payoff(payoff)}
+    result = {"source": source_hash, "packets": digest(inputs), "responses": digest(raw),
+              "plot": turns_report.single(plot) if implicit else turns_report.plot(plot),
+              "payoff": turns_report.payoff(payoff)}
+    if implicit:
+        result["given"] = turns_report.payoff(given)
+        result["given_minus_reader"] = turns_report.question_difference(given, payoff)
+    return result

@@ -1,4 +1,4 @@
-"""Family-level reports for E47 and E48, given scored rows in any order."""
+"""Family-level reports for E47–50, given scored rows in any order."""
 
 from collections import Counter
 from statistics import fmean
@@ -134,3 +134,65 @@ def payoff(rows: list[dict]) -> dict:
             "aligned": _all_right(families, PAYOFF, "aligned"),
             "all_four": _all_right(families, RESOLVED, "exact"), "all_six": complete,
             "differences": differences, "checks": checks, "pass": all(checks.values())}
+
+
+def question_difference(given: list[dict], reader: list[dict]) -> dict:
+    """E50. Pair the same families with and without help identifying the intended question."""
+    def complete(rows):
+        return {key: int(all(row["exact"] for row in versions.values()))
+                for key, versions in _families(rows, PAYOFF).items()}
+
+    help_on, help_off = complete(given), complete(reader)
+    if help_on.keys() != help_off.keys():
+        raise ValueError("Mismatched families in the two readings")
+    return _difference(help_on, help_off)
+
+
+SINGLE = ("near_same", "far_same", "near_motive", "far_motive", "near_result", "far_result")
+
+
+def _single_rank(family: dict, field: str) -> float:
+    """Compare only within a setting, with half credit for tied similarity."""
+    scores = []
+    for setting in ("near", "far"):
+        match = family[f"{setting}_same"][field]
+        for change in ("motive", "result"):
+            decoy = family[f"{setting}_{change}"][field]
+            if field == "judge":
+                # Correctness is acceptance on matches and rejection on decoys.
+                decoy = not decoy
+            scores.append(.5 if match == decoy else float(match > decoy))
+    return fmean(scores)
+
+
+def single(rows: list[dict]) -> dict:
+    """E49. Give matches and decoys equal total weight within each setting."""
+    families = _families(rows, SINGLE)
+    arms = {arm: _summary(families, (arm,), ("judge",), binary=("judge",)) for arm in SINGLE}
+    balanced = {}
+    for setting in ("near", "far"):
+        balanced[setting] = {
+            key: (.5 * f[f"{setting}_same"]["judge"] + .25 * f[f"{setting}_motive"]["judge"]
+                  + .25 * f[f"{setting}_result"]["judge"])
+            for key, f in families.items()
+        }
+    balanced["overall"] = {key: (balanced["near"][key] + balanced["far"][key]) / 2
+                           for key in families}
+    ranking = {field: _measure({key: _single_rank(f, field) for key, f in families.items()})
+               for field in ("judge", "words", "cosine")}
+    complete = _all_right(families, SINGLE, "judge")
+    counts = complete["count"]
+    checks = {
+        "all_six_at_least_18": counts["all"] >= 18,
+        "all_six_at_least_8_each": min(counts["a"], counts["b"]) >= 8,
+        **{f"{arm}_at_least_80pct": arms[arm]["judge"]["mean"] >= .8 for arm in SINGLE},
+    }
+    return {
+        "arms": arms,
+        "both_matches": _all_right(families, ("near_same", "far_same"), "judge"),
+        "motive_rejected": _measure(_means(families, ("near_motive", "far_motive"), "judge")),
+        "result_rejected": _measure(_means(families, ("near_result", "far_result"), "judge")),
+        "balanced": {name: _measure(values) for name, values in balanced.items()},
+        "ranking": ranking,
+        "all_six": complete, "checks": checks, "pass": all(checks.values()),
+    }

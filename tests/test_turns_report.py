@@ -133,3 +133,53 @@ def test_rejects_invalid_family_structure():
     rows[0]["aligned"] = False
     with pytest.raises(ValueError, match="alignment"):
         report.payoff(rows)
+
+
+def single_rows():
+    words = dict(near_same=.7, near_motive=.5, near_result=.7,
+                 far_same=.2, far_motive=.4, far_result=.6)
+    return [dict(family=key, arm=arm, judge=True, words=words[arm],
+                 cosine=.9 if arm.endswith("_same") else -.3)
+            for key in FAMILIES for arm in report.SINGLE]
+
+
+def test_single_balances_each_setting_and_ranks_within_families():
+    rows = single_rows()
+    for row in rows:
+        if row["family"] in FAMILIES[:4] and row["arm"] in ("near_same", "near_motive"):
+            row["judge"] = False
+        if row["family"] in ("b01", "b02") and row["arm"] == "far_result":
+            row["judge"] = False
+    result = report.single(rows[::-1])
+    assert result["pass"]  # A better cosine ranking does not veto a pass.
+    assert result["all_six"]["count"] == {"all": 18, "a": 8, "b": 10}
+    assert result["arms"]["near_same"]["judge"]["mean"] == 20 / 24
+    assert result["both_matches"]["mean"] == 20 / 24
+    assert result["motive_rejected"]["mean"] == 44 / 48
+    assert result["result_rejected"]["mean"] == 46 / 48
+    assert result["balanced"]["near"]["a"] == .75
+    assert result["balanced"]["far"]["b"] == 11.5 / 12
+    overall = result["balanced"]["overall"]
+    expected = mean_ci([.625] * 4 + [1.] * 8 + [.875] * 2 + [1.] * 10)
+    assert [overall["mean"], *overall["ci90"]] == list(expected)
+    assert result["ranking"]["judge"] == overall
+    assert result["ranking"]["words"]["mean"] == .375
+    assert result["ranking"]["cosine"]["mean"] == 1
+    json.dumps(result, allow_nan=False)
+
+
+@pytest.mark.parametrize("a, b, split, failed", [
+    (4, 3, True, "all_six_at_least_18"),
+    (5, 0, True, "all_six_at_least_8_each"),
+    (3, 2, False, "far_motive_at_least_80pct"),
+])
+def test_single_checks_total_each_set_and_each_arm(a, b, split, failed):
+    rows = single_rows()
+    misses = FAMILIES[:a] + FAMILIES[12:12 + b]
+    for row in rows:
+        arm = "near_result" if split and row["family"] in misses[:4] else "far_motive"
+        if row["family"] in misses and row["arm"] == arm:
+            row["judge"] = False
+    result = report.single(rows)
+    assert not result["pass"]
+    assert {key for key, passed in result["checks"].items() if not passed} == {failed}
