@@ -1,6 +1,41 @@
 # Every number the paper prints from data. Intervals are 90%: [mean, low, high].
 # Sources: research/results-*.md for 2026-12-05/06 runs; fresh_litbench and sabotage are from 2026-12-22.
-version: version 17, 27 December 2026
+version: version 18, 27 December 2026
+
+# E63–77. See research/results-2026-12-27f.md and research/leads.md.
+leads:
+  installment:
+    - [Would continue the series, "56.4% (48.2–64.4)", "59.0% (52.2–66.0)"]
+    - [Wants the resolution, "64.7% (56.8–72.1)", "62.1% (55.4–68.8)"]
+    - [Enjoyed the story, "41.2% (33.3–49.3)", "41.2% (34.5–48.4)"]
+    - [Continuation minus enjoyment, "+15.3 (+7.7 to +22.6)", "+17.8 (+11.2 to +24.4)"]
+  panel:
+    - [Curiosity and interest in the same chapter, "+0.419", "+0.332 to +0.505"]
+    - [Next interest without current interest, "+0.093", "+0.019 to +0.163"]
+    - [Next interest controlling current interest, "−0.017", "−0.076 to +0.042"]
+    - [Previous interest with the same adjustment, "+0.015", "−0.035 to +0.083"]
+    - [Forward minus backward, "−0.033", "−0.131 to +0.054"]
+  changes:
+    - [Curiosity, "65.4%", "51.8–80.8%", "43.8%", "66.7%", "43.8%"]
+    - [Interest, "73.1%", "65.4–84.6%", "33.3%", "75.0%", "33.3%"]
+    - [Surprise, "73.1%", "63.5–84.6%", "45.8%", "75.0%", "37.5%"]
+    - [Excitement, "75.0%", "63.5–84.6%", "41.7%", "75.0%", "33.3%"]
+  choices:
+    - [Strengthen over dismiss, "99.2%", "97.7–100%", "98.4%", "100%"]
+    - [Correct over dismiss, "96.9%", "93.8–99.2%", "97.7%", "96.1%"]
+    - [Strengthen over new puzzle, "91.4%", "85.9–96.1%", "98.4%", "84.4%"]
+    - [Correct over new puzzle, "82.8%", "76.6–89.1%", "100%", "65.6%"]
+  index:
+    - [Appears using shared words, 1, 14, 20, 21, 27]
+    - [Appears using full text, 3, 11, 14, 18, 22]
+    - [Appears using decision accounts, 6, 25, 25, 26, 29]
+    - [Returned after checking accounts, "5", "21–22", "21–22", "21–23", "21–24"]
+  comparisons:
+    - [In order, "60.5%", "57.8%", "65.7%"]
+    - [Reverse candidate sentences, "60.0%", "57.0%", "65.2%"]
+    - [Mean sentence vector, "60.3%", "57.0%", "63.9%"]
+    - [Nearest sentences in either direction, "60.3%", "59.3%", "65.2%"]
+    - [Shared words, "55.8%", "55.8%", "56.4%"]
 
 # E56G–62. See research/results-2026-12-27e.md and research/forks.md.
 forks:

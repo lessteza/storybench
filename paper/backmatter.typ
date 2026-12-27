@@ -1,6 +1,6 @@
 = Reproducing this
 
-Code, prompts and result summaries are in the repository. Blind tests in @turns, @trajectory, @routes and @forks replay private packets. See `research/forks.md` for the six E56G–62 replays. Stories and raw judgments stay local.
+Code, prompts and result summaries are in the repository. See `research/leads.md` for E63–77. Run `bash scripts/replay_leads.sh public` with the public data. Blind tests also need private packets. Stories and judgments stay local.
 
 #block(fill: luma(246), inset: 9pt, radius: 3pt, width: 100%)[
 #set text(8.8pt)
@@ -55,3 +55,4 @@ python paper/build.py                        # this document
 - *Version 15, 27 December 2026.* E51–53 separate writers from readers across model families, distinguish an immediate hurdle from a larger goal and check two predictions against Reddit votes.
 - *Version 16, 27 December 2026.* E54–56 test lasting consequences, deadlines and the choices of two simulated readers at four points in a story.
 - *Version 17, 27 December 2026.* E56G–62 add a third reader, shared puzzles, conflicting accounts and two fresh checks against votes.
+- *Version 18, 27 December 2026.* Cliffhangers, implied costs, plot search and 800 human comparisons. E67–68 remain open.

@@ -174,6 +174,16 @@ We keep it as a diagnostic and do not use it in any score. The lesson is that su
 #include "forks.typ"
 #pagebreak(weak: true)
 
+== Is enjoying a story the same as wanting another chapter? <chapters>
+
+#include "chapters.typ"
+#pagebreak(weak: true)
+
+== Can a search recover a plot in disguise? <library>
+
+#include "library.typ"
+#pagebreak(weak: true)
+
 == Human writers against models <people>
 
 #include "people.typ"

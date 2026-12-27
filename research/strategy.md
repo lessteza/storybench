@@ -1,6 +1,37 @@
 # Where story-bench should go
 
-## 27 December 2026 · How long does a clue keep working?
+## 27 December 2026 · What to predict, what to verify
+
+[E63–77](results-2026-12-27f.md) gave two distinct leads. People can enjoy
+an ending yet have little wish to read another installment. A search can
+recognize a related plot yet miss who benefits. Keep the two research
+questions separate from the published model comparison.
+
+**Reading on.** Give each version three different outcome measures. Ask
+about finding out the answer, reading another part and enjoyment of what
+the person has already read. Check each against an observed decision
+to continue when available. In E77 the choice of comparison ending mattered.
+Include a welcome ending, an unwelcome ending and an unresolved version.
+For a new study vary the story too. A second group on the same story
+does little to establish generality. A public panel with an optional next
+page would help while Morti is unavailable to test.
+
+**Finding a repeat.** Test the first three search results on new, longer
+stories with different authors. For half the queries deliberately omit
+the planted retelling while leaving a very similar alternative. Verify
+every shortlisted pair. Measure recovery on the positive queries and
+false identifications on the ones without a planted match. A close plot
+and a shared consequence deserve separate verdicts. Allow the reader
+to return no match or insufficient evidence. Establish which other
+references could also be legitimate matches before counting errors.
+
+Keep the existing scores frozen. [E67–68](plan-2026-12-27o.md) need separate
+subscription readings and remain open. The older missing Gemini readings
+are documented in [the replay guide](forks.md). See the [handoff](../HANDOFF.md)
+before using a live model. Set any new test's thresholds before generating
+or scoring additional cases.
+
+## Earlier strategy · 27 December 2026 · How long does a clue keep working?
 
 [E56G–62](results-2026-12-27e.md) found a clear controlled preference.
 After the very same surprise, a clue beat an answer 111 times in 128 readings.

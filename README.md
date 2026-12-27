@@ -1,12 +1,13 @@
 # story-bench
 
 [Read the illustrated research update and project overview](reports/index.html). Open the file
-in a browser to read it offline. See [page 21 of the paper](paper/storybench.pdf#page=21)
+in a browser to read it offline. See [page 23 of the paper](paper/storybench.pdf#page=23)
 for the 23-model comparison and [the research strategy](research/strategy.md) for next steps.
 
 We test whether a benchmark can tell when a story holds a reader's interest or takes an original turn.
 The [judge test](judge-cards/README.md) and the continuity check are usable now. Interest and originality
-remain research questions. See [clues, conflicting endings and public votes](research/results-2026-12-27e.md),
+remain research questions. See [cliffhangers, chapter ratings and plot search](research/results-2026-12-27f.md),
+[clues, conflicting endings and public votes](research/results-2026-12-27e.md),
 [consequences, deadlines and reading on](research/results-2026-12-27d.md),
 [longer stories and votes](research/results-2026-12-27c.md), [blind tests](research/results-2026-12-27b.md),
 [reader data and repetition studies](research/results-2026-12-27.md) and the
@@ -151,6 +152,23 @@ chose a clue over an immediate answer 111 times in 128 decisions. A delay alone 
 On new human-written excerpts the question score missed its target. See the
 [study notes](research/results-2026-12-27e.md) or [page 17](paper/storybench.pdf#page=17).
 The interactive [third ticket](reports/index.html#platform) illustrates the distinction.
+
+In [two published experiments](reports/index.html#cliffhanger), readers who saw a
+cliffhanger rated continuing higher and enjoyment lower than readers who saw the
+protagonist win. One sample cleared the full test. The [chapter panel](reports/index.html#readers)
+and [352-story search](reports/index.html#library) let you vary the number of readers
+or search results. [Pages 18–19](paper/storybench.pdf#page=18) summarize this round.
+The [E63–77 guide](research/leads.md) lists dependencies, data sources and the
+separate offline replay with private packets.
+
+```bash
+# With base R and Python extras validate and passages installed
+bash scripts/fetch_data.sh chapters
+bash scripts/fetch_data.sh narrative
+bash scripts/fetch_data.sh cliffhangers
+bash scripts/fetch_data.sh passages
+bash scripts/replay_leads.sh public
+```
 
 ## Human votes
 
