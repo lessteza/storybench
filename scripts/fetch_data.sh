@@ -12,6 +12,13 @@ fetch() {  # url destination
   echo "fetched $2"
 }
 
+if [ "${1:-}" = chapters ]; then
+  # Hopp et al. (ACL 2025), CC BY-NC 4.0, ratings only. The E66 loader verifies the hash.
+  fetch https://raw.githubusercontent.com/manuelhopp/pers_homol_data/a27ad8f43a88f6502232093e6c17a1f286ffd1d9/data/user_engagement_data.RData \
+    data/external/hopp/user_engagement_data.RData
+  exit 0
+fi
+
 fetch https://huggingface.co/datasets/SAA-Lab/LitBench-Test-Release/resolve/main/data/train-00000-of-00001.parquet \
   data/external/litbench/test-release.parquet
 if [ "${1:-}" = trajectory ]; then
