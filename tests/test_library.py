@@ -51,3 +51,34 @@ def test_first_accepted_candidate_unknown_and_tied_alternatives():
     assert bounds["unknown_ahead"] == 1
     with pytest.raises(ValueError):
         verify.classify(scores, 1, {0: True}, 3)
+
+
+def test_removing_target_does_not_turn_missing_verdicts_into_no_match():
+    scores = np.array([.95, .79, .7, .68, .6])
+    known = {0: True, 1: False, 2: None}
+    assert verify.omission(scores, 0, known, 1) == ("no_return", 1, 0)
+    assert verify.omission(scores, 0, known, 3) == ("undecided", 3, 2)
+    assert verify.omission(scores, 0, known | {3: True}, 3) == ("some_return", 3, 1)
+    assert verify.omission(scores, 4, known, 1) == ("some_return", 1, 0)
+
+
+def test_absent_target_coverage_counts_all_boundary_ties():
+    scores = np.array([.7, .7, .7, .6])
+    known = {0: False, 2: True}
+    assert verify.omission(scores, 1, known, 1) == ("some_return", 2, 0)
+    assert verify.omission(scores, 2, known, 1) == ("undecided", 2, 1)
+    with pytest.raises(ValueError):
+        verify.omission(scores, 2, known, 4)
+    with pytest.raises(ValueError):
+        verify.omission(scores, -1, known, 3)
+
+
+def test_missing_pairs_do_not_all_affect_whether_any_hit_is_returned():
+    scores = np.tile(np.arange(352), (32, 1))
+    labels = [{351: True}]*16 + [{351: False}]*16
+    counts = verify.coverage(scores, labels)
+    assert counts["1"]["all"]["counts"] == {"some_return": 16, "no_return": 16}
+    assert counts["3"]["all"] == {"n": 32, "counts": {"some_return": 16, "undecided": 16},
+                                  "pairs": 96, "missing": 64, "missing_to_decide": 32}
+    with pytest.raises(ValueError):
+        verify.coverage(scores[:16], labels[:16])

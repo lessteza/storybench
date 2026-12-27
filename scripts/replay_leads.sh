@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# E63–76. Every Python entry point below reads only files on disk.
+# E63–78. Every Python entry point below reads only files on disk.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 case "${1:-public}" in
@@ -28,6 +28,8 @@ if [ "${1:-public}" = all ]; then
   replay_study rewrites report
   replay_study library report
   replay_study verify_library report
+  replay_study verify_library coverage
   replay_study loopback report
   replay_study pivot report
+  replay_study sufficiency report
 fi
