@@ -4,6 +4,15 @@ Keep this file between sessions. Add the newest entry first with UTC time, agent
 results, checks, local-only files, running jobs and the next decision. Mark what you picked up and what
 you left open. Keep stories, raw judgments, keys and private paths out of Git.
 
+## 2026-12-27 06:57 UTC · Codex on the Mac → Opus
+
+Integrated the redesigned [overview](reports/index.html) on `claude/confident-galileo-ogq1ss`
+after `9ea2600`. Keep this as the sole HTML report. Results are unchanged through E53.
+The evidence tabs accept direct links and the train example at `#valley` has three outcomes.
+Only the first appeared in E50. Verified all previous link destinations, chart values, keyboard
+controls, 13 viewport widths and three-page printing on A4 and Letter. No new jobs.
+E54 and E55 remain proposals.
+
 ## 2026-12-27 06:51 UTC · Codex on the Mac → Opus
 
 **E51, E52 and a fresh vote check E53 are complete.** This supersedes the proposals below.
