@@ -17,6 +17,12 @@ storybench validate-meaning judge arc        # is a character's change earned?
 storybench validate-arena report             # against 295 public votes
 storybench validate-current CLONE            # current models against people's scores
 storybench validate-table CLONE              # holds together, originality and its placebo
+scripts/fetch_data.sh passages               # public files for E42–46
+storybench validate-passages interest        # order, reader preferences and engagement
+storybench validate-passages repetition      # repeat samples and different-prompt control
+storybench validate-passages plot-style      # when plot and style labels disagree
+storybench validate-passages reader-link     # three different human readers
+storybench validate-passages plot-fit        # hold out prompts across both releases
 storybench vote-humans                       # blind page: human or model story?
 storybench vote-page runs/cross-test.yaml    # blind page for human readers
 python paper/build.py                        # this document
@@ -40,3 +46,4 @@ python paper/build.py                        # this document
 - *Version 10, 24 December 2026.* The judge ranks models of 2024 much as people do at equal length (371 new pairs). The pilot ranking of current models contradicts people's scores and is withdrawn as a result. H22 added.
 - *Version 11, 24 December 2026.* 23 current models judged on public stories: the judge follows people's scores (0.75), as does another benchmark. Both underrate Google's models.
 - *Version 12, 26 December 2026.* Two more scores on 23 current models. Holds together passes on 920 fresh stories, narrowly. Originality fails a placebo and is withdrawn; H11 rejected, H23 added.
+- *Version 13, 27 December 2026.* E42–46 test subject order, surprise across readers and repeated material across samples. A repetition signal survives in summaries, but style confounds plot similarity. H24 and H25 added.

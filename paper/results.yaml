@@ -1,6 +1,6 @@
 # Every number the paper prints from data. Intervals are 90%: [mean, low, high].
 # Sources: research/results-*.md for 2026-12-05/06 runs; fresh_litbench and sabotage are from 2026-12-22.
-version: version 12, 26 December 2026
+version: version 13, 27 December 2026
 
 style_swap:
   same_winner: 0.95
@@ -260,3 +260,25 @@ e37:  # holds together on 1,840 public stories; placebo for originality
     - [Mistral Large 4, 21, 21, 1.85, 1.66, 2.04]
     - [Mistral Medium 3.5, 18, 22, 1.27, 1.07, 1.46]
     - [GPT-OSS-120B, 23, 23, 1.41, 1.21, 1.61]
+
+# Local studies E42–46. See research/results-2026-12-27.md for the full decision rules and data audit.
+passages:
+  preference: [0.594, 0.603]
+  loss_change: [-0.0006, -0.0055, 0.0043]
+  intact: [0.525, 0.556]
+  engagement: [0.018, -0.039, 0.071]
+  surprise:  # estimated slopes for different readers, then the same reader
+    - [At average coherence, [0.029, 0.004, 0.052], [0.171, 0.145, 0.197]]
+    - [At high coherence, [-0.003, -0.042, 0.033], [0.159, 0.134, 0.185]]
+  interaction: [-0.032, -0.061, -0.005]
+  same: 0.0495
+  placebo: 0.0104
+  gap: [0.0391, 0.0318, 0.0481]
+  plain: 0.0199
+  pilot: 0.0227
+  summaries: [0.0335, 0.0145, 0.0525]
+  comparison:  # count, frozen encoder, learned score, paired change
+    - [Plot and style disagree, 332, 0.417, 0.475, [0.058, 0.011, 0.107]]
+    - [Two people agree, 35, 0.738, 0.649, [-0.089, -0.196, 0.000]]
+    - [Find the human retelling, 50, 0.940, 0.820, [-0.120, -0.220, -0.020]]
+    - [Same human author as rival, 37, 0.892, 0.865, [-0.027, -0.135, 0.081]]

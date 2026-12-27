@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>StoryBench: where next</title>
-<meta name="claude:search" content="A research status and strategy page for StoryBench, a benchmark of stories written by language models. It shows how well its scores match people's ranking of the top 12 models, compares it with other story benchmarks, scores the original ideas, and sets out four directions with first tests and stop rules. White newspaper-style page with a rank chart. Also known as a research roadmap or project review.">
+<meta name="claude:search" content="A research status and strategy page for StoryBench, a benchmark of stories written by language models. It shows how well its scores match people's ranking of the top 12 models, compares it with other story benchmarks, scores the original ideas, and sets out four tests of repetition, payoff and continuity. White newspaper-style page with a rank chart. Also known as a research roadmap or project review.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
 <style>
@@ -46,7 +46,7 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600;padding:10px 0}
 
 <header class="band"><div class="in"><div class="tab"></div>
 <h1>We tie a leading story benchmark. The opening is ranking the top models correctly.</h1>
-<p class="lead">On 23 current models, our judge matches people as well as Lech Mazur's short-story benchmark, which also uses AI judges, and no better. Both go wrong in the same place: the strongest models, mostly Google's. Our separate check for contradictions makes a much smaller version of that mistake. That is the best lead we have.</p>
+<p class="lead">On 23 current models, our judge matches people as well as Lech Mazur's short-story benchmark, which also uses AI judges, and no better. Both go wrong in the same place: the strongest models, mostly Google's. Our separate check for contradictions makes a much smaller version of that mistake. A <a href="#idea">new test of repetition</a> finds a second lead for measuring what writers do.</p>
 <div class="hero"><div>
 <div class="key"><span><i class="tick"></i>Rank by people</span><span><i class="dot"></i>Rank by our judge</span><span><i class="dia"></i>Rank by contradiction check</span></div>
 <div id="chart" role="img" aria-label="Ranks of the 12 models people score highest, by people, by our judge and by the contradiction check. The judge places three Gemini models 7 to 8 places too low. The check places them 2 to 4 places too low. All values are in the table below."></div>
@@ -55,12 +55,12 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600;padding:10px 0}
 </div><div class="nums">
 <div class="fig s"><strong>0.50</strong><p>Our judge's rank agreement with people on these 12 models (1.00 is perfect). Lech Mazur's benchmark gets 0.48.</p></div>
 <div class="fig r"><strong>0.88</strong><p>The contradiction check on the same 12. One call per story, 80 stories per model.</p></div>
-<div class="fig wide"><p><b>Don't bank it yet.</b> I found this today, after seeing the data. The gain over the judge is +0.38, but with 12 models it could be anywhere from −0.05 to +0.89. Leave out the three Gemini models and the judge does just as well (0.87 against 0.82).</p></div>
+<div class="fig wide"><p><b>Don't bank it yet.</b> We chose this comparison after seeing the data. The gain over the judge is +0.38, but with 12 models it could be anywhere from −0.05 to +0.89. Leave out the three Gemini models and the judge does just as well (0.87 against 0.82).</p></div>
 </div></div>
 <details><summary>Show all 23 models as a table</summary><p class="small">The first three columns are ranks. The last is the average severity of each story's worst contradiction, over 80 stories per model. Lower is better.</p><table id="tbl"><thead><tr><th>Model</th><th>People</th><th>Judge</th><th>Check</th><th>Worst contradiction, 0 to 5</th></tr></thead><tbody></tbody></table></details>
 </div></header>
 
-<nav class="scroll" aria-label="Sections"><a href="#sota">Are we ahead?</a><a href="#idea">The original idea</a><a href="#separate">Separating models</a><a href="#where">Where to go</a><a href="#plan">Plan</a><a href="#you">Needed from you</a></nav>
+<nav class="scroll" aria-label="Sections"><a href="#sota">Are we ahead?</a><a href="#idea">The original idea</a><a href="#separate">Separating models</a><a href="#where">Where to go</a><a href="#plan">Plan</a><a href="#you">Data and checks</a></nav>
 
 <section class="band panel" id="sota"><div class="in"><h2>We are not state of the art yet. We're level on accuracy, cheaper, and better tested.</h2>
 <div class="cols">
@@ -79,19 +79,22 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600;padding:10px 0}
 <p class="small">We measured agreement with people only for ourselves and Lech Mazur's benchmark. The other rows come from our literature survey.</p>
 </div></section>
 
-<section class="band" id="idea"><div class="in"><h2>The original idea was half right. We can look past prose, but we can't yet measure interest or novelty.</h2>
+<section class="band" id="idea"><div class="in"><h2>Can we measure what keeps a reader interested or makes a plot feel new?</h2>
 <table class="stack"><thead><tr><th>Goal</th><th>Status</th><th>Result</th></tr></thead><tbody>
 <tr><td>Agree with readers</td><td class="st ok">Works over many stories</td><td>The overall judge picks the same story as readers on 76% of human-written pairs, and matches people's scores at 0.75 across 23 current models.</td></tr>
 <tr><td>Judge the story, not the polish</td><td class="st ok">Mostly works</td><td>Rewriting every story in plain prose kept the same winner 95% of the time. But a polished cliché still wins about one time in three, and a copyedit alone lifts a story from 50% to 62%.</td></tr>
-<tr><td>Measure interest as a reader feels it</td><td class="st bad">Failed</td><td>Four attempts, no usable score. Pull and earned surprise reject broken stories but don't follow what people like. Payoff matched readers 65% of the time on one set but was fooled by shuffled stories. Tracking predictions failed too.</td></tr>
-<tr><td>Measure novelty</td><td class="st bad">Withdrawn</td><td>It seemed to show that strong models all write the same stories. Then a placebo gave almost the same result: strong models' stories were called "closer" 82% of the time against a story from the same brief, and 77% against one from a different brief. We needed a gap of 10 points and got 5.</td></tr>
+<tr><td>Measure interest as a reader feels it</td><td class="st bad">Still open</td><td>Pull, earned surprise, payoff and predictions each failed at least one test. Following the order in which subjects return barely beat chance at spotting a shuffled middle (52.5%). Its correlation with engagement on 1,023 stories was just 0.018.</td></tr>
+<tr><td>Measure novelty</td><td class="st bad">Withdrawn</td><td>A judge called strong models’ stories closer 82% of the time on the same brief and 77% on unrelated briefs. We needed a gap of 10 points and got 5. A new test finds evidence of repetition, but it often picks up style.</td></tr>
 <tr><td>Score the parts of a story</td><td class="st">Describes only</td><td>Humor matches readers 61% of the time, but never surely beats picking the longer story. Character arcs (54%) and goals and stakes (52%) are near a coin toss. Symbolism finds nothing to score in 80% of short stories.</td></tr>
-<tr><td>Measure variety</td><td class="st">Barely tested</td><td>In the pilot, Claude Opus 5.5 repeated its own idea on 2 of 6 prompts and the GPT models on none. That's too little to conclude from.</td></tr>
+<tr><td>Measure variety</td><td class="st">Promising lead</td><td>On 44 briefs, two samples from the same model resembled each other more than stories from different models. The gap shrank on unrelated briefs. We saw the same pattern in plain rewrites and summaries on six pilot briefs. Two samples per brief cannot tell us how many plots a writer has.</td></tr>
 <tr><td>Separate frontier models</td><td class="st">Partly</td><td>Strong from weak, yes. Strong from strong, not reliably with the judge.</td></tr>
 <tr><td>Compare with human writers</td><td class="st">Open</td><td>The judge preferred Claude Opus 5.5 to upvoted human stories 60 times out of 60. No person has checked.</td></tr>
 <tr><td>Long stories</td><td class="st">Not started</td><td>Still in the design, and more promising now that contradictions look useful.</td></tr>
 </tbody></table>
-<p>The surprise is what did work. Asking "does this story contradict itself?" was meant as a basic hygiene check. It's needed because the overall judge barely notices plot holes: shown a story with and without one, it picks the sound copy 52% of the time. The check also follows people's scores even after accounting for the judge's opinion, which none of our other separate scores has done. It gives steady results on fresh stories (reliability 0.87), but it passed our test for being more than a copy of the judge only narrowly.</p>
+<h3 style="margin-top:32px">Two results change what we would try next</h3>
+<p><b>Whose surprise?</b> Each of 1,056 stories in the HANNA study had three readers. At high coherence, surprise predicted engagement when the same person rated both. The link nearly vanished when we took surprise, coherence and engagement from three different people. Taste, a general impression or noise could all explain the gap.</p>
+<p><b>What repeats?</b> In 332 comparisons where GPT-5’s published plot and style choices disagreed, our measure sided with plot only 42% of the time. Training on plot choices raised this to 48%. On 35 comparisons where two readers agreed, the scores went the other way, from 74% to 65%. That small sample leaves the size of the change uncertain.</p>
+<p class="small"><a href="../research/results-2026-12-27.md">Five local tests, all results and intervals</a>. No new votes or API calls. No candidate met every requirement.</p>
 </div></section>
 
 <section class="band panel" id="separate"><div class="in"><h2>Separating models more is easy. Separating them correctly is the goal.</h2>
@@ -102,49 +105,59 @@ details{margin-top:18px}summary{cursor:pointer;font-weight:600;padding:10px 0}
 <div class="fig"><strong>28</strong><p>Pairs the contradiction check separates clearly (90% intervals don't overlap)</p></div>
 <div class="fig r"><strong>27</strong><p>Of those 28, pairs in the same order as people</p></div>
 </div>
-<p class="small">This is today's baseline, from the same data that suggested the idea. We don't have the same count for our judge or for other benchmarks yet, so we can't claim to separate more than they do.</p>
+<p class="small">The check selected those 28 pairs. On those same pairs, our judge agreed with people on 26 and Lech Mazur’s ranking on 27. We still need each method’s own uncertainty estimates to compare how many pairs each separates.</p>
 </div></section>
 
-<section class="band" id="where"><div class="in"><h2>Four directions, in the order I would fund them</h2>
+<section class="band" id="where"><div class="in"><h2>Four tests worth running next</h2>
 
-<div class="bet"><div><span class="pick">Do this first</span><h3>Prove the contradiction check at the top</h3><p>If it holds on models we haven't looked at, we have something other benchmarks don't: a score that helps correct a mistake AI judges share.</p><p><b>It isn't a full fix.</b> Across all 23 models, adding the check shrinks Google's gap by only about 30%. Most of it is still unexplained.</p></div>
-<dl><dt>First test</dt><dd>Run it on the older Arena stories we already use: up to 1,332 stories from 666 pairs, mostly by older models, with human votes.</dd><dt>Success</dt><dd>It predicts people's model scores beyond what the judge and story length do, with the interval above zero.</dd><dt>Stop if</dt><dd>It adds nothing there. Then the Gemini result was probably luck or specific to this set.</dd><dt>Cost</dt><dd>Up to 1,332 calls on your plans. No paid API.</dd></dl></div>
+<div class="bet"><div><span class="pick">Do this first</span><h3>Does the same choice survive a change of prose?</h3>
+<p>A clerk destroys a ledger to protect a debtor and loses her job. Which story is closer? A nurse erases a patient’s bill and is dismissed, or the clerk hands over the ledger and the debtor is evicted?</p></div>
+<dl><dt>First test</dt><dd>Keep the choice and consequence in one retelling. Keep the names, setting and most of the wording in the other. Swap which one gets the polished prose.</dd><dt>Success</dt><dd>The measure follows the choice across styles and beats a count of shared words on fresh examples.</dd><dt>Stop if</dt><dd>It matches the author’s voice or the setting. We still have a test of resemblance, but we cannot count plots.</dd></dl></div>
 
-<div class="bet"><div><h3>Build a story stress test</h3><p>Short stories give models few chances to slip. Longer ones with more to keep track of (who knows what, time jumps, a mystery with fair clues) should make strong models fail at different rates. This is the direct route to separating models more, and it revives the long-story track.</p></div>
-<dl><dt>First test</dt><dd>20 demanding briefs at about 3,000 words for 6 models, against the same number of short stories.</dd><dt>Success</dt><dd>More top pairs told apart from the same number of stories, and a hand check shows the contradictions are real.</dd><dt>Stop if</dt><dd>Long stories only add nitpicks. In a check of 14 minor flags, 6 were already weak or wrong.</dd><dt>Cost</dt><dd>120 long stories. GPT and Claude run on your plans, but Gemini needs the capped OpenRouter key.</dd></dl></div>
+<div class="bet"><div><h3>Can a clue settle a question the reader already had?</h3>
+<p>Inez reached the platform at 9:07 according to a witness. The train left at 9:03. The station clock runs seven minutes fast. Did she arrive in time? It matters whether the witness read that clock or a phone showing the correct time.</p></div>
+<dl><dt>First test</dt><dd>Record the open question before revealing the last line. Change just the source of the time. Require the answer to change and the explanation to point to the right lines.</dd><dt>Controls</dt><dd>Change an irrelevant detail, shuffle the middle, or leave the question unresolved.</dd><dt>Stop if</dt><dd>The model invents a payoff in the unresolved version or changes its answer for the wrong reason. Even success here would leave reader enjoyment unproved.</dd></dl></div>
 
-<div class="bet"><div><h3>Get our own human votes</h3><p>Arena covers all creative writing, so it can't tell us whether judges underrate Gemini's stories or people like Gemini for other reasons. Only readers comparing stories can. Without them, "state of the art" rests on someone else's data.</p></div>
-<dl><dt>First test</dt><dd>You vote on 10 blind pairs, human against AI.</dd><dt>Then</dt><dd>A reader panel on a few close pairs of top models, always including Gemini.</dd><dt>Size</dt><dd>About 200 votes per pair of models to detect a 60 to 40 preference. All 15 pairs of the top 6 would take about 3,000.</dd><dt>If readers agree</dt><dd>Build the leaderboard, with human stories as a row. The risk is that others already rank models well, so our separate checks have to stand out.</dd><dt>If not</dt><dd>That is the paper: AI judges misread the newest AI writing. Collect about 200 pairs with three readers each.</dd></dl></div>
+<div class="bet"><div><h3>Does the contradiction check help on other stories?</h3>
+<p>The overall judge picks the sound copy just 52% of the time when we plant a plot hole. A separate check reaches 78%. Its apparent advantage on the top models depends heavily on three Gemini models.</p></div>
+<dl><dt>First test</dt><dd>Use the older Arena stories with votes, up to 1,332 stories from 666 pairs.</dd><dt>Success</dt><dd>The check predicts people’s model scores beyond the judge and story length, with the interval above zero.</dd><dt>Stop if</dt><dd>It adds nothing on the new sample. Keep the check for finding faults.</dd></dl></div>
 
-<div class="bet"><div><h3>Bring novelty back by counting repetition</h3><p>This is closest to your original idea. Instead of asking a judge what feels fresh, ask a model for the same story ten times and count how many different ideas come back.</p></div>
-<dl><dt>First test</dt><dd>10 stories per prompt from 6 models. Count distinct plots, with a placebo built in from the start.</dd><dt>Success</dt><dd>Steady across prompts, and not just another measure of model strength.</dd><dt>Stop if</dt><dd>It fails the placebo, as the last novelty score did.</dd><dt>Other route</dt><dd>Repair the old score by subtracting its placebo, on fresh stories: about 2,200 calls. A first look reached a reliability of 0.63, short of the 0.70 we ask for.</dd><dt>Known risk</dt><dd>Repetition has been studied before. Our contribution would be tying it to story quality on the same stories.</dd></dl></div>
+<div class="bet"><div><h3>Give the best writers more to keep track of</h3>
+<p>Longer stories can ask who knew what, when a secret got out or how a mystery could be solved. They also give a judge more chances to flag an innocent line.</p></div>
+<dl><dt>First test</dt><dd>Compare short and long versions of the same demanding briefs. Audit the quoted evidence for contradictions.</dd><dt>Success</dt><dd>More model pairs separated correctly from the same number of stories.</dd><dt>Stop if</dt><dd>Length adds mainly nitpicks. Six of 14 minor flags in an earlier check were weak or wrong.</dd></dl></div>
 </div></section>
 
-<section class="band dark" id="plan"><div class="in"><h2>One claim to aim for: the benchmark that gets the top models right, and shows how it knows</h2>
+<section class="band dark" id="plan"><div class="in"><h2>How to keep testing while reader trials wait</h2>
 <div class="cols">
-<div><h3>Now</h3><ul><li>Merge the cloud and laptop work and data</li><li>Your 10 blind votes. Don't open the answer key first</li><li>GPT as judge on the 23 models (696 calls): is the Gemini gap shared by both families?</li><li>Contradiction check on the older Arena stories</li><li>Get the judge test ready to release: 712 questions with known answers that show whether <em>any</em> AI story judge is right, not just steady. It needs a GPT result (712 calls) but no new stories, and it's useful however the check turns out</li></ul></div>
-<div><h3>If the check holds</h3><ul><li>Stress-test pilot with longer stories</li><li>Add Gemini and open models</li><li>Re-judge the pilot, to explain the GPT and Claude mismatch</li><li>Small reader panel on close pairs</li></ul></div>
-<div><h3>Release</h3><ul><li>A table with separate scores and honest ties</li><li>Human stories as a row</li><li>A paper with one claim, not twelve</li></ul></div>
+<div><h3>Now</h3><ul><li>Write fresh story pairs with one decisive change.</li><li>Fix the predictions and pass rules before scoring.</li><li>Keep the answer key separate from the scorer.</li></ul></div>
+<div><h3>Then</h3><ul><li>Test on examples from a second writer.</li><li>Check for shortcuts involving shared words, names, length and style.</li><li>Report every failure alongside the successes.</li></ul></div>
+<div><h3>When readers return</h3><ul><li>Check whether the changed payoff affects enjoyment.</li><li>Ask which retellings feel like the same plot.</li><li>Compare human writers with current models in blind pairs.</li></ul></div>
 </div>
-<p><b>If the check fails,</b> we still have a paper: AI story judges share blind spots. They miss plot holes, fall for polish, and rank Google low. The evidence for that is mostly in hand, and it needs the GPT run and human votes to be convincing.</p>
+<p>These tests can tell us whether a measure notices a change we planted. Only readers can tell us whether they care.</p>
 </div></section>
 
 <section class="band"><div class="in"><h2>What I would call state of the art</h2>
 <ol><li><b>More accurate at the top.</b> Closer to people than Lech Mazur's benchmark on the top models, including models we never tuned on.</li><li><b>More separation, in the right order.</b> More top pairs told apart than that benchmark manages from the same stories.</li><li><b>Earned trust.</b> Every published score passes its planted-fault and placebo tests.</li></ol>
 <h2 style="margin-top:44px">What I would stop</h2>
-<ul><li><b>Adding new interest scores.</b> We've tried many, and each extra try raises the odds of a lucky pass.</li><li><b>Tuning the judge prompt.</b> On public votes, our prompt, a plain question and a rubric score the same.</li><li><b>Simulating a reader's beliefs.</b> It failed its tests, and published work finds models don't follow suspense as people do.</li><li><b>Calling winners on single pairs of stories.</b> Readers barely agree with each other there.</li></ul></div></section>
+<ul><li><b>Tuning on the same stories.</b> Each extra try raises the odds of a lucky pass. Keep the five local tests fixed and use fresh material next.</li><li><b>Tuning the judge prompt.</b> On public votes, our prompt, a plain question and a rubric score the same.</li><li><b>Simulating a reader's beliefs.</b> It failed its tests, and published work finds models don't follow suspense as people do.</li><li><b>Calling winners on single pairs of stories.</b> Readers barely agree with each other there.</li></ul></div></section>
 
-<section class="band panel" id="you"><div class="in"><h2>Needed from you</h2>
-<ol><li><b>Ten blind votes.</b> The voting page is in the cloud data file.</li><li><b>The cloud data.</b> <code>storybench-data-2026-12-26.zip</code> isn't in this Mac's Downloads folder. I need it to replay the cloud results.</li><li><b>A yes to run.</b> The three GPT and Claude runs under "Now" take up to about 2,700 calls across your Claude and ChatGPT plans, so expect pauses for usage limits.</li><li><b>Optional: an OpenRouter key with a $20 cap.</b> It's the only way to have Gemini write new stories.</li></ol>
+<section class="band panel" id="you"><div class="in"><h2>Data and checks</h2>
+<p>The five new tests use public stories, existing human ratings, published GPT-5 choices and a local sentence encoder. The optional six-brief comparison also uses saved pilot stories, rewrites and summaries. <a href="../README.md#local-tests-of-interest-and-repetition">Reproduction commands</a> cover both versions.</p>
 <details><summary>How sure are these numbers?</summary><ul>
 <li>"People" means Arena's creative-writing scores of 23 December 2026, corrected for length. They cover more than stories.</li>
 <li>The 0.50, 0.48 and 0.88 are rank correlations I computed from the ranks and severities saved with the paper. The paper reports 0.47 for the judge on the same 12 models because it uses scores, not ranks.</li>
 <li>The check's lead depends on where you cut. For the top 8 to 14 models it beats the judge, for the top 6 it doesn't, and across all 23 they are about level (0.74 and 0.77).</li>
 <li>Averaging the two over all 23 models gives 0.82, a gain of +0.05 that isn't established (−0.07 to +0.19).</li>
 <li>All 23-model results use one judge, Claude Sonnet 5.5. The contradiction check could be harsher on weaker prose, which one test argues against but doesn't rule out.</li>
-<li>Success and stop rules on this page are proposals. They should be written into a plan file before anything runs.</li></ul></details>
-<h3 style="margin-top:32px">Where things are</h3><ul><li><a href="https://github.com/lessteza/storybench">Code and results on GitHub</a></li><li><a href="https://github.com/lessteza/storybench/blob/main/paper/storybench.pdf">Paper, version 12 (PDF)</a></li><li><a href="https://github.com/lessteza/storybench/blob/main/research/plan-2026-12-26.md">Plan and rules for the next tests</a></li><li><a href="https://github.com/lessteza/storybench/tree/main/judge-cards">The judge test and its first results</a></li><li><a href="https://github.com/lessteza/storybench/blob/main/research/strategy.md">Strategy</a></li></ul>
-<p class="small">26 December 2026. This page combines the laptop and cloud status pages and replaces both. Numbers come from the repository at commit 9ef84f2.</p></div></section>
+<li>The 44-brief repetition test used 352 stories by four models. None of 2,000 random pairings matched its corrected gap. Random pairing alone is an unlikely explanation. What the stories have in common is still open.</li>
+<li>The four next tests are proposals. The five local studies used rules recorded before scoring.</li></ul></details>
+<h3 style="margin-top:32px">Where things are</h3><ul>
+<li><a href="../paper/storybench.pdf">Paper, version 13 (PDF)</a></li>
+<li><a href="../research/results-2026-12-27.md">Interest and repetition, E42–46</a></li>
+<li><a href="../research/strategy.md">Research strategy</a></li>
+<li><a href="../judge-cards/README.md">The judge test and its first results</a></li>
+<li><a href="https://github.com/lessteza/storybench">Public repository</a></li></ul>
+<p class="small">27 December 2026. The rank comparison uses the 23-model results from December 24–26. The local tests are recorded in commit a399cd1.</p></div></section>
 
 <script>{
 const D=[["GPT-6.3 Astra",1,1,.24],["Gemini 4 Carbon",2,9,.75],["Claude Fable 5.2",3,2,.20],["Gemini 4 Argon",4,11,.80],["Claude Opus 5.5",5,3,.46],["Gemini 3.8 Flash",6,14,.82],["Muse Wonder",7,6,.90],["Muse Spark 1.3",8,10,1.18],["Kimi K3.1 Pro",9,4,.88],["GLM-5.3",10,5,1.06],["MiMo V2.6 Pro",11,12,1.20],["DeepSeek V4 Pro",12,13,1.11]];

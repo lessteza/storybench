@@ -1,4 +1,34 @@
-# Where story-bench should go (2026-12-22)
+# Where story-bench should go
+
+## 27 December 2026 · What we can test without a reader panel
+
+**Start with repetition, then test payoff.** [E42–46](results-2026-12-27.md) found a repeatable
+difference between samples from the same model and samples from different models. We can still see
+it in summaries on six briefs. We do not know whether a writer repeats a plot, a motif or a way
+of phrasing the answer. On interest, surprise and engagement were much more closely related when
+the same person rated both. A single simulated reader could reproduce that association for the wrong reason.
+
+Use fresh examples next. The two tests below are proposals. Before scoring, fix the number of independent
+story families, the predicted answers, pass rules, exclusions and uncertainty estimates in a new plan.
+Keep all variants of a story in the same split. Reserve examples from a second writer for transfer.
+
+1. **Change the choice.** Write a source, a retelling with a different setting and style, and a
+   near-copy with a different decision and consequence. Cross the style assignments and vary which
+   rival shares names and props. Can the measure find the same decision in both styles? Compare with
+   word overlap and the frozen E43 encoder. If the match follows shared wording, stop before counting
+   repeated plots. If it holds, keep the unrelated-brief control and test fresh samples.
+2. **Change what the clue explains.** Before reading an ending, record one unresolved question and
+   the exact lines that raise it. Change one fact so the answer flips, then separately change a fact
+   that should leave it alone. Include an unresolved ending and a shuffled middle. Check the answer
+   and its supporting lines against a hidden key. Invented resolutions and a response to the irrelevant
+   change both count against the measure. This tests whether the model can track a payoff. Whether
+   people enjoy it needs independent reader evidence later.
+
+Keep the existing interest and originality scores out of the ranking. Retire the current samples for
+tuning. The 23-model comparison, the second judge and new human votes can wait. See the
+[handoff](../HANDOFF.md) for the data and the split between Codex and Opus.
+
+## Earlier strategy · 22–26 December 2026
 
 Based on the second literature review (`related-work.md`) and experiments E3-E10 (`results-2026-12-22b.md`, `results-2026-12-23.md`).
 
@@ -76,7 +106,7 @@ The full list of candidate measures and the test each must pass is in [measures.
   and Claude Sonnet 4.6, which gives five labs for nothing.
 - The 7,000-word track, until the short one is proven.
 
-## Plan, with what would make us change course
+## Earlier plan and decision rules
 
 | Step | Where | Cost | Change course if |
 |---|---|---|---|
@@ -88,7 +118,7 @@ The full list of candidate measures and the test each must pass is in [measures.
 | 5. Current models, hidden prompts | laptop (Codex) and here | plan limits | |
 | 6. People: ~200 pairs on the voting page, including plot-hole pairs | later, when you have time | your friends' time | people also prefer the flawed copies: then continuity is craft, not preference, and we say so |
 
-**Step 6 now comes first (23 December).** The judge prefers new Opus stories to upvoted human ones 60 times out of 60, and to New
+**Step 6 is deferred as of 27 December.** The judge prefers new Opus stories to upvoted human ones 60 times out of 60, and to New
 Yorker stories 92% of the time, while no reader has been asked. `storybench vote-humans` writes the page: 10 pairs. If readers
 disagree, no ranking of current models by any LLM judge can be trusted as it stands, and showing that would itself be the
 strongest result this project could publish.

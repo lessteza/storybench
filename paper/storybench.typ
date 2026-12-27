@@ -148,6 +148,11 @@ We keep it as a diagnostic and do not use it in any score. The lesson is that su
 
 #include "originality.typ"
 
+#pagebreak(weak: true)
+== Can we measure interest and repetition? <local>
+
+#include "local.typ"
+
 == Human writers against models <people>
 
 #include "people.typ"
@@ -183,7 +188,7 @@ These results are early. They cover #r.cross_test.prompts prompts with two stori
 = What we cannot claim yet <limits>
 
 + *Little human evidence on current models.* The judge prefers new Opus stories to good human ones without exception (@people), and no reader has checked that. Over many models the judge ranks as people do (@arena-models, @current-models), but it is weak among the best, places Google's models lower than people do, and our pilot ranking contradicts people (@current). This is the largest gap. Agreement between judges does not fill it: in one study 25 model judges agreed with each other far more than people did, and only weakly with people's ranking @kyoto.
-+ *One judge family in the new tests.* Everything since 22 December used Claude models only.
++ *One judge family for the 23-model comparison.* Claude supplied all the judgments in @current-models. The local tests in @local reuse existing annotations and a separate encoder.
 + *Few prompts.* Six of the 43 prompts carry the model comparison. Results on other kinds of story could differ.
 + *Two model families on our own prompts.* The other makers were judged on another benchmark's stories only.
 + *Novelty is relative.* Rarity is measured among 12 stories per prompt from two families. It says nothing yet about novelty compared with human writing, and "borrowed" depends on a model recognising the source.
@@ -193,12 +198,9 @@ These results are early. They cover #r.cross_test.prompts prompts with two stori
 
 = What comes next
 
-In order of how much each would teach us:
-
-+ *Ask people whether they prefer the stories the judge prefers.* `storybench vote-humans` writes a blind page of ten pairs, a human story against one by Claude Opus 5.5. In all ten the judge chose the model. This is the cheapest test that could overturn our results.
-+ *Ask more people.* `storybench vote-page` produces a blind page where readers compare two model-written stories, and `storybench human-report` measures how often each judge agrees with them, next to how often readers agree with each other. About 200 pairs with three readers each would test the central assumption directly, and pairs with plot holes would show whether readers mind them.
-+ *Test more judges.* The judge tests are now one command (`storybench judge-test`) with 712 questions, open to any judge. So far only Claude Sonnet 5.5 has taken them. Asking people about the same plot-hole pairs would show whether the judge or the test is wrong.
-+ *Rank current models* on unpublished prompts, all writing to one length, on separate scores: holding together, head-to-head wins, and originality if a repaired version passes. Human stories get a row in the same table. StoryScope's stories cannot be used for this: their median length runs from about 2,600 to 6,500 words depending on the model.
-+ *Add a third judge family*, and repeat the tests in this paper with the GPT judge on prompt v2.
++ *Change one cause at a time.* In a new set of paired stories, keep a clue and the ending but change whether the clue explains that ending. Check whether a reader model commits to a specific question before seeing the ending and whether the answer depends on the clue.
++ *Separate plot from wording.* Give a story two rivals. One changes the names, setting and prose while keeping the decisive choice and consequence. The other keeps the words as close as possible while changing that choice. A measure of plot should recognize the first.
++ *Test more judges.* The 712 questions in `storybench judge-test` can expose differences between judges. Repeat the 23-model comparison with an independent judge family.
++ *Check the predictions with readers when possible.* Blind comparisons of stories by current models, human stories and copies with plot holes can answer questions about taste that planted changes alone cannot settle.
 
 #include "backmatter.typ"

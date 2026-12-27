@@ -26,4 +26,6 @@
   [H21], [Our judge predicts votes better than a simple question or a rubric.], [Not shown], [0.64 against 0.65 and 0.64 on 295 votes.],
   [H22], [At equal length, the judge ranks models as people do.], [Supported], [_r_ 0.69 over 28 models of 2024, 0.75 over 23 current ones. Weak among the best (0.47).],
   [H23], [Holding together can be scored apart from overall quality.], [Supported], [On fresh stories: reliability 0.87, correlation with the judge −0.79. Narrow pass.],
+  [H24], [The order in which a story revisits its subjects predicts engagement.], [Not shown], [The order score only weakly detects shuffled middles and has little relation to human engagement.],
+  [H25], [When a model writes twice to one brief, its stories resemble each other beyond the effects of brief and writer.], [Partly], [The gap survives plain rewrites and summaries. Similarity often follows style when plot and style conflict.],
   rule)) <hyp>
