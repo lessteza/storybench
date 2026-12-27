@@ -109,6 +109,14 @@ def test_continuation_readers_see_only_anonymized_prefixes():
             assert packet[side].split() == pair[key[0][stop][side]][:stop]
 
 
+def test_bare_label_and_object_are_equivalent_but_other_formats_are_invalid():
+    for label in ("A", "B", "pass"):
+        assert routes.Pick.model_validate(label) == routes.Pick(read=label)
+    for bad in ("a", "both", 1, ["A"], {"read": "B", "second": "A"}):
+        with pytest.raises(ValueError):
+            routes.Pick.model_validate(bad)
+
+
 def test_movement_only_uses_last_supported_change_and_current_uncertainty():
     first = {"p_goal": 60, "desire": 80}
     steps = {"a2": {"p_goal": 50, "cause": 1}, "a3": {"p_goal": 10, "cause": 0}}

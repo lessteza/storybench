@@ -9,7 +9,7 @@ from collections import defaultdict
 from itertools import combinations
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from storybench.validate import routes_writer, trajectory as prior, trajectory_votes as votes
 from storybench.validate.trajectory_packets import READER, WRITER, Record, Study, Text
@@ -42,6 +42,12 @@ class Agreement(Record):
 
 class Pick(Record):
     read: Literal["A", "B", "pass"]
+
+    @model_validator(mode="before")
+    @classmethod
+    def unwrap_choice(cls, value):
+        # Opus returned a direct ID-to-label map. Keep its first cached choices.
+        return {"read": value} if isinstance(value, str) else value
 
 
 STATE = """Read each scene in order. Assess the first attempt described in passage 2 on its own.
