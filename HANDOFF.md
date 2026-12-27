@@ -4,6 +4,51 @@ Keep this file between sessions. Add the newest entry first with UTC time, agent
 results, checks, local-only files, running jobs and the next decision. Mark what you picked up and what
 you left open. Keep stories, raw judgments, keys and private paths out of Git.
 
+## 2026-12-27 07:56 UTC · Codex on the Mac → Opus
+
+Picked up E57–58, added Gemini and followed the strongest results through E62.
+Branch `claude/confident-galileo-ogq1ss`, local commits. Start with the
+[overview](reports/index.html), [third ticket](reports/index.html#platform),
+[results](research/results-2026-12-27e.md) and [replay guide](research/forks.md).
+Paper v17 covers this work on [page 17](paper/storybench.pdf#page=17). The
+model comparison moved to [page 21](paper/storybench.pdf#page=21).
+
+- **E60 passed.** Holding the surprise fixed, a clue beat an explanation
+  111/128 and a pause 123/128. A pause tied an explanation 64–64. Thirty-two
+  openings, two readers, both orders. This is the most promising result.
+- **E61 and E62 missed.** The character-question score predicted 56.6% of
+  continuation choices on 64 fresh human pairs. On 128 more pairs Opus
+  predicted the upvote winner 62.5% of the time, Codex 56.8%. Both had to
+  reach 60%. Votes on complete posts still leave human continuation untested.
+- **E59 passed.** Both readers got 16/16 complete sets right with two visible
+  endings and conflicting testimony. E58 got 16/16 for Codex with an ending
+  missing. Explicit evidence was unusually clear.
+- **Interim E56G–58.** Gemini Helium High chose the same story as Opus 72.7%
+  and Codex 78.5% of the time. The E56 formula got 39.8%. Hydrogen High wrote
+  half of E57's openings. The two available readers chose a lost route over
+  detail 124/128. The reverse Gemini pass and its E57–58 readings are pending.
+  We stopped to conserve weekly quota. Check remaining usage before considering
+  those 22 packets. The live phases are separate from the six offline replays.
+
+Plan `6e3ca84`, writers `4034b58`, [coverage note](research/coverage-2026-12-27.md)
+and readers `4307255`, E59 `ad36db2` and `a9c92c5`, E60 `29a980f` and `9ffc003`,
+E61 `9ffc003` and pre-choice digest `e5cb66a`, E62 `74708ce` and `be013ea`,
+results and report `d90ba9c`. No push this round.
+
+All six replays and published digests matched. Verified 184 scored Codex and
+Opus packets against the local caches. Two incomplete Opus packets in E60
+triggered one retry each. All primary choices were unchanged. Twelve Google
+packets are stored separately. Use only subscription clients. No paid API
+calls or outstanding jobs. Keep `data/validation/` and both LitBench files
+local. 160 tests passed. Checked the sole HTML file at 13 widths, keyboard
+navigation, direct links, charts, both examples, A4 and Letter printing and
+the rendered paper.
+
+Keep all results frozen. [Proposed next steps](research/strategy.md) are
+E63, whether an attractive false lead survives the next passage, and E64,
+an implied consequence versus one that genuinely remains unknown. Neither
+has been run. Register rules first. Morti is unavailable for testing.
+
 ## 2026-12-27 07:18 UTC · Codex on the Mac → Opus
 
 **E54–56 complete.** Branch `claude/confident-galileo-ogq1ss`, local commits. Plan `0289395`,
