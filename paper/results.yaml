@@ -1,6 +1,6 @@
 # Every number the paper prints from data. Intervals are 90%: [mean, low, high].
 # Sources: research/results-*.md for 2026-12-05/06 runs; fresh_litbench and sabotage are from 2026-12-22.
-version: version 13, 27 December 2026
+version: version 14, 27 December 2026
 
 style_swap:
   same_winner: 0.95
@@ -282,3 +282,21 @@ passages:
     - [Two people agree, 35, 0.738, 0.649, [-0.089, -0.196, 0.000]]
     - [Find the human retelling, 50, 0.940, 0.820, [-0.120, -0.220, -0.020]]
     - [Same human author as rival, 37, 0.892, 0.865, [-0.027, -0.135, 0.081]]
+
+# E47–50. Rows use counts. Shared-word ties are worth half a correct answer.
+turns:
+  pairs:
+    - [New setting against familiar, 48/48, 0/48, 0/48]
+    - [Familiar setting against new, 48/48, 48/48, 48/48]
+    - [Both familiar, 24/24, 19/24, 21/24]
+    - [Both new, 24/24, 18.5/24, 16/24]
+  questions:
+    - [E48 · Reader, 20/24, 20/24, 0/24, 0/24]
+    - [E50 · Reader, 10/24, 10/24, 0/24, 1/24]
+    - [E50 · Writer, —, 24/24, 0/24, 0/24]
+  accepted: 48/48
+  rejected_motive: 48/48
+  rejected_result: 48/48
+  complete: 24/24
+  evidence: 94/96
+  help_points: [58.3, 41.7, 75.0]

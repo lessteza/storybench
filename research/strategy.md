@@ -1,32 +1,28 @@
 # Where story-bench should go
 
-## 27 December 2026 · What we can test without a reader panel
+## 27 December 2026 · Next after the two blind rounds
 
-**Start with repetition, then test payoff.** [E42–46](results-2026-12-27.md) found a repeatable
-difference between samples from the same model and samples from different models. We can still see
-it in summaries on six briefs. We do not know whether a writer repeats a plot, a motif or a way
-of phrasing the answer. On interest, surprise and engagement were much more closely related when
-the same person rated both. A single simulated reader could reproduce that association for the wrong reason.
+**Repetition is ready to test on stories written independently.** In [E47 and E49](results-2026-12-27b.md)
+a model could recognize a repeated choice across settings, and reject changed motives or consequences,
+even without a second candidate. The old embedding score picked the familiar setting every time.
+Both tests used short constructions from one model family.
 
-Use fresh examples next. The two tests below are proposals. Before scoring, fix the number of independent
-story families, the predicted answers, pass rules, exclusions and uncertainty estimates in a new plan.
-Keep all variants of a story in the same split. Reserve examples from a second writer for transfer.
+For the next trial, separate the author and judge families. On new, longer stories, extract the most
+consequential decision from each story separately. Allow “no clear decision”. Then test the pair
+for the same choice, reason and outcome. Use planted retellings, near misses, unrelated stories on the
+same brief and the unrelated-brief control. Estimate false positives before counting repeats.
+A writer who often omits a clear decision must not get an originality advantage.
 
-1. **Change the choice.** Write a source, a retelling with a different setting and style, and a
-   near-copy with a different decision and consequence. Cross the style assignments and vary which
-   rival shares names and props. Can the measure find the same decision in both styles? Compare with
-   word overlap and the frozen E43 encoder. If the match follows shared wording, stop before counting
-   repeated plots. If it holds, keep the unrelated-brief control and test fresh samples.
-2. **Change what the clue explains.** Before reading an ending, record one unresolved question and
-   the exact lines that raise it. Change one fact so the answer flips, then separately change a fact
-   that should leave it alone. Include an unresolved ending and a shuffled middle. Check the answer
-   and its supporting lines against a hidden key. Invented resolutions and a response to the irrelevant
-   change both count against the measure. This tests whether the model can track a payoff. Whether
-   people enjoy it needs independent reader evidence later.
+**For interest, distinguish progress from resolution.** The reader could answer a supplied question
+in all 24 E50 families. Left to infer it, only 10 of 24 passed. The reader sometimes asked about a
+goal while the writer’s key tested one step toward that goal. Try recording both before seeing the
+ending. Check whether the ending resolves the immediate obstacle, changes the prospects for the goal,
+settles it or leaves it untouched. A shift in the prospects for a goal can matter without answering
+the biggest question. That is a hypothesis for fresh stories.
 
-Keep the existing interest and originality scores out of the ranking. Retire the current samples for
-tuning. The 23-model comparison, the second judge and new human votes can wait. See the
-[handoff](../HANDOFF.md) for the data and the split between Codex and Opus.
+E42–50 are now frozen. Keep the original scores out of the ranking. See [earlier evidence](results-2026-12-27.md)
+for how this differs from measuring similarity and surprise. [The handoff](../HANDOFF.md) records
+the local data and proposed work with Opus. Reader testing remains deferred.
 
 ## Earlier strategy · 22–26 December 2026
 

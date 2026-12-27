@@ -2,7 +2,8 @@
 
 We test whether a benchmark can tell when a story holds a reader's interest or takes an original turn.
 The [judge test](judge-cards/README.md) and the continuity check are usable now. Interest and originality
-remain research questions. See the [latest experiments](research/results-2026-12-27.md) and the
+remain research questions. See the [blind tests](research/results-2026-12-27b.md),
+[reader data and repetition studies](research/results-2026-12-27.md) and the
 [original design](DESIGN.md).
 
 ## Setup
@@ -114,9 +115,14 @@ Do not use it to rank writers by originality.
 
 ## Blind tests of choices and payoffs
 
-The [E47–48 guide](research/turns.md) explains how to prepare a new set of synthetic stories
+The [E47–50 guide](research/turns.md) explains how to prepare a new set of synthetic stories
 and score independent readings. The original stories and responses stay local. On the machine
-with the complete set, replay both tests with `.venv/bin/storybench validate-turns report`.
+with the complete sets, replay each round independently.
+
+```bash
+.venv/bin/storybench validate-turns report             # E47–48, paired plots and an open question
+.venv/bin/storybench validate-turns report --implicit  # E49–50, individual matches and implicit questions
+```
 
 ## Human votes
 
