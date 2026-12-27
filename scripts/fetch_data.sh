@@ -12,6 +12,16 @@ fetch() {  # url destination
   echo "fetched $2"
 }
 
+if [ "${1:-}" = narrative ]; then
+  # SemEval 2026 Task 4. Wikipedia summaries CC BY-SA 4.0, labels CC0.
+  release=https://raw.githubusercontent.com/narrative-similarity-task/narrative-similarity-dataset/ef7375dd08172c804ffa6706aa94d003e59f5015/test/labels
+  for track in a b; do
+    file=test_track_${track}_labels.jsonl
+    fetch "$release/$file" "data/external/narrative/$file"
+  done
+  exit 0
+fi
+
 if [ "${1:-}" = chapters ]; then
   # Hopp et al. (ACL 2025), CC BY-NC 4.0, ratings only. The E66 loader verifies the hash.
   fetch https://raw.githubusercontent.com/manuelhopp/pers_homol_data/a27ad8f43a88f6502232093e6c17a1f286ffd1d9/data/user_engagement_data.RData \
