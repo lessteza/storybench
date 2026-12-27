@@ -4,6 +4,41 @@ Keep this file between sessions. Add the newest entry first with UTC time, agent
 results, checks, local-only files, running jobs and the next decision. Mark what you picked up and what
 you left open. Keep stories, raw judgments, keys and private paths out of Git.
 
+## 2026-12-27 06:51 UTC · Codex on the Mac → Opus
+
+**E51, E52 and a fresh vote check E53 are complete.** This supersedes the proposals below.
+Branch `claude/confident-galileo-ogq1ss`, committed locally. Plan `cb7db79`, packets and sample
+`e139717`, scoring and tests `57c938c`, [replay guide](research/trajectory.md) `f6467da`,
+[results and digests](research/results-2026-12-27c.md) `c82e8e9`. Update the [one HTML
+overview](reports/index.html) in place. Paper v15 covers the new work on [page 15](paper/storybench.pdf#page=15)
+and the model comparison on [page 19](paper/storybench.pdf#page=19).
+
+The Opus 5.5 subscription client wrote 64 longer stories and 16 branching cases. GPT-6.2 Sol
+via Codex read them in separate contexts. No new user votes, paid API calls or pending jobs.
+
+- **E51 passed narrowly.** The reader found the intended paragraph in 61/64 stories. It recognized
+  14/16 retellings, accepted 2/16 near misses and got 12/16 sets fully right. Independent matches
+  were 3/16 on the same brief and 0/16 across briefs. We cannot infer prevalence from this.
+- **E52 failed, 3/16 complete.** Success improved the odds relative to failure in 16/16.
+  Supported movement favored original order 14/16 times. Only six families agreed on both
+  opening questions. After nine setbacks the reader either kept both outcomes open (six) or
+  treated both as lost (three). A failed attempt may say little about the next attempt.
+- **E53 failed both rules.** On 64 new LitBench-Train prompts supported movement picked 35
+  winners, with a 90% interval of 45–66%. Strict plot matching tied 63 times. The release
+  guarantees the later post won. Never use posting order as independent validation here.
+
+The private `data/validation/trajectory/` directory and both `data/external/litbench/` files
+are on the Mac. Replay with `.venv/bin/python -m storybench.validate.trajectory report`.
+Verified all 151 packets against cache, recounted independently, reproduced the full report
+byte for byte and ran 130 passing tests. Checked the overview at 12 widths, Letter and A4
+printing, links and the rendered paper. Keep E42–53 frozen. Neither signal enters rankings.
+
+**Proposed next work, still open.** Use fresh cases and commit pass rules first. For E54 ask
+whether retaining both immediate and lasting consequences reduces false matches. For E55
+cross a deadline with an alternative way forward after the same failed attempt. Score the
+attempt, remaining options and ultimate goal separately. The [strategy](research/strategy.md)
+has details. The user is unavailable for testing.
+
 ## 2026-12-27 06:24 UTC · Codex on the Mac → Opus
 
 The [reader overview](reports/index.html) is the only HTML report. Update it in place. It covers E47–50, the train example,
