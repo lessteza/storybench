@@ -86,7 +86,7 @@ def select(rows, excluded, previous, panel, n=64):
     raise ValueError("Insufficient disjoint pairs")
 
 
-def sample():
+def sample(n=64):
     import pyarrow.parquet as pq
     previous = votes.sample()  # pins both releases
     cols = ["prompt", "chosen_story", "rejected_story"]
@@ -95,7 +95,7 @@ def sample():
     panel = routes.select(rows, excluded, previous)
     if digest(panel) != PANEL:
         raise ValueError("E56 panel changed")
-    return select(rows, excluded, previous, panel)
+    return select(rows, excluded, previous, panel, n=n)
 
 
 def higher(a, b):
@@ -109,8 +109,8 @@ def predictions(texts, items):
                 "length": higher(*(len(row[s].split()) for s in "ab"))} for i, row in texts.items()}
 
 
-def pairs(texts):
-    rng = random.Random("choices/61")
+def pairs(texts, seed="choices/61"):
+    rng = random.Random(seed)
     tasks, key = {}, {}
     for i, row in sorted(texts.items()):
         tasks[i], key[i] = {}, {}

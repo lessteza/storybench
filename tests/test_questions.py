@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from storybench.validate import clues, questions
+from storybench.validate import clues, questions, read_on
 
 
 def test_hold_the_mystery_fixed():
@@ -83,3 +83,22 @@ def test_votes_never_decide_pass_and_too_many_ties_fail():
     del choices[0][1]
     with pytest.raises(ValueError):
         questions.score(predictions, choices, labels)
+
+
+def test_holdout_requires_both_readers_and_never_counts_unanimous_passes():
+    texts = {i: {"a": "one", "b": "two words"} for i in range(128)}
+    labels = {i: {"votes": 9, "earlier": -3} for i in texts}
+    decisions = {k: {i: {0: "a", 1: "a"} for i in texts} for k in ("opus", "codex")}
+    results = read_on.score(texts, decisions, labels)
+    assert results["pass"] and results["unanimous"]["wins"] == 128
+    for k in decisions:
+        decisions[k][0] = {0: "pass", 1: "pass"}
+    for i in range(1, 128):
+        decisions["codex"][i][0] = "b"
+    results = read_on.score(texts, decisions, labels)
+    assert not results["pass"] and results["opus"]["pass"]
+    assert results["unanimous"]["votes"] is None
+    assert results["agreement"]["mean"] == .5
+    assert results["codex"]["repeat"]["mean"] == .5/128
+    with pytest.raises(ValueError):
+        read_on.score(texts, {"opus": decisions["opus"]}, labels)
