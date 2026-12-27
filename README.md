@@ -112,6 +112,12 @@ and `data/runs/style-swap`. Without those files, leave off the flag. The public 
 their own and the pilot checks remain untested. The encoder measures similarity and may follow style.
 Do not use it to rank writers by originality.
 
+## Blind tests of choices and payoffs
+
+The [E47–48 guide](research/turns.md) explains how to prepare a new set of synthetic stories
+and score independent readings. The original stories and responses stay local. On the machine
+with the complete set, replay both tests with `.venv/bin/storybench validate-turns report`.
+
 ## Human votes
 
 ```bash

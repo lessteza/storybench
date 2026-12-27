@@ -594,6 +594,17 @@ def validate_humans(reader_root: Path = typer.Argument(help="0_1_datasets_prepar
     typer.echo(asyncio.run(main()))
 
 
+@app.command("validate-turns")
+def validate_turns(stage: str = typer.Argument(help="prepare | deal | report"),
+                   root: Path = typer.Option(DATA / "validation" / "turns", help="Private study directory")) -> None:
+    """Prepare or score the E47–48 blind plot and payoff tests. Never contacts a model."""
+    import json
+
+    from storybench.validate import turns
+
+    typer.echo(json.dumps(turns.run(stage, root), indent=2))
+
+
 @app.command("validate-passages")
 def validate_passages(study: str = typer.Argument(help="interest | repetition | plot-style | reader-link | plot-fit"),
                       pilot: bool = typer.Option(False, "--pilot", help="Include saved pilot data in the similarity tests.")) -> None:
