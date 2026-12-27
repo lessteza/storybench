@@ -136,6 +136,13 @@ replay all three without model calls.
 .venv/bin/python -m storybench.validate.trajectory report
 ```
 
+The [E54–56 guide](research/routes.md) covers delayed consequences, deadlines and the
+choice to keep reading. Replay the next round with its own saved packets.
+
+```bash
+.venv/bin/python -m storybench.validate.routes report
+```
+
 ## Human votes
 
 ```bash
