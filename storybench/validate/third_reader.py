@@ -40,12 +40,14 @@ def unblind(readings, key):
             for i, row in readings.items()}
 
 
-async def replicate(study, pairs, *, pilot=False):
+async def replicate(study, pairs, *, pilot=False, primary=False):
     tasks, key, scrubbed = prepare(pairs)
     print(f"{len(tasks)} prompts, removed links or handles in {len(scrubbed)}", flush=True)
     first = await google(study, "helium", tasks, routes.PICK, routes.Pick, limit=1 if pilot else None)
     if pilot:
         return
+    if primary:
+        return unblind(first, key), None, scrubbed
     second = await google(study, "reverse", reverse(tasks), routes.PICK, routes.Pick)
     return unblind(first, key), unblind(second, reverse(key)), scrubbed
 
@@ -58,16 +60,17 @@ def pairs():
 
 
 async def run(phase):
-    study = Study(live=phase != "report", root=ROOT)
+    study = Study(live=phase in ("pilot", "read"), root=ROOT)
     try:
         sample = pairs()
-        new = await replicate(study, sample, pilot=phase == "pilot")
-        if phase == "report":
+        new = await replicate(study, sample, pilot=phase == "pilot", primary=phase == "primary")
+        if not study.live:
             from storybench.validate.third_report import replication
             original = Study(live=False, root=routes.routes_writer.ROOT)
             result = await replication(original, sample, *new)
             result["packets"] = digest(study.manifest)
-            frozen(ROOT / "results.json", result, create=True)
+            filename = "primary.json" if phase == "primary" else "results.json"
+            frozen(ROOT / filename, result, create=True)
             print(result)
         print(study.manifest)
     finally:
@@ -76,5 +79,5 @@ async def run(phase):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("phase", choices=("pilot", "read", "report"))
+    parser.add_argument("phase", choices=("pilot", "read", "primary", "report"))
     asyncio.run(run(parser.parse_args().phase))
