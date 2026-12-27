@@ -10,15 +10,21 @@ from storybench.validate.trajectory_report import interval, rate
 
 
 def score(rows, tests, decisions):
-    if decisions.keys() != MODELS.keys() or set(tests) != {"power", "about"}:
+    if decisions.keys() != MODELS.keys():
+        raise ValueError("Expected both E67 readers")
+    return switching(rows, tests, decisions, authors=writers(), n=32)
+
+
+def switching(rows, tests, decisions, *, authors, n):
+    if not decisions or set(tests) != {"power", "about"}:
         raise ValueError("Missing reader or independent check")
-    ids = list(range(32))
+    ids = list(range(n))
     keys = {(*k, j) for k in CONTEXTS for j in (0, 1)}
-    for values in (rows, *tests.values()):
+    for values in (rows, *tests.values(), authors):
         if sorted(values) != ids:
-            raise ValueError("Expected all 32 families")
+            raise ValueError(f"Expected all {n} families")
     for reader in decisions.values():
-        checked(reader, keys, 32)
+        checked(reader, keys, n)
         if any(v not in ("px", "py", "pass") for r in reader.values() for v in r.values()):
             raise ValueError("Unknown choice")
 
@@ -38,8 +44,8 @@ def score(rows, tests, decisions):
     per_family = [fmean(p.values()) for p in pooled]
     main = interval(per_family)
     by_reader = {k: interval(fmean(t[i].values()) for i in ids) for k, t in by_name.items()}
-    author = writers()
-    by_writer = {k: interval(per_family[i] for i in ids if author[i] == k) for k in MODELS}
+    by_writer = {k: interval(per_family[i] for i in ids if authors[i] == k)
+                 for k in sorted(set(authors.values()))}
     positions = {label: interval((p[0, j]+p[1, j])/2 for p in pooled)
                  for j, label in enumerate(("first", "last"))}
     stable = interval(fmean(x) for x in zip(*repeats.values(), strict=True))
@@ -47,11 +53,11 @@ def score(rows, tests, decisions):
     switched = rate(all(p[j, 0]+p[j, 1] > 1 for j in (0, 1)) for p in pooled)
     x_central = [(p[0, 0]+p[0, 1])/2 for p in pooled]
     x_side = [1-(p[1, 0]+p[1, 1])/2 for p in pooled]
-    passed = (checks["count"] >= 24 and lengths["count"] >= 24 and main["mean"] >= .65
+    passed = (checks["count"] >= .75*n and lengths["count"] >= .75*n and main["mean"] >= .65
               and main["ci90"][0] > .5 and stable["mean"] >= .75
               and all(m["mean"] >= .6 for g in (positions, by_reader) for m in g.values())
               and all(g["mean"] > .5 for g in by_writer.values()))
-    return {"pass": passed, "consistent_switching": strict["count"] >= 16, "alignment": main,
+    return {"pass": passed, "consistent_switching": strict["count"] >= n/2, "alignment": main,
             "checks": checks, "length": lengths, "correct_checks": {k: sum(v.values()) for k, v in tests.items()},
             "readers": by_reader, "writers": by_writer, "passes": passes, "order": positions,
             "consistency": stable, "strict": strict, "pooled_reversals": switched,
