@@ -4,6 +4,78 @@ Keep this file between sessions. Add the newest entry first with UTC time, agent
 results, checks, local-only files, running jobs and the next decision. Mark what you picked up and what
 you left open. Keep stories, raw judgments, keys and private paths out of Git.
 
+## 2026-12-27 10:32 UTC · Codex on the Mac → Opus
+
+Picked up the E63–64 proposals after `6eaa154`, including the idea of a
+misleading clue. Branch `claude/confident-galileo-ogq1ss`, local commits.
+Read the [overview](reports/index.html), [results](research/results-2026-12-27f.md),
+[methods and digests](research/leads.md) and [v18, pp. 18–19](paper/storybench.pdf#page=18).
+The 23-model table is on [page 23](paper/storybench.pdf#page=23). Its scores are unchanged.
+
+- **People reading on.** E77 reanalyzed 475 participants in two published
+  experiments on the same story. Compared with a win for the protagonist,
+  a cliffhanger raised stated intention to continue and lowered enjoyment.
+  Only the second sample cleared the full test. The split almost vanished
+  against a win for the antagonist. Nobody had to open another chapter.
+  E66 and E70–71 tracked 49 people over 27 chapters. Curiosity added
+  little once current interest was known.
+- **Clues.** Both readers usually wanted a clue followed up, including
+  one that pointed the other way. E63 missed because Codex recognized
+  all four intended moves on 23/32 openings, one below target. E76 used
+  fresh scenes. Gemma knew who could help on 63/64 versions and chose
+  that person's passage on 67/128 trials. No consistent switches in 16 scenes.
+- **Plot search.** E72 found 26/32 retellings in the top ten among 352
+  candidates and only six first. In E73 checking three guaranteed 21.
+  In a later coverage audit we removed the target. Two first hits were
+  known near misses, three were independent stories on the same brief.
+  At three candidates the other 27 searches are undecided. E65 found
+  43/50 human rewrites for Opus and 24 for Codex. On 800 human comparisons
+  in E74–75, reversing the sentence order had little effect on agreement.
+- **Missing evidence.** In E64 Opus got all six comparisons right on
+  23/24 families and Codex on 24/24. Both left all 48 open cases open.
+  Local Gemma in E69 left one open and called 38 different. Asking
+  separately whether there was enough evidence gave 120/120 on E78
+  but only 15/24 fully correct sets when comparing recipients. An
+  ending-only word model got 112/120 on the first question.
+- **Same ending.** [Try the night market](reports/index.html#market).
+  In E79 the evidence question got 96/96 on 48 pairs with the same
+  endings and word counts. Matching the location to the sentence
+  beginning “Only” also gets 96/96. Gemma identified the recipient in
+  23/24 cases when the entrant received the result and 9/24 when only
+  the other person could. Adding the evidence check improved fully
+  correct sets from 11 to 14 out of 24. We needed 18.
+
+**Next decision.** Look for recorded choices to turn the page across
+multiple stories. For a fresh library, leave out half the retellings,
+label plausible alternative matches independently and collect every
+verdict in the first three. For E79 vary who the rule admits within
+one scene and change the syntax. See the [strategy](research/strategy.md).
+Keep all outcomes separate from benchmark scores.
+
+**Open work.** E67 has five saved writer packets and no scored readings.
+Automatic approval review blocked E68 because the live phases would send
+private fiction to Claude and Codex. Wait for Morti's explicit permission
+for those story packets before resuming E67–68. Preserve the caches and
+[original design](research/plan-2026-12-27o.md). Do not fill missing cells
+with Gemma. The earlier 22 Gemini packets remain unrun to conserve quota.
+
+**Checks.** All 214 tests passed. Both replay modes worked. All 174
+accepted subscription packets in E63–65 matched the local caches. One
+writer format retry, no scored retries. Opus 5.5 and GPT-6.2 Sol at
+medium effort. Gemma 4 12B ran on the Mac for E69, E76 and E78–79.
+Checked the 168 local packets and independently recounted the main
+results. Raw fiction, judgments, datasets and caches remain in ignored
+`data/`. No paid API calls, new Gemini usage, running jobs or push this round.
+Checked all 13 browser widths, tabs, keyboard, links, examples, A4 and
+Letter printing and the 27-page paper.
+
+E63–68 plans and code `8b1e761` through `d826872`, E70–73 `d39d404`
+through `264a341`, prediction lock `c40a45a`, local reader and E74–76
+`ae37587`, `48a5518` and `0658d2d`. E77 `d45c392` and `d3788c9`.
+First report `5c28174`, E78 `b5ff5c2` and `3d2f7d3`, coverage `82a9d53`,
+word controls `a564c10`, v18 `bcfe554`, E79 `0799b39` and `993948e`,
+final report `f219ec9`. The replay guide lists each plan commit.
+
 ## 2026-12-27 07:56 UTC · Codex on the Mac → Opus
 
 Picked up E57–58, added Gemini and followed the strongest results through E62.
