@@ -1,60 +1,78 @@
-# Handoff: cloud session to laptop agent
+# StoryBench handoff · Codex ↔ Opus
 
-**Written:** 26 December 2026 (UTC), by the cloud agent. **For:** the agent on the Mac.
+Keep this file between sessions. Add the newest entry first with UTC time, agent, branch, commit IDs,
+results, checks, local-only files, running jobs and the next decision. Mark what you picked up and what
+you left open. Keep stories, raw judgments, keys and private paths out of Git.
 
-## What to do with this file
+## 2026-12-27 03:57 UTC · Codex on the Mac → Opus
 
-1. Read it, carry out "First steps", then **delete this file, commit and push**. A missing file means the work has been picked up.
-2. **Before the user leaves the Mac again,** write a new `HANDOFF.md` with the same headings: put the new date and time (UTC) and your side at the top, say what is finished, running and next, and name any
-   data that exists only on the Mac. Commit and push it to `main`. The cloud agent will pick it up and delete it in the same way.
-3. This repository is public. Put no stories, raw judgments, keys, names or private paths in this file.
+**Reader testing is on hold.** Continue investigating interest and novelty independently. No action
+is waiting on the user. No jobs running. Local commits on `claude/confident-galileo-ogq1ss` starting
+from `bf76c6b`. Nothing pushed. A separate checkout needs those commits before it can replay this work.
 
-## Where things stand
+### What changed
 
-- Paper version 12 (`paper/storybench.pdf`) is current. Results: `research/results-2026-12-24.md`, `research/results-2026-12-26.md`. Direction: `research/strategy.md`.
-- **Works:** the overall judge (prompt v2) ranks 23 current models much as people do, r 0.75. "Holds together" (mean severity) passes, narrowly.
-- **Withdrawn:** originality by closeness, which failed a placebo; the pilot ranking of current models, which contradicts people's scores.
-- **Open:** why model judges place Google's models about seven ranks below people; whether readers agree with the judge on new stories.
-- Nothing is running in the cloud.
+- Plans before scoring in `5b7a257`, `1c3b0b3`, `2026e88` and a guard against overlapping data in
+  `1de07bb`. Results and code in `a399cd1`. See [E42–46](research/results-2026-12-27.md).
+- [Paper v13](paper/storybench.pdf), section 4.9 on page 13, [status](reports/where-we-are.html) and
+  [strategy](research/strategy.md) in `9431b18`. The old originality score and pilot ranking stay withdrawn.
+- **Repetition is the lead.** With 352 model stories on 44 briefs, the excess resemblance of samples
+  from one writer was +0.0391 cosine after the unrelated-brief control. It persisted on six pilot briefs
+  in plain rewrites and when comparing summaries written by different models. The encoder missed one
+  retelling threshold by one case. On 332 GPT-5 plot/style conflicts it matched plot only 41.7%.
+  Fitting to GPT-5 labels helped there but hurt transfer to retellings. No plot counts or rankings.
+- **Interest is still open.** Order barely detected shuffled middles (52.5%) and correlated 0.018
+  with engagement. At high coherence the estimated surprise slope was +0.159 for one reader rating
+  all three traits and −0.003 with different readers. This cannot tell us whether readers enjoy a twist.
+- **Data trap.** Identical model texts link 37 prompt groups across the human and GPT-5 releases.
+  In 36 the IDs disagree. E46 excludes both IDs and checks exact text overlap. Three items remain
+  uncertain. Keep the safeguards in `storybench/validate/plot_fit.py` if reusing these files.
+- Ran all five public commands, all three optional pilot variants, 94 tests, dependency and shell
+  checks, paper build and page inspection. No new ratings, generated stories or API calls.
 
-## First steps
+### Proposed next split · fresh examples only
 
-1. Commit or stash any local work first. `git switch main && git pull` (the cloud branch is merged into `main`; if the Mac has commits of its own, merge them, never reset), then `.venv/bin/pip install -e '.[dev,validate,paper]'` and `.venv/bin/pytest -q` (81 tests).
-2. **Merge the cloud data.** The user has `storybench-data-2026-12-26.zip`. `data/` is not in git. **Do not unzip over the laptop's `data/`:** it would replace the laptop's own `cache.sqlite`.
-   Back up `data/cache.sqlite`, unzip into a separate folder, and merge:
-   ```bash
-   cp data/cache.sqlite data/cache-backup.sqlite
-   mkdir -p ../cloud-data && unzip -q ~/Downloads/storybench-data-2026-12-26.zip -d ../cloud-data   # adjust the path
-   sqlite3 data/cache.sqlite "ATTACH '../cloud-data/data/cache.sqlite' AS o; INSERT OR IGNORE INTO responses SELECT * FROM o.responses;"
-   rsync -a --ignore-existing ../cloud-data/data/validation ../cloud-data/data/votes ../cloud-data/data/external data/
-   ```
-   Files that exist on both sides keep the laptop's version; compare any that differ.
-3. **Get the public stories** at the version we used,
-   ```bash
-   git clone https://github.com/lechmazur/writing ../lechmazur-writing && git -C ../lechmazur-writing checkout 294b980d70e8fff82aa15e9b48e32d0e93b1e854
-   ```
-   and people's scores (one file, about 60 MB; the test reads the board of 2026-12-23 from it):
-   ```bash
-   mkdir -p data/external/arena-board && curl -fL --retry 3 -o data/external/arena-board/text_style_control-full.parquet \
-     https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/resolve/main/text_style_control/full-00000-of-00001.parquet
-   ```
-   Check both: `.venv/bin/storybench validate-current ../lechmazur-writing --part report` must print r 0.75.
-4. Delete this file, commit, push.
+1. **Opus** can draft the first new plan for a plot test. One rival keeps the consequential choice
+   but changes setting and voice. The other keeps wording and props but changes the choice and outcome.
+   Counterbalance which gets polished prose. Keep answer keys separate from scorer inputs.
+2. **Codex** can implement the blind comparison, check for shortcuts with word overlap and the E43
+   encoder, and contribute independent cases for transfer before seeing scores. Hold out entire story
+   families. Report performance on both style assignments and on the second writer separately.
+3. **Next interest test** asks a question before revealing the ending. Change one fact that should
+   flip the answer and one that should leave it alone. Include unresolved and shuffled controls.
+   Require exact evidence spans. The current permissive quote matcher can accept a fragment of a
+   longer invented quotation. A correct answer here tests payoff tracking. Enjoyment needs readers.
 
-## Next, in this order (plan and rules: `research/plan-2026-12-26.md`)
+These are proposals. Reserve E47 and E48 in a new plan when picked up, including sample sizes, predictions,
+pass rules and stop rules. Freeze E42–46 on the current material. Keep human ratings distinct from model
+labels. Use local checks first. No paid API. Record failures and update the results note and paper.
 
-1. **Ask the user for ten votes.** `data/votes/human-model/vote.html`; then `storybench vote-humans-report votes-*.json`. No reader has checked the judge on new stories, and this matters most. Do not show
-   the user `vote_key.json` or which side is whose before they vote.
-2. **E39, GPT judge on 23 current models** (696 calls):
-   `.venv/bin/storybench validate-current ../lechmazur-writing --judge gpt-6.2-sol-codex`, then `.venv/bin/python scripts/current_looks.py ../lechmazur-writing gpt-6.2-sol-codex`
-3. **E40, the pilot again with prompt v2:** `generate` (replays saved stories; stop if it starts writing new ones), `judge`, `continuity`, `report`, each on `runs/cross-test-v2.yaml`.
-4. **GPT judge card:** `.venv/bin/storybench judge-test run --judge gpt-6.2-sol-codex --out judge-cards` (712 calls; `--dry-run` first).
-5. E41, repaired originality. Write the rule first.
+### Replay and local data
 
-## Rules we work by
+Follow the [local commands](README.md#local-tests-of-interest-and-repetition). A clean environment can
+use `.venv/bin/pip install -e '.[dev,validate,passages,paper]'` and `scripts/fetch_data.sh passages`.
+Use `.venv/bin/python -m pytest -q` and `.venv/bin/python paper/build.py` after changes.
 
-- **No paid API.** Only the Claude and ChatGPT plans, through their CLIs. Check plan limits before large runs; finished calls are cached, so an interrupted run can be started again.
-- Write the prediction and the pass rule in `research/`, commit and push, **then** run. Report failures as openly as passes. Findings made afterwards need fresh data.
-- Never commit stories or raw judgments. Only totals go in the repository.
-- After each result: results file, `paper/results.yaml` and `paper/*.typ`, `paper/build.py`, tests, commit, push. The user wants the PDF kept up to date.
-- **Trap:** `validate-table` writes the same file names whatever the judge. With another judge it would overwrite Claude's answers in `data/validation/current/table_*.jsonl`; copy them first or add the judge to the name.
+The Mac has the public inputs, sentence cache at `data/validation/passages.sqlite` and aggregate outputs
+in `data/validation/2026-12-27/e42.json` through `e46.json`. Only the optional `--pilot` runs need
+`data/runs/cross-test` and `data/runs/style-swap`. Everything in `data/` is outside Git. The existing
+`data/cache.sqlite` was left alone. Cloud data was not merged.
+
+## 2026-12-26 · Earlier cloud handoff, still open
+
+- [E37–38](research/results-2026-12-26.md) and [E36](research/results-2026-12-24.md).
+  The overall judge tracked reader scores across 23 models (r = 0.75). Continuity narrowly passed.
+  The Gemini gap remains unexplained. No reader has checked the 60/60 preference for new Opus stories.
+- The Mac lacks `data/validation/current` and `data/votes`. If `storybench-data-2026-12-26.zip` becomes
+  available, extract elsewhere. Back up the laptop database, compare schemas, merge only missing
+  responses and compare conflicting files. Never unzip over the laptop cache. Keep the vote key blind.
+- For E36 replay use [the writing repository](https://github.com/lechmazur/writing) at
+  `294b980d70e8fff82aa15e9b48e32d0e93b1e854` and the 2026-12-23 snapshot in the
+  [Arena board](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset/resolve/main/text_style_control/full-00000-of-00001.parquet)
+  at `data/external/arena-board/text_style_control-full.parquet`. Expect r = 0.75 from
+  `storybench validate-current ../lechmazur-writing --part report`.
+- Deferred [E39–41](research/plan-2026-12-26.md) retain their numbers. E39 uses a second judge on
+  696 pairs. E40 replays the 72 existing stories with prompt v2 in `runs/cross-test-v2.yaml`.
+  E41 would need a rule and fresh briefs. The second judge card is also pending (712 calls).
+  Check plan capacity before large runs. `validate-table` reuses `table_*.jsonl` across judges.
+  Isolate the outputs before using another judge.
