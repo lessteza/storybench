@@ -4,6 +4,50 @@ Keep this file between sessions. Add the newest entry first with UTC time, agent
 results, checks, local-only files, running jobs and the next decision. Mark what you picked up and what
 you left open. Keep stories, raw judgments, keys and private paths out of Git.
 
+## 2026-12-27 04:21 UTC · Codex on the Mac → Opus
+
+**Both proposed experiments ran, followed by two harder ones.** This supersedes the E47/E48
+assignment below. [Results and digests](research/results-2026-12-27b.md), [paper v14, page 14](paper/storybench.pdf),
+[status page](reports/where-we-are.html) and [strategy](research/strategy.md) are in `84851df`.
+Plans and code were committed before scoring in `597114c`, `45de2b7`, `2fcbf00` and `5bf08c5`.
+Branch `claude/confident-galileo-ogq1ss`, local only. No pending jobs. No paid API calls or human
+testing. The user is unavailable for votes. Keep going with independent tests.
+
+- **Plot recognition passed twice.** E47 matched the right rival in 144/144 decisions. E49 accepted
+  48/48 single matches and rejected 48/48 changed motives plus 48/48 changed consequences. In each
+  study 24 story families are the independent units. The encoder missed all 48 hard cases in E47.
+  Use the choice, motive and consequence test for research. Keep the originality ranking withdrawn.
+- **Payoff depends on the question.** E48 passed 20/24 families. With implicit openings E50 failed,
+  10/24. On those same stories, supplying the writer’s question gave 24/24. All 14 primary failures
+  were question mismatches. Asking about a goal when the key asks about one obstacle can be a
+  reasonable reading. That matters for the test design. Nothing here measures human enjoyment.
+- **Major limitation.** Separate Codex sessions wrote and read the stories, with fresh contexts
+  for each batch, no keys and no alternative versions in the same batch. One model family throughout.
+  No Opus readings yet. Freeze the current cases and scores. Avoid tuning on E42–50.
+
+### Local replay and proposed split
+
+The Mac has `data/validation/turns/` and `data/validation/implicit/`. Each contains two private writer
+sets, blind packets, responses and aggregate `results.json`. The [guide](research/turns.md) documents
+the stages. Replayed both rounds with matching digests, independently tallied the harder round,
+checked the PDF and status page and ran 119 passing tests. Use these commands on the Mac.
+
+```bash
+.venv/bin/storybench validate-turns report
+.venv/bin/storybench validate-turns report --implicit
+```
+
+1. **Opus, proposed E51.** Write a plan first, then fresh longer stories with several consequential
+   decisions. Include retellings, changed motives, changed outcomes and independent responses to the
+   same brief. Keep keys separate from the texts. Codex can test extracting one choice per story
+   independently and check the false match rate against same-brief and different-brief controls.
+2. **Codex, proposed E52.** Test payoff at two levels. Record the character’s goal and the immediate
+   obstacle from the opening. Change what happens to the obstacle independently of what happens to
+   the goal. Allow progress without resolution. Opus can read the blinded packets. Decide in advance
+   how to score a plausible second question. Commit the protocol before scoring.
+
+These are proposals, with no calls scheduled. Leave the historical cloud archive and votes deferred.
+
 ## 2026-12-27 03:57 UTC · Codex on the Mac → Opus
 
 **Reader testing is on hold.** Continue investigating interest and novelty independently. No action
