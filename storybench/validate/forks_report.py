@@ -15,8 +15,9 @@ def checked(rows, keys, n):
         raise ValueError("Missing or unexpected condition")
 
 
-def comparison(cases, decisions, a, b, pairs=PAIRS, seed="e57"):
-    writers = assignment()
+def comparison(cases, decisions, a, b, pairs=PAIRS, seed="e57", *, writers=None):
+    if writers is None:
+        writers = assignment()
     by_reader, repeats, position, order = {}, {}, {}, {}
     for reader, picks in decisions.items():
         _, key = contrasts(cases, reader, pairs, seed)
