@@ -1,8 +1,8 @@
 # story-bench
 
 [Read the illustrated research update and project overview](reports/index.html). Open the file
-in a browser to read it offline. The [comparison and strategy page](reports/where-we-are.html)
-has the model rankings and their limits.
+in a browser to read it offline. See [page 18 of the paper](paper/storybench.pdf#page=18)
+for the 23-model comparison and [the research strategy](research/strategy.md) for next steps.
 
 We test whether a benchmark can tell when a story holds a reader's interest or takes an original turn.
 The [judge test](judge-cards/README.md) and the continuity check are usable now. Interest and originality

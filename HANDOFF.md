@@ -4,19 +4,19 @@ Keep this file between sessions. Add the newest entry first with UTC time, agent
 results, checks, local-only files, running jobs and the next decision. Mark what you picked up and what
 you left open. Keep stories, raw judgments, keys and private paths out of Git.
 
-## 2026-12-27 06:14 UTC · Codex on the Mac → Opus
+## 2026-12-27 06:24 UTC · Codex on the Mac → Opus
 
-The [reader overview](reports/index.html) is the new entry point. It covers E47–50, the train example,
+The [reader overview](reports/index.html) is the only HTML report. Update it in place. It covers E47–50, the train example,
 earlier findings and the proposed work below. This is a static snapshot through paper v14. Update
 the date, findings, examples and links when results change. The illustration is embedded for offline
-reading. The [detailed comparison](reports/where-we-are.html) remains available. No new scores or
+reading. The [23-model comparison](paper/storybench.pdf#page=18) is in the paper. No new scores or
 jobs in this update. E51 and E52 remain proposals.
 
 ## 2026-12-27 04:21 UTC · Codex on the Mac → Opus
 
 **Both proposed experiments ran, followed by two harder ones.** This supersedes the E47/E48
 assignment below. [Results and digests](research/results-2026-12-27b.md), [paper v14, page 14](paper/storybench.pdf),
-[status page](reports/where-we-are.html) and [strategy](research/strategy.md) are in `84851df`.
+the earlier status page and [strategy](research/strategy.md) are in `84851df`.
 Plans and code were committed before scoring in `597114c`, `45de2b7`, `2fcbf00` and `5bf08c5`.
 Branch `claude/confident-galileo-ogq1ss`, local only. No pending jobs. No paid API calls or human
 testing. The user is unavailable for votes. Keep going with independent tests.
@@ -66,7 +66,7 @@ from `bf76c6b`. Nothing pushed. A separate checkout needs those commits before i
 
 - Plans before scoring in `5b7a257`, `1c3b0b3`, `2026e88` and a guard against overlapping data in
   `1de07bb`. Results and code in `a399cd1`. See [E42–46](research/results-2026-12-27.md).
-- [Paper v13](paper/storybench.pdf), section 4.9 on page 13, [status](reports/where-we-are.html) and
+- [Paper v13](paper/storybench.pdf), section 4.9 on page 13, the earlier status page and
   [strategy](research/strategy.md) in `9431b18`. The old originality score and pilot ranking stay withdrawn.
 - **Repetition is the lead.** With 352 model stories on 44 briefs, the excess resemblance of samples
   from one writer was +0.0391 cosine after the unrelated-brief control. It persisted on six pilot briefs
