@@ -15,11 +15,11 @@ def checked(rows, keys, n):
         raise ValueError("Missing or unexpected condition")
 
 
-def comparison(cases, decisions, a, b):
+def comparison(cases, decisions, a, b, pairs=PAIRS, seed="e57"):
     writers = assignment()
     by_reader, repeats, position, order = {}, {}, {}, {}
     for reader, picks in decisions.items():
-        _, key = contrasts(cases, reader)
+        _, key = contrasts(cases, reader, pairs, seed)
         by_reader[reader], repeats[reader], position[reader], order[reader] = [], [], [], []
         for i in sorted(cases):
             pair = [picks[i][a, b, j] for j in range(2)]
@@ -49,6 +49,12 @@ def comparison(cases, decisions, a, b):
     }
 
 
+def preference_gate(primary):
+    return (primary["mean"] >= .60 and primary["ci90"][0] > .50
+            and all(v["mean"] > .50 for g in ("readers", "writers") for v in primary[g].values())
+            and primary["consistency"]["mean"] >= .75)
+
+
 def score57(cases, checks, decisions):
     if set(decisions) not in ({"codex", "opus"}, {"codex", "opus", "helium"}):
         raise ValueError("Wrong E57 readers")
@@ -68,9 +74,7 @@ def score57(cases, checks, decisions):
     scores = {a + "_" + b: comparison(cases, decisions, a, b) for a, b in PAIRS}
     primary = scores["route_detail"]
     diagnostic = (inspection["routes"]["count"] >= 24 and inspection["length"]["count"] >= 24
-                  and primary["mean"] >= .60 and primary["ci90"][0] > .50
-                  and all(v["mean"] > .50 for g in ("readers", "writers") for v in primary[g].values())
-                  and primary["consistency"]["mean"] >= .75)
+                  and preference_gate(primary))
     return {**scores, "checks": inspection, "observed_thresholds": diagnostic,
             "pass": diagnostic if "helium" in decisions else None}
 

@@ -55,12 +55,12 @@ def inspection(cases):
             for i, row in cases.items()}
 
 
-def contrasts(cases, name):
-    rng = random.Random("e57/" + name)
+def contrasts(cases, name, pairs=PAIRS, seed="e57"):
+    rng = random.Random(seed + "/" + name)
     tasks, key = {}, {}
     for i, row in sorted(cases.items()):
         tasks[i], key[i] = {}, {}
-        for a, b in PAIRS:
+        for a, b in pairs:
             order = rng.sample([a, b], 2)
             for j in range(2):
                 k = (a, b, j)
@@ -94,8 +94,8 @@ async def reader(study, experiment, name, rows, instruction, schema):
     return await study.batch(tag, rows, instruction, schema, size=16, model=MODELS[name])
 
 
-async def preferences(study, cases, name):
-    tasks, key = contrasts(cases, name)
+async def preferences(study, cases, name, pairs=PAIRS, seed="e57"):
+    tasks, key = contrasts(cases, name, pairs, seed)
     picks = await reader(study, "picks", name, tasks, CHOOSE, Pick)
     return {i: {k: key[i][k].get(r["read"], "pass") for k, r in row.items()} for i, row in picks.items()}
 
