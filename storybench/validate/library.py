@@ -22,7 +22,7 @@ K = (1, 3, 5, 10, 20)
 async def inputs():
     earlier = Study(live=False)
     later = Study(root=routes_writer.ROOT, live=False)
-    plots, cards, *_ = await trajectory.synthetic(earlier)
+    plots, cards, calls, *_ = await trajectory.synthetic(earlier)
     panel = trajectory.votes.sample()
     public = await trajectory.public_readings(earlier, panel)
     frozen(earlier.root / "blind.json", {"sample": digest(panel), "readings": digest(public)}, create=False)
@@ -42,7 +42,7 @@ async def inputs():
     records = queries + index
     if len(set(t for t, _ in records)) != 384:
         raise ValueError("Check duplicates or missing texts")
-    return records, expanded, digest([earlier.manifest, later.manifest])
+    return records, expanded, digest([earlier.manifest, later.manifest]), (calls, old, new)
 
 
 def missing(card, field):
@@ -57,6 +57,13 @@ def encode(cards, fields, bank):
 def similarities(matrix, split):
     """One (query, candidate) matrix for each field."""
     return np.einsum("qfd,cfd->fqc", matrix[:split], matrix[split:])
+
+
+def card_scores(records):
+    cards = [c for _, c in records]
+    pieces = [c[f] for c in cards for f in SHORT if not missing(c, f)]
+    bank = {t: passages.unit(m.astype(float).mean(axis=0)) for t, m in passages.vectors(pieces)}
+    return similarities(encode(cards, SHORT, bank), 32).mean(axis=0)
 
 
 def ranks(scores, key):
@@ -139,7 +146,7 @@ def report(records, extended):
 
 
 async def run():
-    rows, detail, signature = await inputs()
+    rows, detail, signature, _ = await inputs()
     result = {**report(rows, detail), "inputs": signature, "encoder": passages.FILES}
     frozen(ROOT / "results.json", result, create=True)
     print(json.dumps(result, indent=2))
