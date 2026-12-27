@@ -594,6 +594,32 @@ def validate_humans(reader_root: Path = typer.Argument(help="0_1_datasets_prepar
     typer.echo(asyncio.run(main()))
 
 
+@app.command("validate-passages")
+def validate_passages(study: str = typer.Argument(help="interest | repetition | plot-style | reader-link | plot-fit"),
+                      pilot: bool = typer.Option(False, "--pilot", help="Include saved pilot data in the similarity tests.")) -> None:
+    """Run local validation (E42–46). Prints JSON totals. No generation or remote judge."""
+    import json
+
+    if study == "repetition":
+        from storybench.validate import repetition
+        result = repetition.run(pilot=pilot)
+    elif study == "plot-style":
+        from storybench.validate import plot_style
+        result = plot_style.run(pilot=pilot)
+    elif study == "plot-fit":
+        from storybench.validate import plot_fit
+        result = plot_fit.run(pilot=pilot)
+    elif study == "reader-link" and not pilot:
+        from storybench.validate import reader_link
+        result = reader_link.run()
+    elif study == "interest" and not pilot:
+        from storybench.validate import engagement
+        result = engagement.run()
+    else:
+        raise typer.BadParameter("choose interest, reader-link, repetition, plot-style or plot-fit. Only the last three take --pilot.")
+    typer.echo(json.dumps(result, indent=2, allow_nan=False))
+
+
 @app.command("validate-interest")
 def validate_interest(part: str = typer.Argument(help="pull-known | pull-people | payoff-known | payoff-people"),
                       model: str = typer.Option("claude-sonnet-5.5-cli"),

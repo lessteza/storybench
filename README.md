@@ -1,6 +1,9 @@
 # story-bench
 
-A benchmark for interest and novelty in LLM-written stories. See [DESIGN.md](DESIGN.md).
+We test whether a benchmark can tell when a story holds a reader's interest or takes an original turn.
+The [judge test](judge-cards/README.md) and the continuity check are usable now. Interest and originality
+remain research questions. See the [latest experiments](research/results-2026-12-27.md) and the
+[original design](DESIGN.md).
 
 ## Setup
 
@@ -87,6 +90,27 @@ The three story scores on the December stories, judged by both families (needs t
 .venv/bin/storybench originality runs/cross-test-v2.yaml   # 180 calls per judge
 .venv/bin/storybench report runs/cross-test-v2.yaml
 ```
+
+## Local tests of interest and repetition
+
+These studies use existing reader ratings and a fixed local sentence encoder. They need no API key,
+paid calls or new raters. The first run caches sentence vectors in `data/validation/passages.sqlite`.
+The commands print aggregate JSON. See [E42–46](research/results-2026-12-27.md) for the decisions.
+
+```bash
+.venv/bin/pip install -e '.[validate,passages]'
+scripts/fetch_data.sh passages
+.venv/bin/storybench validate-passages interest     # order, held-out upvotes and direct engagement
+.venv/bin/storybench validate-passages reader-link  # three readers versus one, HANNA only
+.venv/bin/storybench validate-passages repetition   # repeated samples minus a different-prompt control
+.venv/bin/storybench validate-passages plot-style   # where existing plot and style judgments conflict
+.venv/bin/storybench validate-passages plot-fit     # learn from plot choices and test on held-out prompts
+```
+
+Add `--pilot` to the last three commands to include previously saved answers in `data/runs/cross-test`
+and `data/runs/style-swap`. Without those files, leave off the flag. The public comparisons run on
+their own and the pilot checks remain untested. The encoder measures similarity and may follow style.
+Do not use it to rank writers by originality.
 
 ## Human votes
 

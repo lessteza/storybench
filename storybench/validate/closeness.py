@@ -72,7 +72,7 @@ def _model(story: dict) -> str | None:
 def people(root: Path = SAME) -> list[dict]:
     """Every all-model triplet in both orders. `answer` is the first rater's choice, `other` the second's."""
     first, second = (json.loads((root / f"annotation_{k}.json").read_text()) for k in ("india", "nigeria"))
-    items = []
+    items, prompts = [], {}
     for k, (x, y) in enumerate(zip(first, second)):
         if x["input"] != y["input"]:
             raise ValueError(f"the two annotation files differ at {k}")
@@ -81,9 +81,10 @@ def people(root: Path = SAME) -> list[dict]:
             continue
         one, two = (r["output"]["evaluation"]["choice"] for r in (x, y))
         a, b = t["story_a"]["story"], t["story_b"]["story"]
+        prompt_id = prompts.setdefault(t["ref"]["wp"], len(prompts))
         for swap in (False, True):
             flip = {"A": "B", "B": "A"} if swap else {"A": "A", "B": "B"}
-            items.append({"suite": "people", "group": k, "ref": t["ref"]["story"], "a": b if swap else a,
+            items.append({"suite": "people", "group": k, "prompt_id": prompt_id, "ref": t["ref"]["story"], "a": b if swap else a,
                           "b": a if swap else b, "answer": flip[one], "other": flip[two]})
     return items
 

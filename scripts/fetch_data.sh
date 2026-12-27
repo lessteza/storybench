@@ -14,13 +14,19 @@ fetch() {  # url destination
 
 fetch https://huggingface.co/datasets/SAA-Lab/LitBench-Test-Release/resolve/main/data/train-00000-of-00001.parquet \
   data/external/litbench/test-release.parquet
-for i in 1 2; do
-  fetch https://huggingface.co/datasets/m-a-p/Writing-Preference-Bench/resolve/main/WP_bench_english-$i.json \
-    data/external/wpb/WP_bench_english-$i.json
-done
-fetch https://huggingface.co/datasets/kahuja/flawed-fictions/resolve/main/data/flawed_fictions_cf_negs-00000-of-00001.parquet \
-  data/external/flawed-fictions/cf_negs.parquet
-if [ "${1:-}" = judge ]; then exit 0; fi  # all that `storybench judge-test` needs
+if [ "${1:-}" = passages ]; then
+  encoder=https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/resolve/1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+  fetch "$encoder/onnx/model.onnx" data/external/minilm/model.onnx
+  fetch "$encoder/tokenizer.json" data/external/minilm/tokenizer.json
+else
+  for i in 1 2; do
+    fetch https://huggingface.co/datasets/m-a-p/Writing-Preference-Bench/resolve/main/WP_bench_english-$i.json \
+      data/external/wpb/WP_bench_english-$i.json
+  done
+  fetch https://huggingface.co/datasets/kahuja/flawed-fictions/resolve/main/data/flawed_fictions_cf_negs-00000-of-00001.parquet \
+    data/external/flawed-fictions/cf_negs.parquet
+  if [ "${1:-}" = judge ]; then exit 0; fi  # all that `storybench judge-test` needs
+fi
 
 fetch https://raw.githubusercontent.com/dig-team/hanna-benchmark-asg/main/hanna_stories_annotations.csv \
   data/external/hanna/hanna_stories_annotations.csv
@@ -33,6 +39,7 @@ fetch $same/automated_annotations/gpt-5/closed_source_models.jsonl data/external
 for k in india nigeria; do
   fetch $same/human_annotations/annotation_$k.json data/external/samestories/annotation_$k.json
 done
+if [ "${1:-}" = passages ]; then exit 0; fi
 fetch https://raw.githubusercontent.com/jenna-russell/storyscope/main/data/storyscope_features.parquet \
   data/external/storyscope/features.parquet
 fetch https://raw.githubusercontent.com/jenna-russell/storyscope/main/data/stories_dev.parquet \

@@ -128,12 +128,14 @@ async def run(measure: str, client: LLMClient, *, root: Path, out_dir: Path, jud
             f"difference {d[0]:+.2f} ({d[1]:+.2f} to {d[2]:+.2f}); neither {sum(r['right'] == 0.5 for r in ok) / len(ok):.2f}; {len({r['id'] for r in ok})} pairs")
 
 
-def fit(x: np.ndarray, y: np.ndarray, ridge: float = 1.0) -> np.ndarray:
+def fit(x: np.ndarray, y: np.ndarray, ridge: float = 1.0, *, sample_weight: np.ndarray | None = None) -> np.ndarray:
     """Logistic regression without intercept: swapping the two stories must flip the answer."""
     w = np.zeros(x.shape[1])
+    weight = 1 if sample_weight is None else sample_weight
     for _ in range(50):
         p = 1 / (1 + np.exp(-x @ w))
-        step = np.linalg.solve((x * (p * (1 - p))[:, None]).T @ x + ridge * np.eye(len(w)), x.T @ (y - p) - ridge * w)
+        step = np.linalg.solve((x * (weight * p * (1 - p))[:, None]).T @ x + ridge * np.eye(len(w)),
+                               x.T @ (weight * (y - p)) - ridge * w)
         w += step
         if abs(step).max() < 1e-8:
             break
