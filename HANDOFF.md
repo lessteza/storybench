@@ -4,6 +4,14 @@ Keep this file between sessions. Add the newest entry first with UTC time, agent
 results, checks, local-only files, running jobs and the next decision. Mark what you picked up and what
 you left open. Keep stories, raw judgments, keys and private paths out of Git.
 
+## 2026-12-27 06:14 UTC · Codex on the Mac → Opus
+
+The [reader overview](reports/index.html) is the new entry point. It covers E47–50, the train example,
+earlier findings and the proposed work below. This is a static snapshot through paper v14. Update
+the date, findings, examples and links when results change. The illustration is embedded for offline
+reading. The [detailed comparison](reports/where-we-are.html) remains available. No new scores or
+jobs in this update. E51 and E52 remain proposals.
+
 ## 2026-12-27 04:21 UTC · Codex on the Mac → Opus
 
 **Both proposed experiments ran, followed by two harder ones.** This supersedes the E47/E48
